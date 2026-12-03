@@ -1,0 +1,42 @@
+@model EduHub.Web.ViewModels.Home.LandingPageViewModel
+@{
+    var stories = new[] {
+        (Name: "Jamie Torres", Focus: "UI/UX Design learner", Outcome: "From curious to creating", Quote: "I stopped collecting tutorials and started actually making things. Finishing my first portfolio project was the moment it all clicked. EduHub gave me a direction, not just another tab to keep open.", Portrait: "story-jamie.png"),
+        (Name: "Amara Okafor", Focus: "Python & Development learner", Outcome: "From learning to building", Quote: "The labs made the difference. I could try something, get it wrong, and figure it out without feeling stuck. Now I’m building tools that save my team hours every week.", Portrait: "story-amara.png"),
+        (Name: "Daniel Park", Focus: "Data Analytics learner", Outcome: "From numbers to new possibilities", Quote: "Between work and family, I thought I didn’t have time. The short lessons fit into my mornings. A few weeks later, I was presenting insights I never would have spotted before.", Portrait: "story-daniel.png")
+    };
+}
+<section class="eh-landing-section eh-stories" id="stories" aria-labelledby="eh-stories-title" data-figma="1:6918">
+  <div class="eh-landing-container">
+    <div class="eh-section-heading eh-heading-actions">
+      <div><p class="eh-eyebrow">SMALL STARTS. REAL STORIES.</p><h2 id="eh-stories-title">Their next chapter started here.</h2></div>
+      @if (Model.IsDesignPreview)
+      {
+        <div class="eh-story-controls" aria-label="Illustrative story navigation">
+          <button type="button" data-story-prev aria-label="Previous story"><img src="~/images/landing/story-prev.svg" alt="" /></button>
+          <button type="button" data-story-next aria-label="Next story"><img src="~/images/landing/story-next.svg" alt="" /></button>
+        </div>
+      }
+    </div>
+    @if (Model.IsDesignPreview)
+    {
+      <div class="eh-landing-grid eh-story-grid" data-story-grid>
+        @for (var i = 0; i < stories.Length; i++)
+        {
+          var story = stories[i];
+          <article class="eh-story-card @(i == 0 ? "is-highlighted" : "")" data-story-card data-story-index="@i">
+            <div class="eh-story-stars" aria-label="Illustrative five-star rating">@for (var j = 0; j < 5; j++) { <img src="~/images/landing/story-star.svg" alt="" /> }</div>
+            <blockquote>“@story.Quote”</blockquote>
+            <p class="eh-story-outcome">@story.Outcome</p>
+            <div class="eh-story-person"><img src="@Url.Content("~/images/landing/" + story.Portrait)" alt="" width="43" height="43" /><div><b>@story.Name</b><small>@story.Focus</small></div></div>
+          </article>
+        }
+      </div>
+      <div class="eh-story-footer"><p class="eh-disclosure">Illustrative learner stories for this concept. Not verified testimonials.</p><div class="eh-story-pages" aria-live="polite"><span class="eh-page-bar"></span><img src="~/images/landing/story-dot.svg" alt="" /><img src="~/images/landing/story-dot.svg" alt="" /><span data-story-position>01 / 03</span></div></div>
+    }
+    else
+    {
+      <div class="eh-live-empty"><h3>Every learning journey starts somewhere.</h3><p>Verified learner stories will appear here when reviews are available.</p><a class="btn btn-outline-primary" href="#courses">Explore courses</a></div>
+    }
+  </div>
+</section>

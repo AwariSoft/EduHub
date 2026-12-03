@@ -1,0 +1,42 @@
+/* Responsive overrides. Breakpoints: 390px (mobile), 768px (tablet), 1440px (desktop); Bootstrap lg (992px) switches the workspace shell. */
+
+/* Touch targets on small screens */
+@media (max-width: 767.98px) {
+  .btn, .form-control, .form-select { min-height: 44px; }
+  .eh-sidebar .eh-nav-link { padding: 0.75rem 0.9rem; }
+  .eh-page-heading h1 { font-size: 1.5rem; }
+  .eh-stat-card .eh-stat-value { font-size: 1.5rem; }
+}
+
+/* Interactive targets: 44 x 44 CSS px at every breakpoint (D9). Bootstrap reboot sets border-box sizing. */
+.navbar-toggler,
+.eh-nav-toggle,
+.eh-drawer-close,
+.eh-sidebar .eh-nav-link,
+.eh-receipt-link {
+  min-width: 44px;
+  min-height: 44px;
+}
+.eh-drawer-close,
+.eh-receipt-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Sidebar links are block-level list items; flex keeps the full-width hover background. */
+.eh-sidebar .eh-nav-link { display: flex; align-items: center; }
+.eh-drawer-close { padding: 0; }
+
+/* Tablet: keep workspace content comfortable against the drawer */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .eh-workspace-content { padding-inline: 1.5rem; }
+}
+
+/* Desktop: sidebar is always visible at lg+ (see d-lg-flex in the layout) */
+@media (min-width: 992px) {
+  .eh-workspace-content { padding-inline: 2rem; }
+}
+
+@media (min-width: 1440px) {
+  .eh-container-wide { max-width: 1320px; }
+}

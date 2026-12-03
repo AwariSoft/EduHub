@@ -1,0 +1,28 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Sign in"; ViewData["AuthSplit"] = true; }
+<section class="eh-auth-entry eh-auth-login">
+    <partial name="_AuthTabs" model="false" />
+    <header class="eh-auth-intro"><h1>Welcome back.</h1><p>Your next breakthrough is waiting. Let’s get to it.</p></header>
+<form asp-area="" asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" class="eh-auth-form" novalidate>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger eh-auth-validation" role="alert"></div>
+<input type="hidden" asp-for="ReturnUrl" />
+    <div class="eh-auth-field">
+    <label asp-for="Email">Email</label>
+    <div class="eh-auth-input"><img class="eh-auth-field-icon" src="~/images/auth/mail.svg" alt="" /><input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="you@example.com" aria-describedby="Email-error" required /><img class="eh-auth-valid-icon" src="~/images/auth/valid-check.svg" alt="" data-auth-email-valid hidden /></div>
+    <span asp-validation-for="Email" id="Email-error" class="eh-auth-field-error"></span>
+
+</div>
+<div class="eh-auth-field">
+    <label asp-for="Password">Password</label>
+    <div class="eh-auth-input"><img class="eh-auth-field-icon" src="~/images/auth/lock.svg" alt="" /><input asp-for="Password" type="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" aria-describedby="Password-error" required /><button type="button" class="eh-auth-eye" data-auth-toggle="Password" aria-controls="Password" aria-label="Show password" aria-pressed="false" hidden><img src="~/images/auth/eye.svg" data-auth-eye-open alt="" /><img src="~/images/auth/eye-off.svg" data-auth-eye-closed alt="" hidden /></button></div>
+    <span asp-validation-for="Password" id="Password-error" class="eh-auth-field-error"></span>
+
+</div>
+    <div class="eh-auth-remember"><label class="eh-auth-remember-label"><input asp-for="RememberMe" class="form-check-input" /> <span>Remember Me</span></label><a asp-action="ForgotPassword">Forgot Password?</a></div>
+    @if (ViewData["NeedsConfirmation"] is true) { <p class="eh-auth-note"><a asp-action="ResendConfirmation">Resend confirmation email</a></p> }
+    <button type="submit" class="btn btn-primary eh-auth-submit" >Sign In<img src="~/images/auth/arrow-white.svg" alt="" /></button>
+</form>
+    <partial name="_AuthSocial" model="false" />
+    <p class="eh-auth-switch">New to EduHub? <a asp-action="Register">Create an account</a></p>
+</section>
+@section Scripts { <script src="~/js/validation.js" asp-append-version="true"></script> }

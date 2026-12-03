@@ -1,0 +1,23 @@
+@model EduHub.Services.Profiles.ProfileDto
+@using EduHub.Services.Learning
+@using EduHub.Services.Certificates
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "My Profile";
+    ViewData["WorkspaceArea"] = "Student";
+    ViewData["StudentProfileNavigation"] = true;
+    var learning = (List<LibraryCourse>)ViewData["Learning"]!;
+    var certificates = (List<CertificateCourse>)ViewData["Certificates"]!;
+    var completed = learning.Count(c => c.CourseCompleted);
+    var inProgress = learning.Count(c => c.Started && !c.CourseCompleted);
+    var initials = string.Concat(Model.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(n => char.ToUpperInvariant(n[0])));
+    var interests = (Model.StudentPreferences ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var stats = new[] { ("fa-book-open", learning.Count, "Enrolled Courses"), ("fa-clock", inProgress, "In Progress"), ("fa-circle-check", completed, "Completed Courses"), ("fa-award", certificates.Count(c => c.Ready), "Certificates Earned") };
+}
+<div class="eh-student-profile">
+    <nav class="eh-student-breadcrumb" aria-label="Breadcrumb"><a asp-area="Student" asp-controller="Dashboard" asp-action="Index">Student workspace</a> / My Profile</nav>
+    <header class="eh-student-page-heading"><h1>My Profile</h1><p>Your learning identity and a snapshot of your progress.</p></header>
+    <section class="eh-student-card eh-student-profile-identity"><div class="eh-student-profile-avatar">@if (ViewData["HasAvatar"] is true) { <img src="@Url.Action("Index", "Avatar", new { area = "" })" alt="Profile picture" /> } else { @initials }</div><div class="eh-student-identity-copy"><span class="eh-student-status">Student</span><h2>@Model.DisplayName</h2><p class="mb-0">@Model.Email</p></div><a class="btn btn-primary" asp-action="Edit">Edit Profile</a></section>
+    <section class="mt-4"><h2>Learning summary</h2><div class="eh-student-stats eh-student-profile-stats">@foreach (var stat in stats) { <div class="eh-student-stat"><i class="fa-solid @stat.Item1" aria-hidden="true"></i><strong>@stat.Item2</strong><small>@stat.Item3</small></div> }</div><p class="small mt-3">Of your @learning.Count enrolled courses, @inProgress are in progress, @completed are completed and @(learning.Count - inProgress - completed) are not started.</p></section>
+    <div class="eh-student-profile-grid"><section class="eh-student-card p-4"><h2>About me</h2><p>Your learning interests help personalize your profile.</p><h3>Learning interests</h3>@if (interests.Length == 0) { <p class="mb-0">No learning interests added yet.</p> } else { <div class="d-flex flex-wrap gap-2">@foreach (var interest in interests) { <span class="eh-student-status">@interest</span> }</div> }</section><aside class="eh-student-card p-4"><i class="fa-solid fa-graduation-cap eh-student-accent mb-3" aria-hidden="true"></i><h2>Keep your next step in sight</h2><p>Visit My Learning to continue lessons and manage your courses.</p><div class="d-grid gap-3"><a asp-area="Student" asp-controller="Learning" asp-action="Index">Go to My Learning →</a><a asp-area="Student" asp-controller="Certificates" asp-action="Index">View My Certificates →</a><a asp-area="" asp-controller="Account" asp-action="ChangePassword">Change password</a></div></aside></div>
+</div>

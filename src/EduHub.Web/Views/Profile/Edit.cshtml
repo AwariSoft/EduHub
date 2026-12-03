@@ -1,0 +1,24 @@
+@model StudentProfileEditViewModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Edit Profile";
+    ViewData["WorkspaceArea"] = "Student";
+    ViewData["StudentProfileNavigation"] = true;
+    var initials = string.Concat(Model.SavedDisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(n => char.ToUpperInvariant(n[0])));
+}
+<div class="eh-student-profile">
+    <nav class="eh-student-breadcrumb" aria-label="Breadcrumb"><a asp-area="Student" asp-controller="Dashboard" asp-action="Index">Student workspace</a> / <a asp-action="Index">My Profile</a> / Edit Profile</nav>
+    <header class="eh-student-page-heading"><h1>Edit Profile</h1><p>Make your profile feel like you.</p></header>
+    <section class="eh-student-card eh-student-profile-edit">
+        <h2>Personal information</h2><p>Keep your name and learning interests up to date. Fields marked * are required.</p>
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+            <div class="eh-student-photo-edit"><div class="eh-student-profile-avatar" id="student-avatar-preview">@if (Model.HasAvatar) { <img src="@Url.Action("Index", "Avatar", new { area = "" })" alt="Profile picture" /> } else { @initials }</div><div class="d-grid gap-2"><label for="Picture" class="form-label eh-student-photo-label mb-0">Change Photo</label><input asp-for="Picture" class="form-control form-control-sm" type="file" accept="image/jpeg,image/png" /><span asp-validation-for="Picture" class="text-danger small"></span>@if (Model.HasAvatar) { <div class="form-check"><input asp-for="RemovePicture" class="form-check-input" /><label asp-for="RemovePicture" class="form-check-label">Remove photo when saving</label></div> }<small>JPG or PNG · Up to 2 MB</small></div></div>
+            <div class="mb-4"><label asp-for="DisplayName" class="form-label">Full Name *</label><input asp-for="DisplayName" class="form-control" autocomplete="name" /><span asp-validation-for="DisplayName" class="text-danger small"></span></div>
+            <div class="mb-4"><label for="student-email" class="form-label">Email Address *</label><input id="student-email" type="email" value="@Model.Email" class="form-control" readonly /><div class="form-text">Email changes require a separate verified account workflow.</div></div>
+            <div class="mb-4"><label asp-for="StudentPreferences" class="form-label">Learning interests (optional)</label><textarea asp-for="StudentPreferences" class="form-control" rows="3" maxlength="2000"></textarea><div class="form-text">Separate your interests with commas.</div><span asp-validation-for="StudentPreferences" class="text-danger small"></span></div>
+            <div class="eh-student-edit-actions"><button class="btn btn-primary" type="submit">Save Changes</button><a class="btn btn-outline-secondary" asp-action="Index">Cancel</a></div>
+        </form>
+    </section>
+</div>
+@section Scripts { <script src="~/js/modules/student-ui-recovery.js" asp-append-version="true" defer></script> }

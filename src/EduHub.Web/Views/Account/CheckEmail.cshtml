@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Check your email"; }
+<section class="eh-auth-card ">
+<header class="eh-auth-intro"><partial name="_AuthStatusIcon" model='"mail-check.svg"' /><h1>Verify your email</h1><p>If the address is valid and eligible, we’ll send a confirmation link. Open the email and follow the link to verify your account.</p></header>
+    <div class="eh-auth-info"><p>Check your inbox and spam folder. If the message does not arrive, you can request a new link.</p></div>
+    <a class="btn btn-primary eh-auth-submit" asp-action="ResendConfirmation">Resend confirmation email<img src="~/images/auth/arrow-white.svg" alt="" /></a>
+    <partial name="_AuthBackToLogin" />
+
+</section>

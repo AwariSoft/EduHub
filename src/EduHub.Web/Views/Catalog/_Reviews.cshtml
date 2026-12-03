@@ -1,0 +1,55 @@
+@model EduHub.Services.Reviews.ReviewPanel
+@using EduHub.Services.Authorization
+<article id="reviews" class="eh-detail-panel">
+    <h2>Student Reviews</h2>
+    @if (Model.Total == 0) { <p>No reviews yet.</p> }
+    else
+    {
+        var mean = Model.Distribution.Sum(kv => (double)kv.Key * kv.Value) / Model.Total;
+        <div class="row align-items-center mb-3">
+            <div class="col-sm-3"><strong class="fs-2">@mean.ToString("0.0")</strong><p>@Model.Total @(Model.Total == 1 ? "review" : "reviews")</p></div>
+            <div class="col-sm-9">
+            @for (var stars=5;stars>=1;stars--) {
+                var count = Model.Distribution.GetValueOrDefault(stars);
+                <div class="d-flex align-items-center gap-2"><span>@stars ★</span><progress class="flex-grow-1" max="@Model.Total" value="@count" aria-label="@stars stars"></progress><small>@count</small></div>
+            }
+            </div>
+        </div>
+        <nav class="d-flex flex-wrap gap-3" aria-label="Sort reviews">
+            <a asp-action="Details" asp-route-id="@Model.CourseId" asp-route-reviewSort="newest" asp-fragment="reviews">Newest</a>
+            <a asp-action="Details" asp-route-id="@Model.CourseId" asp-route-reviewSort="helpful" asp-fragment="reviews">Most helpful</a>
+        </nav>
+    }
+    @foreach(var review in Model.Items)
+    {
+        <section class="border-top mt-3 pt-3" style="overflow-wrap:anywhere">
+            <h3 class="h6">@review.Author</h3>
+            <span aria-label="@review.Stars out of 5 stars">@(new string('★',review.Stars))@(new string('☆',5-review.Stars))</span>
+            <small>@review.Updated.ToString("dd MMM yyyy")</small><p class="mt-2" style="white-space:pre-line">@review.Body</p>
+            @if(User.Identity?.IsAuthenticated == true && Model.Own?.Id != review.Id) {
+                <form asp-controller="Reviews" asp-action="Vote" method="post">
+                    <input type="hidden" name="courseId" value="@Model.CourseId" /><input type="hidden" name="id" value="@review.Id" />
+                    <button class="btn btn-sm btn-outline-secondary" name="helpful" value="@((!review.Voted).ToString())" aria-pressed="@review.Voted.ToString().ToLowerInvariant()">Helpful (@review.Votes)</button>
+                </form>
+            } else { <small>Helpful (@review.Votes)</small> }
+            @if(User.IsInRole(Roles.Admin) || Model.Own?.Id == review.Id) {
+                <details class="mt-2"><summary>Remove review</summary>
+                    <form asp-controller="Reviews" asp-action="Remove" method="post"><input type="hidden" name="courseId" value="@Model.CourseId" /><button class="btn btn-sm btn-outline-danger" name="id" value="@review.Id">Confirm removal</button></form>
+                </details>
+            }
+        </section>
+    }
+    @if(Model.Page > 1) { <a asp-action="Details" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.Page-1)" asp-route-reviewSort="@Model.Sort" asp-fragment="reviews">Previous reviews</a> }
+    @if(Model.Total > Model.Page * 10) { <a asp-action="Details" asp-route-id="@Model.CourseId" asp-route-reviewPage="@(Model.Page+1)" asp-route-reviewSort="@Model.Sort" asp-fragment="reviews">More reviews</a> }
+    @if(Model.Eligible && User.IsInRole(Roles.Student)) {
+        <form asp-controller="Reviews" asp-action="Save" method="post" class="mt-4">
+            <input type="hidden" name="courseId" value="@Model.CourseId" /><h3>Your review</h3>
+            <label for="review-stars">Rating</label>
+            <select class="form-select" id="review-stars" name="stars" required><option value="">Choose a rating</option>
+                @for(var stars=5;stars>=1;stars--){ <option value="@stars" selected="@(Model.Own?.Stars == stars)">@stars @(stars==1?"star":"stars")</option> }
+            </select>
+            <label class="mt-2" for="review-text">Written review</label><textarea id="review-text" class="form-control" name="body" required maxlength="2000">@Model.Own?.Body</textarea>
+            <button class="btn btn-primary mt-2">@(Model.Own == null ? "Post review" : "Save review")</button>
+        </form>
+    } else if (User.IsInRole(Roles.Student)) { <p class="mt-3">Complete at least 20% of the course to write a review.</p> }
+</article>

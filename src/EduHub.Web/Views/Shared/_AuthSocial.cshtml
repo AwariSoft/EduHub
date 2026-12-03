@@ -1,0 +1,9 @@
+@model bool
+<div class="eh-auth-social">
+    <div class="eh-auth-social-divider"><span>@(Model ? "or sign up with" : "or continue with")</span></div>
+    <div class="eh-auth-social-buttons" aria-describedby="auth-social-note">
+        <button type="button" class="btn eh-auth-provider" disabled><span class="eh-auth-google" aria-hidden="true">G</span> Google</button>
+        <button type="button" class="btn eh-auth-provider" disabled><img src="~/images/auth/github.svg" alt="" /> GitHub</button>
+    </div>
+    <p class="eh-auth-note text-center" id="auth-social-note">Social sign-in is not configured yet.</p>
+</div>

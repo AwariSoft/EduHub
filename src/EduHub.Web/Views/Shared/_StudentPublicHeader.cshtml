@@ -1,0 +1,20 @@
+@using EduHub.Services.Authorization
+@{
+    var profilePage = ViewData["StudentProfileNavigation"] is true;
+    var discovery = ViewData["CourseDiscoveryNavigation"] is true;
+    var student = User.IsInRole(Roles.Student);
+}
+<header class="eh-student-public-header">
+  <nav class="eh-student-header-grid" aria-label="Main navigation">
+    <a class="eh-student-brand" asp-area="" asp-controller="Home" asp-action="Index"><img class="eh-brand-logo" src="~/images/eduhub-brand.svg" width="32" height="32" alt="" /><span class="eh-brand-word">Edu<span class="eh-brand-accent">Hub</span></span></a>
+    <div class="eh-student-header-links">
+      @if (profilePage) { <a asp-area="Student" asp-controller="Dashboard" asp-action="Index">Dashboard</a><a asp-area="Student" asp-controller="Learning" asp-action="Index">My Learning</a><a aria-current="page" asp-area="" asp-controller="Profile" asp-action="Index">My Profile</a> }
+      else { <a asp-area="" asp-controller="Home" asp-action="Index">Home</a><a aria-current="@(discovery ? "page" : null)" asp-area="" asp-controller="Catalog" asp-action="Index">Explore Courses</a>@if (student) { <a aria-current="@(!discovery ? "page" : null)" asp-area="Student" asp-controller="Learning" asp-action="Index">My Learning</a> } }
+    </div>
+    @if (!profilePage) { <form class="eh-student-header-search" asp-area="" asp-controller="Catalog" asp-action="Index" method="get"><button type="submit" aria-label="Search courses"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button><input type="search" name="q" aria-label="Search courses" placeholder="Search courses..." maxlength="120" /></form> }
+    <div class="eh-student-header-account">
+      @if (User.Identity?.IsAuthenticated == true) { <partial name="_AuthenticatedAccountMenu" /> }
+      else { <a asp-area="" asp-controller="Account" asp-action="Login">Sign in</a><a class="btn btn-primary" asp-area="" asp-controller="Account" asp-action="Register">Sign up</a> }
+    </div>
+  </nav>
+</header>

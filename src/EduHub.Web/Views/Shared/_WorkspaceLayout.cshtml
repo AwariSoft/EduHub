@@ -1,0 +1,46 @@
+@{
+    Layout = "_Layout";
+    var area = ViewData["WorkspaceArea"] as string ?? ViewContext.RouteData.Values["area"]?.ToString() ?? string.Empty;
+    var instructor = area == "Instructor";
+    var notificationPage = ViewData["NotificationWorkspace"] is true;
+    var editCourse = instructor && ViewData["CourseEditRecovery"] is true;
+    var studentProfile = area == "Student" && ViewData["StudentProfileNavigation"] is true;
+}
+@* Nested layout: pass page-level stylesheets through (stylesheet links are valid in body). *@
+@await RenderSectionAsync("Styles", required: false)
+@if (instructor)
+{
+  <link rel="stylesheet" href="~/css/eduhub-instructor.css" asp-append-version="true" />
+}
+<link rel="stylesheet" href="~/css/eduhub-workspace.css" asp-append-version="true" />
+@if (area == "Student")
+{
+  <link rel="stylesheet" href="~/css/eduhub-student-recovery.css" asp-append-version="true" />
+}
+@if (area == "Admin") { <link rel="stylesheet" href="~/css/eduhub-admin-recovery.css" asp-append-version="true" /> }
+@if (notificationPage || instructor)
+{
+  <link rel="stylesheet" href="~/css/eduhub-final-ui-patch02.css" asp-append-version="true" />
+}
+<div class="@(notificationPage ? "eh-notification-shell" : "") @(editCourse ? "eh-edit-course-shell" : "") eh-workspace eh-original-workspace eh-role-@(area.ToLowerInvariant()) d-md-flex @(instructor ? "eh-instructor-workspace" : string.Empty) @(studentProfile ? "eh-student-profile-shell" : string.Empty)">
+  @await Component.InvokeAsync("WorkspaceSidebar", new { area })
+  <div class="eh-workspace-main flex-grow-1 d-flex flex-column">
+    <partial name="_WorkspaceTopbar" />
+    <main id="main" class="eh-workspace-content flex-grow-1">
+      <partial name="_FlashMessages" />
+      @RenderBody()
+    </main>
+    @if (area == "Student") {
+        <footer class="eh-student-footer">EduHub · Learn Today. Build Tomorrow.</footer>
+        @if (!studentProfile) { <partial name="_StudentMobileNavigation" /> }
+    }
+    else if (notificationPage || editCourse || area == "Admin") { <footer class="eh-patch02-footer">EduHub · Learn Today. Build Tomorrow.</footer> }
+  </div>
+</div>
+<script src="~/js/modules/workspace-shell.js" asp-append-version="true" defer></script>
+@if (instructor || area == "Admin")
+{
+    <script src="~/lib/chartjs/chart.umd.min.js" defer></script>
+    <script src="~/js/modules/report-charts.js" asp-append-version="true" defer></script>
+}
+@await RenderSectionAsync("Scripts", required: false)

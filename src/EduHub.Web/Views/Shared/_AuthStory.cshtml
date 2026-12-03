@@ -1,0 +1,21 @@
+@model bool
+<div class="eh-auth-story">
+    <div class="eh-auth-promise">
+        <p class="eh-auth-eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+        <p class="eh-auth-promise-title">empower your<br class="eh-auth-promise-break" /> learning journey</p>
+        <p class="eh-auth-promise-copy">Your courses, your progress, your possibilities. Everything you need to move forward, in one place.</p>
+    </div>
+    <partial name="_AuthDashboardPreview" />
+    <figure class="eh-auth-quote">
+        @if (Model)
+        {
+            <blockquote>“The short lessons fit into my mornings. A few weeks later, I was presenting insights I never would have spotted before.”</blockquote>
+            <figcaption><span class="eh-auth-avatar" aria-hidden="true">DP</span><span class="eh-auth-quote-name"><strong>Daniel Park</strong><span>Data analytics learner</span></span><span class="eh-auth-story-dots last" aria-hidden="true"><i></i><i></i><i></i></span></figcaption>
+        }
+        else
+        {
+            <blockquote>“I stopped collecting tutorials and started actually making things. EduHub gave me a direction, not just another tab to keep open.”</blockquote>
+            <figcaption><span class="eh-auth-avatar" aria-hidden="true">AT</span><span class="eh-auth-quote-name"><strong>Amara Torres</strong><span>Design learner</span></span><span class="eh-auth-story-dots" aria-hidden="true"><i></i><i></i><i></i></span></figcaption>
+        }
+    </figure>
+</div>

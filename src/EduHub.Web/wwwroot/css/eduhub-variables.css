@@ -1,0 +1,41 @@
+/* Shared EduHub brand tokens — blue palette from the recovered Student and Admin Figma frames. */
+:root {
+  /* Brand */
+  --eh-primary: #2563eb;
+  --eh-primary-hover: #1d4ed8;
+  --eh-primary-soft: #eff6ff;
+  --eh-ink: #0f172a;          /* workspace sidebar and dark CTA bands */
+  --eh-ink-soft: #1e293b;
+
+  /* Surfaces and text */
+  --eh-bg: #f8fafc;           /* page background */
+  --eh-surface: #FFFFFF;      /* cards, topbar */
+  --eh-border: #e2e8f0;
+  --eh-text: #0f172a;
+  --eh-text-muted: #64748b;
+
+  /* Semantic */
+  --eh-success: #1F9D6B;
+  --eh-warning: #C77700;
+  --eh-danger: #D03A4B;
+  --eh-info: #2B7BD6;
+
+  /* Typography */
+  --eh-font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --eh-font-size-btn: 13px;
+  --eh-font-weight-semibold: 600;
+
+  /* Shape and elevation */
+  --eh-radius-sm: 6px;
+  --eh-radius: 8px;           /* buttons, inputs, cards */
+  --eh-radius-lg: 12px;
+  --eh-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --eh-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+  /* Layout */
+  --eh-sidebar-width: 240px;
+  --eh-topbar-height: 68px;
+
+  /* Focus */
+  --eh-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+}

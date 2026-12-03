@@ -1,0 +1,14 @@
+@model AlertViewModel
+@{
+    var icon = Model.Tone switch
+    {
+        "success" => "fa-circle-check",
+        "warning" => "fa-triangle-exclamation",
+        "danger" => "fa-circle-exclamation",
+        _ => "fa-circle-info"
+    };
+}
+<div class="alert alert-@Model.Tone d-flex align-items-start gap-2 mb-3" role="@(Model.Tone == "danger" ? "alert" : "status")">
+  <i class="fa-solid @icon eh-alert-icon" aria-hidden="true"></i>
+  <div>@Model.Message</div>
+</div>

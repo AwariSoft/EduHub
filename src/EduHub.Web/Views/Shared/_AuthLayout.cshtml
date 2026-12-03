@@ -1,0 +1,49 @@
+@{
+    Layout = "_Layout";
+    var split = ViewData["AuthSplit"] is true;
+    var register = ViewData["AuthRegister"] is true;
+    var backIcon = split ? "back-split.svg" : "back-plain.svg";
+    var helpIcon = split ? "help-split.svg" : "help-plain.svg";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/eduhub-auth.css" asp-append-version="true" />
+}
+<div class="eh-auth @(split ? "eh-auth-split" : "eh-auth-centered")">
+    @if (split)
+    {
+        <header class="eh-auth-mobile-brand"><partial name="_AuthBrand" /></header>
+    }
+    <div class="eh-auth-main-panel">
+        <header class="eh-auth-header">
+            @if (!split) { <partial name="_AuthBrand" /> }
+            <nav class="eh-auth-utility" aria-label="Account navigation">
+                <a asp-area="" asp-controller="Home" asp-action="Index"><img src="@Url.Content("~/images/auth/" + backIcon)" alt="" /> Back to home</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="faq"><img src="@Url.Content("~/images/auth/" + helpIcon)" alt="" /> Need help?</a>
+            </nav>
+        </header>
+        <main id="main" class="eh-auth-content">
+            <div class="eh-auth-body">
+                <partial name="_FlashMessages" />
+                @RenderBody()
+            </div>
+        </main>
+        <footer class="eh-auth-legal">
+            <span>© @DateTime.UtcNow.Year EduHub</span>
+            <div><span title="Policy page not published yet">Privacy Policy</span><span title="Terms page not published yet">Terms of Service</span></div>
+        </footer>
+    </div>
+    @if (split)
+    {
+        <aside class="eh-auth-brand-canvas" aria-label="About EduHub">
+            <div class="eh-auth-orbit inner" aria-hidden="true"><img src="~/images/auth/orbit-inner.svg" alt="" /></div>
+            <div class="eh-auth-orbit outer" aria-hidden="true"><img src="~/images/auth/orbit-outer.svg" alt="" /></div>
+            <div class="eh-auth-desktop-brand"><partial name="_AuthBrand" /></div>
+            <partial name="_AuthStory" model="register" />
+            <p class="eh-auth-story-disclosure">Illustrative learning dashboard and learner stories. Not verified testimonials.</p>
+        </aside>
+    }
+</div>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/modules/auth-recovery.js" asp-append-version="true" defer></script>
+}

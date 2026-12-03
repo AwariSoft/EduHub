@@ -1,0 +1,9 @@
+@model EmptyStateViewModel
+<section class="eh-empty-state">
+  <div class="eh-empty-icon" aria-hidden="true"><i class="fa-solid @Model.Icon"></i></div>
+  <h2>@Model.Title</h2>
+  @if (!string.IsNullOrWhiteSpace(Model.Message))
+  {
+    <p class="mb-0">@Model.Message</p>
+  }
+</section>

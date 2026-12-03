@@ -1,0 +1,33 @@
+@model EduHub.Services.Catalog.PublicCatalogPage
+@using EduHub.Data.Entities
+@{ Layout = "_CatalogLayout"; ViewData["Title"] = "Explore courses"; var f = Model.Filter; }
+<section class="eh-catalog-intro">
+ <div class="eh-landing-container">
+  <nav class="eh-catalog-breadcrumb" aria-label="Breadcrumb"><a asp-controller="Home" asp-action="Index">Home</a> / <span>Courses</span></nav>
+  <p class="eh-eyebrow">FIND YOUR NEXT OBSESSION</p>
+  <h1>Big possibilities. One place to start.</h1><p class="eh-section-description">Explore courses, discover new skills and find your next move.</p>
+ </div>
+</section>
+<section class="eh-catalog-content"><div class="eh-landing-container">
+ <form method="get" asp-controller="Catalog" asp-action="Index" class="eh-catalog-filters" role="search">
+  <div class="eh-catalog-search"><label for="catalog-q">Search courses</label><div class="eh-catalog-searchbox"><img src="~/images/landing/search.svg" alt=""/><input id="catalog-q" name="q" type="search" maxlength="100" value="@f.Q" placeholder="What do you want to learn?" /></div></div>
+  <div><label for="categoryId">Category</label><select id="categoryId" name="categoryId" class="form-select"><option value="">All categories</option>@foreach(var c in Model.Categories){<option value="@c.Id" selected="@(f.CategoryId == c.Id ? "selected" : null)">@c.Name</option>}</select></div>
+  <div><label for="instructorId">Instructor</label><select id="instructorId" name="instructorId" class="form-select"><option value="">All instructors</option>@foreach(var i in Model.Instructors){<option value="@i.Id" selected="@(f.InstructorId == i.Id ? "selected" : null)">@i.Name</option>}</select></div>
+  <div><label for="level">Level</label><select id="level" name="level" class="form-select"><option value="">All levels</option>@foreach(var l in Enum.GetValues<CourseLevel>()){<option value="@l" selected="@(f.Level == l ? "selected" : null)">@l</option>}</select></div>
+  <div><label for="price">Price</label><select id="price" name="price" class="form-select">@foreach(var v in new[]{("all","All prices"),("free","Free"),("paid","Paid")}){<option value="@v.Item1" selected="@(f.Price == v.Item1 ? "selected" : null)">@v.Item2</option>}</select></div>
+  <div><label for="sort">Sort by</label><select id="sort" name="sort" class="form-select">@foreach(var v in new[]{("popular","Most popular"),("newest","Newest"),("rating","Highest rated"),("price-asc","Price: low to high"),("price-desc","Price: high to low")}){<option value="@v.Item1" selected="@(f.Sort == v.Item1 ? "selected" : null)">@v.Item2</option>}</select></div>
+  <div class="eh-catalog-filter-actions"><button class="btn btn-primary" type="submit">Apply filters</button><a class="eh-link" asp-action="Index">Reset filters</a></div>
+ </form>
+ <nav class="eh-filter-list" aria-label="Browse by category"><a class="eh-filter @(f.CategoryId is null ? "is-active" : "")" asp-action="Index" asp-route-q="@f.Q" asp-route-instructorId="@f.InstructorId" asp-route-level="@f.Level" asp-route-price="@f.Price" asp-route-sort="@f.Sort">All categories</a>@foreach(var c in Model.Categories){<a class="eh-filter @(f.CategoryId == c.Id ? "is-active" : "")" asp-action="Index" asp-route-categoryId="@c.Id" asp-route-q="@f.Q" asp-route-instructorId="@f.InstructorId" asp-route-level="@f.Level" asp-route-price="@f.Price" asp-route-sort="@f.Sort">@c.Name</a>}</nav>
+ <div class="eh-catalog-results"><h2>Explore courses</h2><p>@Model.Matches @(Model.Matches == 1 ? "course" : "courses") found</p></div>
+ @if(Model.Courses.Count == 0){<div class="eh-live-empty"><h3>No courses match these filters.</h3><p>Try a different search or check back when new courses are published.</p><a class="btn btn-outline-primary" asp-action="Index">Reset filters</a></div>}
+ else {
+ <div class="eh-landing-grid eh-course-grid">
+ @foreach(var c in Model.Courses){<article class="eh-landing-course">@if(c.HasThumbnail){<div class="eh-live-course-photo"><img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = c.Id })" alt="" loading="lazy" /></div>}else{<div class="eh-landing-artwork eh-live-course-cover"><span>@c.Category</span><img src="~/images/eduhub-brand.svg" alt=""/><small>EduHub course</small></div>}<div class="eh-landing-course-info"><div class="d-flex align-items-center justify-content-between gap-2"><span class="eh-eyebrow">@c.Category</span><small>@c.Level</small></div><h3><a asp-action="Details" asp-route-id="@c.Id">@c.Title</a></h3><div class="eh-course-instructor">@c.Instructor</div><div class="eh-course-meta">@if(c.ReviewCount>0){<img src="~/images/landing/course-star.svg" alt="Rating"/><b>@c.Rating.ToString("0.0")</b><span>(@c.ReviewCount)</span>}else{<span>Not rated yet</span>}<span>· @c.Lessons lessons</span>@if(c.DurationSeconds>0){<span>· @Math.Ceiling(c.DurationSeconds/60.0) min</span>}</div><div class="eh-course-bottom"><div><strong>@(c.Price==0m?"Free":$"{Model.Currency} {c.Price:0.00}")</strong><small class="d-block">List price</small></div><a class="eh-link" asp-action="Details" asp-route-id="@c.Id">View course <img src="~/images/landing/course-arrow.svg" alt=""/></a></div></div></article>}
+ </div>}
+ @if(Model.TotalPages>1){<nav class="eh-catalog-pagination" aria-label="Course pages">
+ @if(f.Page>1){<a class="btn eh-secondary-button" asp-action="Index" asp-route-q="@f.Q" asp-route-categoryId="@f.CategoryId" asp-route-instructorId="@f.InstructorId" asp-route-level="@f.Level" asp-route-price="@f.Price" asp-route-sort="@f.Sort" asp-route-page="@(f.Page-1)">Previous</a>}
+ <span>Page @f.Page of @Model.TotalPages</span>
+ @if(f.Page<Model.TotalPages){<a class="btn eh-secondary-button" asp-action="Index" asp-route-q="@f.Q" asp-route-categoryId="@f.CategoryId" asp-route-instructorId="@f.InstructorId" asp-route-level="@f.Level" asp-route-price="@f.Price" asp-route-sort="@f.Sort" asp-route-page="@(f.Page+1)">Next</a>}
+ </nav>}
+</div></section>

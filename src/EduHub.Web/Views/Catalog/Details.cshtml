@@ -1,0 +1,66 @@
+@model EduHub.Services.Catalog.PublicCourseDetail
+@using EduHub.Services.Authorization
+@{
+    Layout = "_Layout";
+    var c = Model.Course;
+    ViewData["Title"] = c.Title;
+    ViewData["CourseDiscoveryNavigation"] = true;
+    var loggedIn = User.Identity?.IsAuthenticated == true;
+    var student = User.IsInRole(Roles.Student);
+    var returnUrl = Url.Action("Details", "Catalog", new { id = c.Id });
+    var thumbnail = c.HasThumbnail ? Url.Action("Show", "CourseThumbnails", new { area = "", id = c.Id }) : null;
+    var initials = string.Concat(c.Instructor.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(n => char.ToUpperInvariant(n[0])));
+    string Duration(int seconds) => seconds >= 3600 ? TimeSpan.FromSeconds(seconds).ToString(@"h\:mm\:ss") : TimeSpan.FromSeconds(seconds).ToString(@"m\:ss");
+}
+@section Styles { <link rel="stylesheet" href="~/css/eduhub-student-recovery.css" asp-append-version="true" /> }
+<div class="eh-student-public">
+  <partial name="_StudentPublicHeader" />
+  <main id="main" class="eh-student-public-container eh-student-details">
+    <partial name="_FlashMessages" />
+    <nav class="eh-student-breadcrumb" aria-label="Breadcrumb"><a asp-action="Index">Explore Courses</a> / <span>@c.Category</span> / <span>@c.Title</span></nav>
+    <div class="eh-student-detail-grid">
+      <header class="eh-student-detail-intro">
+        <div class="d-flex flex-wrap gap-2 mb-3"><span class="eh-student-status">@(c.Price == 0m ? "Free course" : c.Category)</span><span class="eh-student-status">@c.Level</span></div>
+        <h1>@c.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.ShortDescription)) { <p class="eh-student-detail-description">@Model.ShortDescription</p> }
+        <div class="eh-student-detail-rating">@if (c.ReviewCount > 0) { <span class="eh-student-star">★ @c.Rating.ToString("0.0")</span> <span>(@c.ReviewCount reviews)</span> } else { <span>Not rated yet</span> }</div>
+        <div class="eh-student-instructor-byline"><span class="eh-student-initials">@initials</span><div><strong>@c.Instructor</strong><small>Your course instructor</small></div></div>
+        <p class="eh-student-detail-meta">@c.Level · @EduHub.Services.Courses.CourseLanguages.Name(Model.Language) · @c.Lessons lessons · @Math.Ceiling(c.DurationSeconds / 60.0) min</p>
+      </header>
+      <aside class="eh-student-card eh-student-enrollment" aria-label="Enrollment options">
+        <div class="eh-student-detail-cover">@if (thumbnail != null) { <img src="@thumbnail" alt="Course thumbnail" /> } else { <i class="fa-solid fa-book-open" aria-hidden="true"></i> }</div>
+        <p class="text-center small mb-3">Course overview</p>
+        @if (Model.HasAccess)
+        {
+            <span class="eh-student-status eh-student-earned">You're enrolled</span><h2 class="mt-2">Keep your momentum.</h2><p>Your course is already in My Learning.</p>
+            <a class="btn btn-primary w-100" asp-area="Student" asp-controller="Learning" asp-action="Course" asp-route-courseId="@c.Id">Continue Learning</a>
+            <a class="btn btn-outline-secondary w-100 mt-2" asp-area="Student" asp-controller="Qa" asp-action="Index" asp-route-courseId="@c.Id">Open course Q&amp;A</a>
+        }
+        else
+        {
+            <h2 class="eh-student-price">@(c.Price == 0m ? "Free" : $"{Model.Currency} {c.Price:0.00}")</h2>
+            <p>@(c.Price == 0m ? "Build a new skill. No payment needed." : "List price. Discounts and totals are confirmed at checkout.")</p>
+            @if (!loggedIn) { <a class="btn btn-primary w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Sign in to @(c.Price == 0m ? "enroll" : "add to cart")</a><a class="btn btn-outline-secondary w-100 mt-2" asp-controller="Account" asp-action="Register">Create an account</a> }
+            else if (student && c.Price == 0m) { <form asp-area="Student" asp-controller="Enrollments" asp-action="Enroll" method="post"><input type="hidden" name="courseId" value="@c.Id" /><button class="btn btn-primary w-100" type="submit">Enroll for free</button></form><p class="small text-center mt-2">Enrollment takes you straight to learning.</p> }
+            else if (student) { <form asp-area="Student" asp-controller="Cart" asp-action="Add" method="post"><input type="hidden" name="courseId" value="@c.Id" /><button class="btn btn-primary w-100" type="submit">Add to cart</button></form><a class="btn btn-outline-secondary w-100 mt-2" asp-area="Student" asp-controller="Cart" asp-action="Index">View cart</a><p class="small text-center mt-2">Paid checkout uses the configured Stripe test-mode workflow.</p> }
+            else { <p>Enrollment is available to student accounts.</p> }
+        }
+        <h3 class="mt-4">This course includes</h3>
+        <ul class="eh-student-benefits"><li><i class="fa-regular fa-circle-play" aria-hidden="true"></i> @c.Lessons lessons</li><li><i class="fa-regular fa-clock" aria-hidden="true"></i> @Math.Ceiling(c.DurationSeconds / 60.0) minutes of learning</li><li><i class="fa-solid fa-display" aria-hidden="true"></i> Learn on desktop, tablet or mobile</li><li><i class="fa-solid fa-award" aria-hidden="true"></i> Certificate upon eligible completion</li></ul>
+      </aside>
+      <div class="eh-student-detail-story">
+        <div class="eh-student-detail-cover eh-student-main-cover">@if (thumbnail != null) { <img src="@thumbnail" alt="Course thumbnail" /> } else { <div class="text-center"><i class="fa-solid fa-book-open" aria-hidden="true"></i><p class="mt-2 mb-0">@c.Title</p></div> }</div>
+        @if (Model.Tags.Count > 0) { <section class="eh-detail-panel"><h2>Topics covered</h2><div class="d-flex flex-wrap gap-2">@foreach (var tag in Model.Tags) { <a class="eh-student-status text-decoration-none" asp-action="Index" asp-route-q="@tag">@tag</a> }</div></section> }
+        <article class="eh-detail-panel"><h2>Course Description</h2><div class="eh-detail-description">@EduHub.Web.Infrastructure.CourseDescriptionFormatter.Render(Model.Description, Model.DescriptionIsFormatted)</div></article>
+        <section class="eh-student-curriculum"><h2>Curriculum</h2><p>@Model.Sections.Count sections · @c.Lessons lessons · @Duration(c.DurationSeconds)</p>
+          @if (Model.Sections.Count == 0) { <p>No curriculum information is available yet.</p> }
+          @foreach (var module in Model.Sections) { <details class="eh-detail-section" open><summary><span><strong>@module.Title</strong><small>@module.Lessons.Count lessons · @Duration(module.Lessons.Sum(l => l.DurationSeconds))</small></span><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></summary><ul>@foreach (var lesson in module.Lessons) { <li><span><i class="fa-regular fa-circle-play" aria-hidden="true"></i> @lesson.Title @if (lesson.IsFreePreview) { <small class="eh-preview-label">Preview designated</small> }</span><small>@Duration(lesson.DurationSeconds)</small></li> }</ul></details> }
+          <p class="small">Enrolled students can watch available lesson videos in My Learning.</p>
+        </section>
+        <article class="eh-detail-panel"><h2>Meet your instructor</h2><div class="eh-student-instructor-byline"><span class="eh-student-initials">@initials</span><h3 class="mb-0">@c.Instructor</h3></div>@if (!string.IsNullOrWhiteSpace(Model.InstructorBio)) { <p class="eh-detail-description mb-0">@Model.InstructorBio</p> } else { <p>Instructor biography not provided.</p> }</article>
+        <partial name="_Reviews" model='ViewData["Reviews"]' />
+      </div>
+    </div>
+  </main>
+  <footer class="eh-student-footer">EduHub · Learn Today. Build Tomorrow.</footer>
+</div>

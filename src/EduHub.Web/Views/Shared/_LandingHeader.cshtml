@@ -1,0 +1,41 @@
+@model EduHub.Web.ViewModels.Home.LandingPageViewModel
+@{
+    var authenticated = User.Identity?.IsAuthenticated == true;
+}
+<header class="eh-landing-nav" data-figma="1:6389">
+  <nav class="eh-landing-container eh-landing-nav-grid" aria-label="Main navigation">
+    <a class="eh-landing-brand" asp-area="" asp-controller="Home" asp-action="Index" asp-route-designPreview="@Model.IsDesignPreview">
+      <img class="eh-brand-logo" src="~/images/eduhub-brand.svg" width="32" height="32" alt="" /><span class="eh-brand-word">Edu<span class="eh-brand-accent">Hub</span></span>
+    </a>
+    <div class="eh-landing-links d-flex align-items-center flex-wrap">
+      <div class="dropdown">
+        <button class="eh-landing-nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Courses <img src="~/images/landing/nav-chevron.svg" alt="" /></button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" asp-area="" asp-controller="Catalog" asp-action="Index">All courses</a></li>
+          <li><a class="dropdown-item" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-price="free">Free courses</a></li>
+          @if (!Model.IsDesignPreview)
+          {
+            @foreach (var category in Model.Catalog.Categories)
+            {
+              <li><a class="dropdown-item" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a></li>
+            }
+          }
+        </ul>
+      </div>
+      <a class="eh-landing-nav-link" asp-area="" asp-controller="LearningPaths" asp-action="Index">Learning paths</a>
+      <a class="eh-landing-nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-route-designPreview="@Model.IsDesignPreview" asp-fragment="faq-teams">For teams</a>
+      <a class="eh-landing-nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-route-designPreview="@Model.IsDesignPreview" asp-fragment="about">About us</a>
+    </div>
+    <div class="eh-landing-account d-flex align-items-center">
+      @if (authenticated)
+      {
+        <partial name="_AuthenticatedAccountMenu" />
+      }
+      else
+      {
+        <a class="eh-landing-nav-link fw-semibold" asp-area="" asp-controller="Account" asp-action="Login">Log in</a>
+        <a class="btn btn-primary eh-landing-start" asp-area="" asp-controller="Account" asp-action="Register">Get Started</a>
+      }
+    </div>
+  </nav>
+</header>

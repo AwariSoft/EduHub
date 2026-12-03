@@ -1,0 +1,27 @@
+@{
+    var courses = new[] {
+        (Title: "UI/UX Design: From zero to portfolio", Category: "Design", Instructor: "Sophie Chen", Initials: "SC", Rating: "4.9", Reviews: "2.4k", Hours: "8 hours", Lessons: "32 lessons", Price: "$49", Image: "course-design.png"),
+        (Title: "Python for the real world", Category: "Development", Instructor: "Marcus Reed", Initials: "MR", Rating: "4.9", Reviews: "3.1k", Hours: "12 hours", Lessons: "46 lessons", Price: "$59", Image: "course-python.png"),
+        (Title: "Data analytics for better decisions", Category: "Data & AI", Instructor: "Priya Sharma", Initials: "PS", Rating: "4.8", Reviews: "1.8k", Hours: "10 hours", Lessons: "38 lessons", Price: "$49", Image: "course-data.png")
+    };
+}
+<div class="eh-landing-grid eh-course-grid" id="eh-demo-courses">
+@foreach (var course in courses)
+{
+    <article class="eh-landing-course" data-demo-course data-category="@course.Category" data-search="@($"{course.Title} {course.Category} {course.Instructor}")">
+      <div class="eh-landing-artwork">
+        <img class="eh-course-art" src="@Url.Content("~/images/landing/" + course.Image)" alt="" />
+        <span class="eh-art-label">Bestseller</span>
+        <span class="eh-bookmark" title="Illustrative bookmark; not connected"><img src="~/images/landing/course-bookmark.svg" alt="" /></span>
+      </div>
+      <div class="eh-landing-course-info">
+        <div class="d-flex align-items-center justify-content-between"><span class="eh-eyebrow">@course.Category.ToUpperInvariant()</span><small>Beginner friendly</small></div>
+        <h3>@course.Title</h3>
+        <div class="eh-course-instructor"><span>@course.Initials</span> @course.Instructor</div>
+        <div class="eh-course-meta"><img src="~/images/landing/course-star.svg" alt="" /> <b>@course.Rating</b> <span>(@course.Reviews)</span><span>· @course.Hours</span><span>· @course.Lessons</span></div>
+        <div class="eh-course-bottom"><div><strong>@course.Price</strong> <small>lifetime access</small></div><span class="eh-concept-action" title="Illustrative course, not available for purchase">View course <img src="~/images/landing/course-arrow-small.svg" alt="" /></span></div>
+      </div>
+    </article>
+}
+</div>
+<p class="eh-disclosure" id="eh-demo-no-results" hidden>No illustrative cards match this search. Select Most popular to reset.</p>

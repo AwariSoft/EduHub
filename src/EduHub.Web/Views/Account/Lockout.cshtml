@@ -1,0 +1,4 @@
+@{ ViewData["Title"] = "Account locked"; ViewData["AuthStatusError"] = true; }
+<section class="eh-auth-card ">
+<header class="eh-auth-intro"><partial name="_AuthStatusIcon" model='"security-lock.svg"' /><h1>Account locked</h1><p>Too many failed attempts. Try again in 10 minutes.</p></header><a class="btn btn-primary eh-auth-submit" asp-action="ForgotPassword">Reset your password<img src="~/images/auth/arrow-white.svg" alt="" /></a><partial name="_AuthBackToLogin" />
+</section>

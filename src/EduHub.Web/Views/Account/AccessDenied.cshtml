@@ -1,0 +1,4 @@
+@{ ViewData["Title"] = "Access denied"; ViewData["AuthStatusError"] = true; }
+<section class="eh-auth-card ">
+<header class="eh-auth-intro"><partial name="_AuthStatusIcon" model='"security-lock.svg"' /><h1>Access denied</h1><p>You do not have permission to view this page.</p></header><a class="btn btn-primary eh-auth-submit" asp-area="" asp-controller="Home" asp-action="Index">Go home<img src="~/images/auth/arrow-white.svg" alt="" /></a>
+</section>

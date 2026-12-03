@@ -1,0 +1,19 @@
+@model EduHub.Web.ViewModels.Shared.PagerViewModel
+@if (Model.TotalPages > 1)
+{
+  <nav aria-label="Pages" class="mt-3">
+    <ul class="pagination justify-content-center mb-0">
+      <li class="page-item @(Model.HasPrevious ? string.Empty : "disabled")">
+        <a class="page-link" asp-action="@Model.Action" asp-route-courseId="@Model.CourseId" asp-route-page="@(Model.Page - 1)" aria-disabled="@(!Model.HasPrevious)">
+          <span aria-hidden="true">&laquo;</span> Previous
+        </a>
+      </li>
+      <li class="page-item disabled"><span class="page-link">Page @Model.Page of @Model.TotalPages</span></li>
+      <li class="page-item @(Model.HasNext ? string.Empty : "disabled")">
+        <a class="page-link" asp-action="@Model.Action" asp-route-courseId="@Model.CourseId" asp-route-page="@(Model.Page + 1)" aria-disabled="@(!Model.HasNext)">
+          Next <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+}

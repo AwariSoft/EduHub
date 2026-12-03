@@ -1,0 +1,212 @@
+@model EduHub.Web.ViewModels.Home.LandingPageViewModel
+@{
+    Layout = "_LandingLayout";
+    ViewData["Title"] = "Big ambitions. Real skills.";
+    var catalog = Model.Catalog;
+    var authenticated = User.Identity?.IsAuthenticated == true;
+    var previewTabs = new[] { "Most popular", "Design", "Development", "Data & AI", "Business", "Marketing" };
+    var features = new[] {
+        (Icon: "feature-expert.svg", Title: "Expert Instructors", Text: "Go beyond theory with industry practitioners who bring real experience, fresh perspectives, and a passion for your progress.", Note: "LEARN FROM THE DOERS"),
+        (Icon: "feature-labs.svg", Title: "Interactive Labs", Text: "Turn new ideas into real skills. Practice in hands-on labs, tackle meaningful challenges, and build a portfolio as you go.", Note: "LESS WATCHING. MORE DOING."),
+        (Icon: "feature-diploma.svg", Title: "Certified Diplomas", Text: "Celebrate what you’ve learned with shareable credentials. Give your next application, career move, or big idea a head start.", Note: "MAKE YOUR PROGRESS VISIBLE")
+    };
+    var paths = new[] {
+        (Icon: "path-design.svg", Title: "Become a product designer", Text: "Turn human problems into thoughtful digital experiences.", Tags: new[] { "Research", "UI design", "Prototyping" }, Meta: "5 courses  ·  8 weeks", Search: "Design"),
+        (Icon: "path-code.svg", Title: "Launch your coding journey", Text: "Build your foundations. Then build something of your own.", Tags: new[] { "HTML & CSS", "JavaScript", "React" }, Meta: "6 courses  ·  10 weeks", Search: "Development"),
+        (Icon: "path-data.svg", Title: "Make data your superpower", Text: "Find the story in the numbers and make smarter moves.", Tags: new[] { "Spreadsheets", "SQL", "Visualization" }, Meta: "4 courses  ·  6 weeks", Search: "Data")
+    };
+    var faqs = new[] {
+        (Id: "faq-experience", Question: "Do I need any experience to get started?", Answer: "Not at all. Many courses start with the fundamentals, and every course clearly shows its level. Find a topic that sparks your curiosity, start with a beginner-friendly course, and grow from there."),
+        (Id: "faq-pace", Question: "Can I learn at my own pace?", Answer: "EduHub is designed for self-paced learning. The full lesson player and resume-learning workflow are in development."),
+        (Id: "faq-enroll", Question: "What’s included when I enroll in a course?", Answer: "Course content and pricing vary. Check the available course information before enrolling. Paid checkout currently supports sandbox testing only."),
+        (Id: "faq-certificates", Question: "Will I receive a certificate or diploma?", Answer: "You can download a certificate of completion after finishing the lessons and passing all required quizzes."),
+        (Id: "faq-teams", Question: "Can my whole team learn with EduHub?", Answer: "Dedicated team plans are not available in the current version.")
+    };
+}
+<section class="eh-hero" data-figma="1:6409" aria-labelledby="eh-hero-title">
+  <div class="eh-landing-container eh-hero-grid">
+    <div class="eh-hero-copy">
+      <div class="eh-announcement"><img src="~/images/landing/status-dot.svg" alt="" /> A new chapter starts with one skill <img src="~/images/landing/announcement-arrow.svg" alt="" /></div>
+      <h1 id="eh-hero-title">Big ambitions.<br />Real skills.<br /><span>Your next move.</span></h1>
+      <p class="eh-hero-description">Learn from people who do. Build skills that matter, create work you’re proud of, and turn what’s next into what’s now.</p>
+      <div class="eh-search-block">
+        <form method="get" asp-area="" asp-controller="@(Model.IsDesignPreview ? "Home" : "Catalog")" asp-action="Index" asp-fragment="@(Model.IsDesignPreview ? "courses" : null)" class="eh-hero-search" role="search" data-landing-search>
+          <img src="~/images/landing/search.svg" alt="" />
+          <label for="eh-hero-query" class="visually-hidden">Search courses</label>
+          <input id="eh-hero-query" name="q" value="@catalog.Search" maxlength="100" placeholder="What do you want to learn?" type="search" />
+          @if (Model.IsDesignPreview) { <input type="hidden" name="designPreview" value="true" /> }
+          <button class="btn btn-primary" type="submit" aria-label="Search courses"><img src="~/images/landing/search-arrow.svg" alt="" /></button>
+        </form>
+        <div class="eh-popular"><span>Popular:</span>
+          @foreach (var term in new[] { "UI/UX Design", "Python", "AI & Data" })
+          {
+            <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-q="@term" asp-route-designPreview="@Model.IsDesignPreview" asp-fragment="courses" data-demo-search="@term">@term</a>
+          }
+        </div>
+      </div>
+      <div class="eh-hero-actions d-flex flex-wrap align-items-center">
+        <a class="btn btn-primary eh-cta-button" href="@(Model.IsDesignPreview ? "#courses" : Url.Action("Index", "Catalog"))">Explore Courses <img src="~/images/landing/hero-arrow-up.svg" alt="" /></a>
+        @if (!authenticated) { <a class="btn eh-secondary-button" asp-area="" asp-controller="Account" asp-action="Register">Get Started</a> }
+      </div>
+      <div class="eh-hero-benefits"><span><img src="~/images/landing/hero-check.svg" alt="" /> Learn at your pace</span><span><img src="~/images/landing/hero-check.svg" alt="" /> Real-world projects</span></div>
+    </div>
+    <partial name="_LandingDashboardPreview" />
+  </div>
+</section>
+<section class="eh-partners" data-figma="1:6590" aria-label="Partner ecosystem concept">
+  <div class="eh-landing-container text-center">
+    <p>Great learning belongs in great company.</p>
+    <div class="eh-partner-grid" aria-label="Illustrative partner marks">
+      <span><img src="~/images/landing/partner-nova.svg" alt="" /> NOVA</span><span><img src="~/images/landing/partner-layers.svg" alt="" /> Layers</span><span><img src="~/images/landing/partner-orbit.svg" alt="" /> Orbit</span><span><img src="~/images/landing/partner-vertex.svg" alt="" /> vertex</span><span><img src="~/images/landing/partner-cloud.svg" alt="" /> cloudline</span>
+    </div>
+    <p class="eh-disclosure">Illustrative partner ecosystem · Concept names and marks, not verified partnerships</p>
+  </div>
+</section>
+<section class="eh-landing-section eh-advantages" id="about" aria-labelledby="eh-advantages-title" data-figma="1:6614">
+  <div class="eh-landing-container">
+    <div class="eh-section-heading"><p class="eh-eyebrow">THE EDUHUB DIFFERENCE</p><h2 id="eh-advantages-title">Not just lessons. A leap forward.</h2><p class="eh-section-description">Everything you need to move from “I’d love to” to “look what I built.”</p></div>
+    <div class="eh-landing-grid">
+      @foreach (var item in features)
+      {
+        <article class="eh-feature-card"><img class="eh-feature-icon" src="@Url.Content("~/images/landing/" + item.Icon)" alt="" /><h3>@item.Title</h3><p>@item.Text</p><p class="eh-eyebrow">@item.Note</p></article>
+      }
+    </div>
+    @if (!Model.IsDesignPreview) { <p class="eh-disclosure mt-3">Learning tools, labs and credentials describe the product vision; not all features are available in the current version.</p> }
+  </div>
+</section>
+<section class="eh-landing-section eh-discovery" id="courses" aria-labelledby="eh-discovery-title" data-figma="1:6641">
+  <div class="eh-landing-container">
+    <div class="eh-section-heading eh-heading-actions">
+      <div><p class="eh-eyebrow">FIND YOUR NEXT OBSESSION</p><h2 id="eh-discovery-title">Big possibilities. One place to start.</h2></div>
+      <a class="btn eh-secondary-button" href="@(Model.IsDesignPreview ? "#courses" : Url.Action("Index", "Catalog"))" data-demo-reset>Browse all courses <img src="~/images/landing/course-arrow.svg" alt="" /></a>
+    </div>
+    @if (Model.IsDesignPreview)
+    {
+      <div class="eh-filter-list" aria-label="Filter illustrative courses">
+        @foreach (var tab in previewTabs) { <button type="button" class="eh-filter @(tab == "Most popular" ? "is-active" : "")" data-demo-filter="@tab" aria-pressed="@(tab == "Most popular" ? "true" : "false")">@tab</button> }
+      </div>
+      <partial name="_LandingDemoCourses" />
+      <p class="eh-disclosure mt-3">Design preview · Course titles, instructors, prices and ratings are illustrative; these cards cannot be purchased.</p>
+    }
+    else
+    {
+      <div class="eh-filter-list" aria-label="Filter published courses">
+        <a class="eh-filter @(catalog.CategoryId is null && !catalog.FreeOnly ? "is-active" : "")" asp-area="" asp-controller="Home" asp-action="Index" asp-route-q="@catalog.Search" asp-fragment="courses">Most popular</a>
+        @foreach (var category in catalog.Categories)
+        {
+          <a class="eh-filter @(catalog.CategoryId == category.Id ? "is-active" : "")" asp-area="" asp-controller="Home" asp-action="Index" asp-route-categoryId="@category.Id" asp-route-q="@catalog.Search" asp-fragment="courses">@category.Name</a>
+        }
+        <a class="eh-filter @(catalog.FreeOnly ? "is-active" : "")" asp-area="" asp-controller="Home" asp-action="Index" asp-route-freeOnly="true" asp-route-q="@catalog.Search" asp-fragment="courses">Free courses</a>
+      </div>
+      @if (!string.IsNullOrEmpty(catalog.Search)) { <p class="eh-section-description" role="status">@catalog.Matches matching courses for “@catalog.Search”</p> }
+      @if (catalog.Courses.Count == 0)
+      {
+        <div class="eh-live-empty"><h3>@(catalog.Matches == 0 && string.IsNullOrEmpty(catalog.Search) && catalog.CategoryId is null && !catalog.FreeOnly ? "New courses are on the way." : "No courses match these filters.")</h3><p>Only published courses from active, approved instructors appear here.</p><a class="btn btn-outline-primary" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="courses">Reset filters</a></div>
+      }
+      else
+      {
+        <div class="eh-landing-grid eh-course-grid">
+          @foreach (var course in catalog.Courses)
+          {
+            <article class="eh-landing-course">
+              <div class="eh-landing-artwork eh-live-course-cover"><span>@course.Category</span><img src="~/images/eduhub-brand.svg" alt="" /><small>EduHub course</small></div>
+              <div class="eh-landing-course-info">
+                <div class="d-flex align-items-center justify-content-between gap-2"><span class="eh-eyebrow">@course.Category</span><small>@course.Level</small></div>
+                <h3>@course.Title</h3><div class="eh-course-instructor">@course.Instructor</div>
+                <div class="eh-course-meta">
+                  @if (course.ReviewCount > 0) { <img src="~/images/landing/course-star.svg" alt="" /><b>@course.Rating.ToString("0.0")</b><span>(@course.ReviewCount)</span> }
+                  else { <span>Not rated yet</span> }
+                  <span>· @course.Lessons lessons</span>
+                  @if (course.DurationSeconds > 0) { <span>· @Math.Ceiling(course.DurationSeconds / 60.0) min</span> }
+                </div>
+                <div class="eh-course-bottom">
+                  <div><strong>@(course.Price == 0m ? "Free" : $"{catalog.Currency} {course.Price:0.00}")</strong><small class="d-block">List price</small></div>
+                  <a class="eh-link" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@course.Id">View course <img src="~/images/landing/course-arrow.svg" alt="" /></a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+        @if (catalog.TotalPages > 1)
+        {
+          <nav class="eh-catalog-pagination" aria-label="Course pages">
+            @if (catalog.Page > 1) { <a class="btn eh-secondary-button" asp-area="" asp-controller="Home" asp-action="Index" asp-route-q="@catalog.Search" asp-route-categoryId="@catalog.CategoryId" asp-route-freeOnly="@catalog.FreeOnly" asp-route-page="@(catalog.Page - 1)" asp-fragment="courses">Previous</a> }
+            <span>Page @catalog.Page of @catalog.TotalPages</span>
+            @if (catalog.Page < catalog.TotalPages) { <a class="btn eh-secondary-button" asp-area="" asp-controller="Home" asp-action="Index" asp-route-q="@catalog.Search" asp-route-categoryId="@catalog.CategoryId" asp-route-freeOnly="@catalog.FreeOnly" asp-route-page="@(catalog.Page + 1)" asp-fragment="courses">Next</a> }
+          </nav>
+        }
+      }
+    }
+    <p class="eh-discovery-foot">A little curious. A little unsure? <a class="eh-link" asp-area="" asp-controller="LearningPaths" asp-action="Index">Find your learning path <img src="~/images/landing/course-arrow-right.svg" alt="" /></a></p>
+  </div>
+</section>
+<section class="eh-landing-section eh-experience" id="experience" data-figma="1:6768" aria-labelledby="eh-experience-title">
+  <div class="eh-landing-container eh-experience-grid">
+    <figure class="eh-project-figure" aria-label="Illustrative learning project workflow">
+      <div class="eh-project-canvas" aria-hidden="true">
+        <div class="eh-project-backdrop"></div><img class="eh-project-photo" src="~/images/landing/student-at-work.png" alt="" />
+        <div class="eh-project-caption"><img src="~/images/landing/project-video.svg" alt="" /> Your next breakthrough, on your schedule.</div>
+        <div class="eh-project-checklist"><div class="d-flex justify-content-between align-items-center"><b>Your first real-world project</b><img src="~/images/landing/project-ellipsis.svg" alt="" /></div><div><span class="eh-project-checked"><img src="~/images/landing/project-check.svg" alt="" /></span> Discover your direction</div><div><span class="eh-project-checked"><img src="~/images/landing/project-check.svg" alt="" /></span> Build something that matters</div><div><span class="eh-project-unchecked"></span> Share it with the world</div><div class="eh-project-feedback"><img src="~/images/landing/project-message.svg" alt="" /> Personal feedback. Real progress.</div></div>
+      </div>
+      <figcaption class="visually-hidden">Concept illustration of a learner and a project checklist.</figcaption>
+    </figure>
+    <div class="eh-experience-copy"><p class="eh-eyebrow">BUILT AROUND YOU</p><h2 id="eh-experience-title">Your pace.<br />Your potential.<br />Your kind of learning.</h2><p class="eh-section-description">Life doesn’t pause for learning. So we built a place where learning fits into yours.</p>
+      <ol class="eh-experience-list">
+        <li><span>01</span><div><b>Make a little time. Make a lot of progress.</b><p>Bite-sized lessons, on any device. Pick up exactly where you left off.</p></div></li>
+        <li><span>02</span><div><b>Build more than a watch history.</b><p>Put every new skill into practice with guided, portfolio-ready projects.</p></div></li>
+        <li><span>03</span><div><b>Never learn alone.</b><p>Get thoughtful feedback and find your people in a curious community.</p></div></li>
+      </ol>
+      <a class="btn eh-secondary-button" href="#courses">Discover the experience <img src="~/images/landing/project-arrow.svg" alt="" /></a>
+    </div>
+  </div>
+</section>
+<section class="eh-landing-section eh-learning-paths eh-ink-surface" id="learning-paths" aria-labelledby="eh-paths-title" data-figma="1:6822">
+  <div class="eh-landing-container">
+    <div class="eh-section-heading eh-heading-actions"><div><p class="eh-eyebrow">A LITTLE DIRECTION GOES A LONG WAY</p><h2 id="eh-paths-title">Don’t just pick a course.<br />Pick a direction.</h2></div><div class="eh-path-intro"><p>Curated roadmaps that connect the dots between where you are and where you want to be.</p><a asp-area="" asp-controller="LearningPaths" asp-action="Index">Explore all learning paths <img src="~/images/landing/path-arrow-white.svg" alt="" /></a></div></div>
+    <div class="eh-landing-grid">
+      @if (Model.IsDesignPreview)
+      {
+      @foreach (var path in paths)
+      {
+        <article class="eh-path-card"><div class="eh-path-top"><span class="eh-path-icon"><img src="@Url.Content("~/images/landing/" + path.Icon)" alt="" /></span><small>CAREER PATH</small></div><h3>@path.Title</h3><p>@path.Text</p><div class="eh-path-tags">@foreach (var tag in path.Tags) { <span>@tag</span> }</div><div class="eh-path-bottom"><small>@(Model.IsDesignPreview ? path.Meta : "Illustrative learning path")</small><a asp-area="" asp-controller="Home" asp-action="Index" asp-route-q="@path.Search" asp-route-designPreview="@Model.IsDesignPreview" asp-fragment="courses" data-demo-search="@path.Search" aria-label="Explore @path.Title"><img src="~/images/landing/path-arrow.svg" alt="" /></a></div></article>
+      }
+      }
+      else
+      {
+        @await Component.InvokeAsync("LandingLearningPaths")
+      }
+    </div>
+  </div>
+</section>
+<section class="eh-community" data-figma="1:6900" aria-label="Learning community in numbers">
+  <div class="eh-landing-container">
+    <div class="eh-community-grid">
+      <div><p class="eh-eyebrow">A WORLD OF POSSIBILITY</p><h2>Different starting points.<br />Forward, together.</h2></div>
+      <div class="eh-community-metric"><strong>@(Model.IsDesignPreview ? "50k+" : catalog.ActiveStudents.ToString("N0"))</strong><b>Total Students</b><small>Curious minds, worldwide</small></div>
+      <div class="eh-community-metric"><strong>@(Model.IsDesignPreview ? "240+" : catalog.PublishedCourses.ToString("N0"))</strong><b>Active Courses</b><small>New skills, fresh perspectives</small></div>
+      <div class="eh-community-metric"><strong>@(Model.IsDesignPreview ? "94%" : "—")</strong><b>Success Rate</b><small>@(Model.IsDesignPreview ? "Illustrative course completion" : "Completion analytics pending")</small></div>
+    </div>
+    <p class="eh-disclosure text-end">@(Model.IsDesignPreview ? "Illustrative platform metrics for this concept. Not verified performance data." : "Student and course counts reflect the current database. Completion statistics are not yet available.")</p>
+  </div>
+</section>
+<partial name="_LandingStories" model="Model" />
+<section class="eh-landing-section eh-faq" id="faq" aria-labelledby="eh-faq-title" data-figma="1:6998">
+  <div class="eh-landing-container eh-faq-grid">
+    <div><p class="eh-eyebrow">GOOD QUESTIONS. CLEAR ANSWERS.</p><h2 id="eh-faq-title">A little clarity<br />before you leap.</h2><p class="eh-section-description">Starting something new comes with questions. We’re here for them.</p><span class="eh-concept-action" title="Support contact details are not configured">Talk to our learning team <img src="~/images/landing/faq-arrow.svg" alt="" /></span></div>
+    <div class="eh-faq-list">
+      @for (var i = 0; i < faqs.Length; i++)
+      {
+        var faq = faqs[i];
+        <details class="eh-faq-item" id="@faq.Id" open="@(i == 0)">
+          <summary><span>@faq.Question</span><img class="eh-faq-plus" src="~/images/landing/faq-plus.svg" alt="" /><img class="eh-faq-minus" src="~/images/landing/faq-minus.svg" alt="" /></summary><p>@faq.Answer</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>
+<section class="eh-invitation" data-figma="1:7035" aria-labelledby="eh-invitation-title">
+  <div class="eh-landing-container"><div class="eh-invitation-panel"><div class="eh-invitation-copy"><p class="eh-eyebrow">READY WHEN YOU ARE</p><h2 id="eh-invitation-title">Your next chapter<br />is yours to write.</h2><p>A new skill. A fresh perspective. A future with more possibilities.</p></div><div class="eh-invitation-actions">
+    @if (authenticated) { <a class="btn eh-white-button" asp-area="" asp-controller="Catalog" asp-action="Index">Explore courses <img src="~/images/landing/invitation-arrow.svg" alt="" /></a> }
+    else { <a class="btn eh-white-button" asp-area="" asp-controller="Account" asp-action="Register">Get Started <img src="~/images/landing/invitation-arrow.svg" alt="" /></a> }
+    <small>No pressure. Just possibility.</small></div></div></div>
+</section>

@@ -1,0 +1,24 @@
+@{
+    var area = ViewData["WorkspaceArea"] as string ?? ViewContext.RouteData.Values["area"]?.ToString() ?? string.Empty;
+    var instructor = area == "Instructor";
+    var student = area == "Student";
+    var studentProfile = student && ViewData["StudentProfileNavigation"] is true;
+    var role = string.IsNullOrEmpty(area) ? "Account" : area;
+}
+<header class="eh-workspace-topbar eh-ws-topbar">
+  <div class="eh-ws-mobile-brand">
+    <button class="btn eh-nav-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#workspaceNav" aria-controls="workspaceNav" aria-expanded="false" aria-label="Open navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+    <a class="eh-ws-brand" asp-area="" asp-controller="Home" asp-action="Index"><img class="eh-brand-logo" src="~/images/eduhub-brand.svg" width="32" height="32" alt="" /><span class="eh-brand-word">Edu<span class="eh-brand-accent">Hub</span></span></a>
+  </div>
+  @if (area == "Admin") { <div class="eh-ws-admin-heading"><strong>@ViewData["Title"]</strong><span>Admin / @ViewData["Title"]</span></div> }
+  <form class="eh-ws-search" method="get" asp-area="@(instructor ? "Instructor" : student ? "" : "Admin")" asp-controller="@(instructor ? "Courses" : student ? "Catalog" : "WorkspaceSearch")" asp-action="Index">
+    <label for="workspaceSearch" class="visually-hidden">Search workspace</label>
+    <button type="submit" class="eh-ws-search-submit" aria-label="Search workspace"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+    <input id="workspaceSearch" name="q" type="search" maxlength="120" placeholder="@(instructor ? "Search your courses..." : student ? "Search for courses..." : "Search admin workspace...")" />
+  </form>
+  <partial name="_AuthenticatedAccountMenu" />
+  @if (studentProfile) {
+    <nav class="eh-student-profile-nav" aria-label="Student profile navigation"><a asp-area="Student" asp-controller="Dashboard" asp-action="Index">Dashboard</a><a asp-area="Student" asp-controller="Learning" asp-action="Index">My Learning</a><a asp-area="" asp-controller="Profile" asp-action="Index" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Profile" ? "page" : null)">My Profile</a></nav>
+  }
+  <div class="eh-ws-mobile-title">@ViewData["Title"] · @role</div>
+</header>

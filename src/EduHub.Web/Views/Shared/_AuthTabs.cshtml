@@ -1,0 +1,5 @@
+@model bool
+<nav class="eh-auth-tabs" aria-label="Sign in or register">
+    <a asp-area="" asp-controller="Account" asp-action="Login" class="@(!Model ? "active" : null)" aria-current="@(!Model ? "page" : null)">Sign In</a>
+    <a asp-area="" asp-controller="Account" asp-action="Register" class="@(Model ? "active" : null)" aria-current="@(Model ? "page" : null)">Create Account</a>
+</nav>

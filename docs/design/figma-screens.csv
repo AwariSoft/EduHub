@@ -1,0 +1,377 @@
+node_id,name,width,height,type,role,viewport,children_count,parent_id
+1:2,EduHub · Course directory,1440.0,1182.0,frame,public-website,desktop,2,0:1
+1:3,Sidebar,240.0,1182.0,frame,shared-component,mobile,5,1:2
+1:65,Workspace content,1200.0,1182.0,frame,other,desktop,2,1:2
+1:90,Course directory content,1200.0,1100.0,frame,public-website,desktop,6,1:65
+1:91,Page introduction,1128.0,58.0,frame,other,desktop,2,1:90
+1:125,Course status and view,1128.0,40.0,frame,other,desktop,2,1:90
+1:306,EduHub · Student dashboard,1440.0,1039.0,frame,student-workspace,desktop,2,0:1
+1:307,Sidebar,240.0,1039.0,frame,shared-component,mobile,5,1:306
+1:369,Workspace content,1200.0,1039.0,frame,other,desktop,2,1:306
+1:394,Dashboard content,1200.0,957.0,frame,student-workspace,desktop,4,1:369
+1:395,Page introduction,1128.0,58.0,frame,other,desktop,2,1:394
+1:674,EduHub · Reset Password,1440.0,1024.0,frame,authentication,desktop,3,0:1
+1:689,Authentication content,1440.0,820.0,frame,authentication,desktop,1,1:674
+1:690,Authentication card,536.0,760.0,frame,authentication,desktop,5,1:689
+1:753,Reset actions,440.0,108.0,frame,authentication,desktop,2,1:690
+1:758,Back to login,440.0,44.0,frame,authentication,desktop,2,1:753
+1:1140,Assignment portal,1440.0,1202.0,frame,authentication,desktop,2,0:1
+1:1141,Primary navigation,200.0,1202.0,frame,shared-component,mobile,2,1:1140
+1:1195,Workspace content,1240.0,1202.0,frame,other,desktop,2,1:1140
+1:1213,Assignment workspace,1240.0,1130.0,frame,authentication,desktop,2,1:1195
+1:1214,Page heading,1184.0,85.0,frame,other,desktop,2,1:1213
+1:1226,Assignment list and detail,1184.0,967.0,frame,authentication,desktop,2,1:1213
+1:1227,Assignment list,286.0,861.0,frame,authentication,mobile,5,1:1226
+1:1303,Assignment detail,874.0,967.0,frame,authentication,tablet,2,1:1226
+1:1304,Active assignment,874.0,825.0,frame,authentication,tablet,3,1:1303
+1:1413,System admin dashboard,1440.0,1080.0,frame,student-workspace,desktop,2,0:1
+1:1414,Primary navigation,200.0,1080.0,frame,shared-component,mobile,2,1:1413
+1:1478,Workspace content,1240.0,1080.0,frame,other,desktop,2,1:1413
+1:1496,Dashboard workspace,1240.0,987.0,frame,student-workspace,desktop,5,1:1478
+1:1497,Page heading,1184.0,85.0,frame,other,desktop,2,1:1496
+1:1746,Dashboard footer,1184.0,15.0,frame,student-workspace,desktop,2,1:1496
+1:1752,Student grades and submissions,1440.0,1290.0,frame,student-workspace,desktop,2,0:1
+1:1753,Primary navigation,200.0,1290.0,frame,shared-component,mobile,2,1:1752
+1:1817,Workspace content,1240.0,1290.0,frame,other,desktop,2,1:1752
+1:1835,Grades workspace,1240.0,1218.0,frame,other,desktop,4,1:1817
+1:1836,Page heading,1184.0,85.0,frame,other,desktop,2,1:1835
+1:1867,Submissions table,1184.0,923.0,frame,other,desktop,15,1:1835
+1:1868,Table views,1184.0,53.0,frame,other,desktop,2,1:1867
+1:2162,Page navigation,359.0,32.0,frame,shared-component,desktop,7,1:2160
+1:2191,Course detail and video player,1440.0,1114.0,frame,other,desktop,2,0:1
+1:2192,Primary navigation,200.0,1114.0,frame,shared-component,mobile,2,1:2191
+1:2246,Workspace content,1240.0,1114.0,frame,other,desktop,2,1:2191
+1:2264,Course workspace,1240.0,1042.0,frame,other,desktop,2,1:2246
+1:2276,Lesson and curriculum,1184.0,926.0,frame,other,desktop,2,1:2264
+1:2370,Overview content,812.0,103.0,frame,other,desktop,3,1:2277
+1:2380,Course curriculum,348.0,926.0,frame,other,mobile,12,1:2276
+1:2470,Pricing and subscription,1440.0,1317.0,frame,other,desktop,3,0:1
+1:2498,Page content,1440.0,1180.0,frame,other,desktop,6,1:2470
+1:2668,Live class hub,1440.0,1235.0,frame,other,desktop,3,0:1
+1:2696,Page content,1440.0,1098.0,frame,other,desktop,2,1:2668
+1:2697,Page heading,1312.0,103.0,frame,other,desktop,2,1:2696
+1:2707,Classes and notifications,1312.0,899.0,frame,other,desktop,2,1:2696
+1:2708,Live learning,854.0,899.0,frame,other,tablet,4,1:2707
+1:2777,Panel,430.0,832.0,frame,other,mobile,6,1:2707
+1:2858,User profile and account settings,1440.0,1488.0,frame,other,desktop,3,0:1
+1:2886,Page content,1440.0,1351.0,frame,other,desktop,4,1:2858
+1:2887,Page heading,1312.0,103.0,frame,other,desktop,2,1:2886
+1:2899,Profile overview,1312.0,139.0,frame,other,desktop,3,1:2893
+1:2926,Settings workspace,1312.0,851.0,frame,other,desktop,2,1:2886
+1:2927,Personal information form,984.0,851.0,frame,shared-component,tablet,1,1:2926
+1:2928,Panel,984.0,851.0,frame,other,tablet,10,1:2927
+1:3035,Question detail and answers,1440.0,1616.0,frame,other,desktop,3,0:1
+1:3063,Page content,1440.0,1479.0,frame,other,desktop,2,1:3035
+1:3070,Question workspace,1312.0,1365.0,frame,other,desktop,2,1:3063
+1:3071,Question and answers,984.0,1365.0,frame,other,tablet,5,1:3070
+1:3084,Author,936.0,32.0,frame,authentication,desktop,4,1:3072
+1:3118,Author,936.0,32.0,frame,authentication,desktop,4,1:3112
+1:3149,Author,936.0,32.0,frame,authentication,desktop,4,1:3148
+1:3189,Question context,300.0,807.0,frame,other,mobile,3,1:3070
+1:3226,Course discussion and Q&A,1440.0,1196.0,frame,other,desktop,3,0:1
+1:3254,Page content,1440.0,1059.0,frame,other,desktop,2,1:3226
+1:3255,Page heading,1312.0,103.0,frame,other,desktop,2,1:3254
+1:3265,Forum workspace,1312.0,860.0,frame,other,desktop,2,1:3254
+1:3300,Discussion list,1056.0,860.0,frame,other,desktop,4,1:3265
+1:3338,Accepted reply preview,944.0,35.0,frame,other,desktop,3,1:3320
+1:3455,Enrollment · Confirmation,1440.0,1292.0,frame,other,desktop,3,0:1
+1:3470,Enrollment workspace,1440.0,1137.0,frame,other,desktop,4,1:3455
+1:3477,Page heading,1200.0,66.0,frame,other,desktop,2,1:3470
+1:3508,Checkout columns,1200.0,808.0,frame,shared-component,desktop,2,1:3470
+1:3509,Main form,816.0,808.0,frame,shared-component,tablet,4,1:3508
+1:3584,Track overview,304.0,96.0,frame,other,desktop,3,1:3579
+1:3626,Enrollment · Payment method,1440.0,1292.0,frame,other,desktop,3,0:1
+1:3641,Enrollment workspace,1440.0,1137.0,frame,other,desktop,4,1:3626
+1:3648,Page heading,1200.0,66.0,frame,other,desktop,2,1:3641
+1:3678,Checkout columns,1200.0,808.0,frame,shared-component,desktop,2,1:3641
+1:3679,Main form,816.0,808.0,frame,shared-component,tablet,4,1:3678
+1:3758,Track overview,304.0,96.0,frame,other,desktop,3,1:3753
+1:3804,Enrollment · Select courses,1440.0,1226.0,frame,other,desktop,3,0:1
+1:3819,Enrollment workspace,1440.0,1071.0,frame,other,desktop,4,1:3804
+1:3826,Page heading,1200.0,66.0,frame,other,desktop,2,1:3819
+1:3941,Track overview,304.0,96.0,frame,other,desktop,3,1:3936
+1:3987,Enrollment · Personal info,1440.0,1257.0,frame,other,desktop,3,0:1
+1:4002,Enrollment workspace,1440.0,1102.0,frame,other,desktop,4,1:3987
+1:4009,Page heading,1200.0,66.0,frame,other,desktop,2,1:4002
+1:4104,Track overview,304.0,96.0,frame,other,desktop,3,1:4099
+1:4150,My Certificates archive,1440.0,1118.0,frame,other,desktop,2,0:1
+1:4151,Primary navigation,200.0,1118.0,frame,shared-component,mobile,2,1:4150
+1:4206,Workspace content,1240.0,1118.0,frame,other,desktop,2,1:4150
+1:4224,Certificates workspace,1240.0,1046.0,frame,other,desktop,4,1:4206
+1:4225,Page heading,1184.0,74.0,frame,other,desktop,2,1:4224
+1:4619,Course completion and certificate,1440.0,1080.0,frame,other,desktop,2,0:1
+1:4620,Primary navigation,200.0,1080.0,frame,shared-component,mobile,2,1:4619
+1:4675,Workspace content,1240.0,1080.0,frame,other,desktop,2,1:4619
+1:4696,Completion workspace,1240.0,969.0,frame,other,desktop,5,1:4675
+1:4719,Certificate preview card,1184.0,653.0,frame,shared-component,desktop,3,1:4696
+1:4720,Preview heading,1184.0,49.0,frame,other,desktop,2,1:4719
+1:4795,EduHub · Public credential verification,1440.0,1296.0,frame,other,desktop,3,0:1
+1:4808,Credential details,1440.0,1146.0,frame,other,desktop,3,1:4795
+1:4813,Certificate and verification,1216.0,865.0,frame,other,desktop,2,1:4808
+1:4814,Certificate and learning outcomes,800.0,824.0799560546875,frame,other,tablet,2,1:4813
+1:4815,Certificate preview,800.0,569.0799560546875,frame,other,desktop,3,1:4814
+1:4816,Certificate preview heading,798.0,60.0,frame,other,desktop,2,1:4815
+1:4858,Preview caption,798.0,53.0,frame,other,desktop,1,1:4815
+1:4877,Credential verification and sharing,392.0,865.0,frame,other,mobile,2,1:4813
+1:5656,EduHub · Landing page · Mobile,390.0,11594.900390625,frame,other,mobile,11,0:1
+1:5657,Hero,390.0,1051.9005126953125,frame,other,mobile,2,1:5656
+1:5679,Hero content,390.0,901.9005126953125,frame,other,mobile,2,1:5657
+1:5719,Dashboard placement,325.88482666015625,226.5078582763672,frame,student-workspace,desktop,1,1:5717
+1:5720,Learning dashboard preview,325.88482666015625,226.5078582763672,frame,student-workspace,desktop,2,1:5719
+1:5884,Platform advantages,390.0,1265.0,frame,shared-component,mobile,2,1:5656
+1:5889,Feature grid,342.0,970.0,frame,other,mobile,3,1:5884
+1:5911,Course discovery,390.0,1966.0,frame,other,mobile,4,1:5656
+1:5933,Featured courses,342.0,1495.0,frame,other,mobile,3,1:5911
+1:6039,Learning experience,390.0,1155.0,frame,other,mobile,2,1:5656
+1:6093,Curated learning paths,390.0,1491.0,frame,other,mobile,2,1:5656
+1:6104,Learning path cards,342.0,1117.0,frame,shared-component,mobile,3,1:6093
+1:6189,Student stories carousel,390.0,1472.0,frame,student-workspace,mobile,3,1:5656
+1:6201,Student testimonials,342.0,1105.0,frame,student-workspace,mobile,3,1:6189
+1:6319,Footer,390.0,1017.0,frame,shared-component,mobile,4,1:5656
+1:4927,EduHub · Landing page · Tablet,834.0,9284.0,frame,other,tablet,11,0:1
+1:4928,Hero,834.0,1369.0,frame,other,tablet,2,1:4927
+1:4949,Hero content,834.0,1281.0,frame,other,tablet,2,1:4928
+1:4989,Dashboard placement,728.0,506.0,frame,student-workspace,desktop,1,1:4987
+1:4990,Learning dashboard preview,728.0,506.0,frame,student-workspace,desktop,2,1:4989
+1:5033,Dashboard content,604.0,455.0,frame,student-workspace,desktop,3,1:4996
+1:5034,Page header,564.0,58.0,frame,shared-component,desktop,2,1:5033
+1:5064,Learning overview,564.0,259.0,frame,other,desktop,2,1:5033
+1:5070,Course lesson preview,342.0,118.0,frame,other,desktop,0,1:5069
+1:5154,Platform advantages,834.0,856.0,frame,shared-component,tablet,2,1:4927
+1:5181,Course discovery,834.0,1338.0,frame,other,tablet,4,1:4927
+1:5203,Featured courses,770.0,958.0,frame,other,tablet,3,1:5181
+1:5308,Learning experience,834.0,1163.0,frame,other,tablet,2,1:4927
+1:5362,Curated learning paths,834.0,1036.0,frame,other,tablet,2,1:4927
+1:5375,Path overview,317.0,46.0,frame,other,desktop,2,1:5374
+1:5397,Path overview,317.0,46.0,frame,other,desktop,2,1:5396
+1:5419,Path overview,317.0,46.0,frame,other,desktop,2,1:5418
+1:5458,Student stories carousel,834.0,1004.0,frame,student-workspace,tablet,3,1:4927
+1:6387,EduHub · Landing page · Desktop,1440.0,6311.0,frame,other,desktop,11,0:1
+1:6388,Hero,1440.0,824.0,frame,other,desktop,2,1:6387
+1:6449,Dashboard placement,728.0,506.0,frame,student-workspace,desktop,1,1:6447
+1:6450,Learning dashboard preview,728.0,506.0,frame,student-workspace,desktop,2,1:6449
+1:6493,Dashboard content,604.0,455.0,frame,student-workspace,desktop,3,1:6456
+1:6494,Page header,564.0,58.0,frame,shared-component,desktop,2,1:6493
+1:6524,Learning overview,564.0,259.0,frame,other,desktop,2,1:6493
+1:6530,Course lesson preview,342.0,118.0,frame,other,desktop,0,1:6529
+1:6641,Course discovery,1440.0,893.0,frame,other,desktop,4,1:6387
+1:6835,Path overview,354.6666564941406,46.0,frame,other,desktop,2,1:6834
+1:6857,Path overview,354.66668701171875,46.0,frame,other,desktop,2,1:6856
+1:6879,Path overview,354.66668701171875,46.0,frame,other,desktop,2,1:6878
+1:7521,EduHub · About & contact · Mobile,390.0,5480.0,frame,other,mobile,7,0:1
+1:7537,Our story,390.0,878.0,frame,other,mobile,2,1:7521
+1:7580,Our team,390.0,1933.0,frame,other,mobile,2,1:7521
+1:7586,Core team,342.0,1664.0,frame,other,mobile,4,1:7580
+1:7623,Contact us,390.0,1645.0,frame,other,mobile,2,1:7521
+1:7628,Contact columns,342.0,1384.0,frame,shared-component,mobile,2,1:7623
+1:7318,EduHub · About & contact · Tablet,768.0,3965.0,frame,other,tablet,7,0:1
+1:7334,Our story,768.0,894.0,frame,other,tablet,2,1:7318
+1:7377,Our team,768.0,1041.0,frame,other,tablet,2,1:7318
+1:7383,Core team,704.0,804.0,frame,other,tablet,4,1:7377
+1:7420,Contact us,768.0,1369.0,frame,other,tablet,2,1:7318
+1:7425,Contact columns,704.0,1159.0,frame,shared-component,tablet,2,1:7420
+1:7116,EduHub · About & contact · Desktop,1440.0,2492.0,frame,other,desktop,7,0:1
+1:7217,Contact us,1440.0,860.0,frame,other,desktop,2,1:7116
+6:340,EduHub · Create Account · Mobile · 390,390.0,1740.0,frame,other,mobile,3,0:1
+6:425,Create account container,390.0,990.0,frame,shared-component,mobile,3,6:340
+6:435,Create account form,342.0,800.0,frame,shared-component,mobile,5,6:425
+6:436,Authentication navigation,342.0,52.0,frame,authentication,desktop,2,6:435
+6:487,Social authentication,342.0,89.0,frame,authentication,desktop,2,6:435
+6:511,Responsive dashboard preview,342.0,171.0,frame,student-workspace,desktop,1,6:348
+6:353,Platform dashboard preview,342.0,171.0,frame,student-workspace,desktop,2,6:511
+6:354,Preview toolbar,342.0,18.486486434936523,frame,other,desktop,5,6:353
+6:361,Dashboard layout,342.0,152.51351928710938,frame,student-workspace,desktop,2,6:353
+6:171,EduHub · Create Account · Tablet · 768,768.0,1877.0,frame,other,tablet,3,0:1
+6:256,Create account container,768.0,984.0,frame,shared-component,tablet,3,6:171
+6:266,Create account form,440.0,803.0,frame,shared-component,mobile,5,6:256
+6:267,Authentication navigation,440.0,52.0,frame,authentication,desktop,2,6:266
+6:318,Social authentication,440.0,89.0,frame,authentication,desktop,2,6:266
+6:172,EduHub brand canvas,768.0,807.0,frame,other,tablet,4,6:171
+6:184,Platform dashboard preview,592.0,296.0,frame,student-workspace,desktop,2,6:179
+6:185,Preview toolbar,592.0,32.0,frame,other,desktop,5,6:184
+6:192,Dashboard layout,592.0,264.0,frame,student-workspace,desktop,2,6:184
+6:216,Dashboard content,487.0,267.0,frame,student-workspace,desktop,4,6:192
+6:217,Dashboard greeting,449.0,36.0,frame,student-workspace,desktop,2,6:216
+6:2,EduHub · Create Account · Desktop · 1440,1440.0,1024.0,frame,other,desktop,2,0:1
+6:3,EduHub brand canvas,720.0,1024.0,frame,other,tablet,5,6:2
+6:15,Platform dashboard preview,592.0,296.0,frame,student-workspace,desktop,2,6:10
+6:16,Preview toolbar,592.0,32.0,frame,other,desktop,5,6:15
+6:23,Dashboard layout,592.0,264.0,frame,student-workspace,desktop,2,6:15
+6:47,Dashboard content,487.0,267.0,frame,student-workspace,desktop,4,6:23
+6:48,Dashboard greeting,449.0,36.0,frame,student-workspace,desktop,2,6:47
+6:87,Create account container,720.0,1024.0,frame,shared-component,tablet,3,6:2
+6:97,Create account form,440.0,803.0,frame,shared-component,mobile,5,6:87
+6:98,Authentication navigation,440.0,52.0,frame,authentication,desktop,2,6:97
+6:149,Social authentication,440.0,89.0,frame,authentication,desktop,2,6:97
+6:665,EduHub · Sign In · Mobile · 390,390.0,1577.0,frame,authentication,mobile,3,0:1
+6:750,Sign in container,390.0,827.0,frame,authentication,mobile,3,6:665
+6:761,Authentication navigation,342.0,52.0,frame,authentication,desktop,2,6:760
+6:796,Social authentication,342.0,89.0,frame,authentication,desktop,2,6:760
+6:820,Responsive dashboard preview,342.0,171.0,frame,student-workspace,desktop,1,6:673
+6:678,Platform dashboard preview,342.0,171.0,frame,student-workspace,desktop,2,6:820
+6:679,Preview toolbar,342.0,18.486486434936523,frame,other,desktop,5,6:678
+6:686,Dashboard layout,342.0,152.51351928710938,frame,student-workspace,desktop,2,6:678
+6:512,EduHub · Sign In · Tablet · 768,768.0,1740.0,frame,authentication,tablet,3,0:1
+6:597,Sign in container,768.0,847.0,frame,authentication,tablet,3,6:512
+6:608,Authentication navigation,440.0,52.0,frame,authentication,desktop,2,6:607
+6:643,Social authentication,440.0,89.0,frame,authentication,desktop,2,6:607
+6:513,EduHub brand canvas,768.0,807.0,frame,other,tablet,4,6:512
+6:525,Platform dashboard preview,592.0,296.0,frame,student-workspace,desktop,2,6:520
+6:526,Preview toolbar,592.0,32.0,frame,other,desktop,5,6:525
+6:533,Dashboard layout,592.0,264.0,frame,student-workspace,desktop,2,6:525
+6:557,Dashboard content,487.0,267.0,frame,student-workspace,desktop,4,6:533
+6:558,Dashboard greeting,449.0,36.0,frame,student-workspace,desktop,2,6:557
+1:988,EduHub · Sign In · Desktop · 1440,1440.0,1024.0,frame,authentication,desktop,2,0:1
+1:989,EduHub brand canvas,720.0,1024.0,frame,other,tablet,5,1:988
+1:1001,Platform dashboard preview,592.0,296.0,frame,student-workspace,desktop,2,1:996
+1:1002,Preview toolbar,592.0,32.0,frame,other,desktop,5,1:1001
+1:1009,Dashboard layout,592.0,264.0,frame,student-workspace,desktop,2,1:1001
+1:1033,Dashboard content,487.0,267.0,frame,student-workspace,desktop,4,1:1009
+1:1034,Dashboard greeting,449.0,36.0,frame,student-workspace,desktop,2,1:1033
+1:1073,Sign in container,720.0,1024.0,frame,authentication,tablet,3,1:988
+1:1084,Authentication navigation,440.0,52.0,frame,authentication,desktop,2,1:1083
+1:1119,Social authentication,440.0,89.0,frame,authentication,desktop,2,1:1083
+7:67,EduHub · Email Verification · Mobile · 390,390.0,932.0,frame,other,mobile,3,0:1
+7:82,Authentication content,390.0,720.0,frame,authentication,desktop,1,7:67
+7:83,Authentication card,342.0,635.0,frame,authentication,desktop,4,7:82
+7:122,Back to login,302.0,44.0,frame,authentication,desktop,2,7:117
+7:2,EduHub · Email Verification · Tablet · 768,768.0,1024.0,frame,other,tablet,3,0:1
+7:17,Authentication content,768.0,840.0,frame,authentication,tablet,1,7:2
+7:18,Authentication card,536.0,658.0,frame,authentication,desktop,4,7:17
+7:57,Back to login,440.0,44.0,frame,authentication,desktop,2,7:52
+1:610,EduHub · Email Verification · Desktop · 1440,1440.0,1024.0,frame,other,desktop,3,0:1
+1:625,Authentication content,1440.0,820.0,frame,authentication,desktop,1,1:610
+1:626,Authentication card,536.0,658.0,frame,authentication,desktop,4,1:625
+1:665,Back to login,440.0,44.0,frame,authentication,desktop,2,1:660
+8:67,EduHub · Verified & onboarding · Mobile · 390,390.0,1093.0,frame,other,mobile,3,0:1
+8:82,Authentication content,390.0,881.0,frame,authentication,mobile,1,8:67
+8:83,Onboarding card,342.0,833.0,frame,shared-component,mobile,5,8:82
+8:2,EduHub · Verified & onboarding · Tablet · 768,768.0,1024.0,frame,other,tablet,3,0:1
+8:17,Authentication content,768.0,840.0,frame,authentication,tablet,1,8:2
+1:546,EduHub · Verified & onboarding · Desktop · 1440,1440.0,1024.0,frame,other,desktop,3,0:1
+1:561,Authentication content,1440.0,820.0,frame,authentication,desktop,1,1:546
+8:186,EduHub · Password Recovery · Mobile · 390,390.0,932.0,frame,authentication,mobile,3,0:1
+8:201,Authentication content,390.0,720.0,frame,authentication,desktop,1,8:186
+8:202,Authentication card,342.0,640.0,frame,authentication,desktop,4,8:201
+8:226,Reset email success,302.0,54.0,frame,authentication,desktop,2,8:202
+8:230,Back to login,302.0,44.0,frame,authentication,desktop,2,8:202
+8:132,EduHub · Password Recovery · Tablet · 768,768.0,1024.0,frame,authentication,tablet,3,0:1
+8:147,Authentication content,768.0,840.0,frame,authentication,tablet,1,8:132
+8:148,Authentication card,536.0,619.0,frame,authentication,desktop,4,8:147
+8:172,Reset email success,440.0,54.0,frame,authentication,desktop,2,8:148
+8:176,Back to login,440.0,44.0,frame,authentication,desktop,2,8:148
+1:767,EduHub · Password Recovery · Desktop · 1440,1440.0,1024.0,frame,authentication,desktop,3,0:1
+1:782,Authentication content,1440.0,820.0,frame,authentication,desktop,1,1:767
+1:783,Authentication card,536.0,619.0,frame,authentication,desktop,4,1:782
+1:807,Reset email success,440.0,54.0,frame,authentication,desktop,2,1:783
+1:811,Back to login,440.0,44.0,frame,authentication,desktop,2,1:783
+9:2,EduHub · Reset Password · Tablet · 768,768.0,1024.0,frame,authentication,tablet,3,0:1
+9:17,Authentication content,768.0,840.0,frame,authentication,tablet,1,9:2
+9:18,Authentication card,536.0,760.0,frame,authentication,desktop,5,9:17
+9:81,Reset actions,440.0,108.0,frame,authentication,desktop,2,9:18
+9:86,Back to login,440.0,44.0,frame,authentication,desktop,2,9:81
+9:96,EduHub · Reset Password · Mobile · 390,390.0,1071.0,frame,authentication,mobile,3,0:1
+9:111,Authentication content,390.0,859.0,frame,authentication,mobile,1,9:96
+9:112,Authentication card,342.0,811.0,frame,authentication,mobile,5,9:111
+9:175,Reset actions,302.0,108.0,frame,authentication,desktop,2,9:112
+9:180,Back to login,302.0,44.0,frame,authentication,desktop,2,9:175
+25:2,EduHub · Credential verification · Tablet,834.0,1919.800048828125,frame,other,tablet,3,0:1
+25:15,Credential details,834.0,1769.800048828125,frame,other,tablet,3,25:2
+25:20,Certificate and verification,770.0,1512.800048828125,frame,other,tablet,2,25:15
+25:21,Certificate and learning outcomes,770.0,806.7999877929688,frame,other,tablet,2,25:20
+25:22,Certificate preview,770.0,551.7999877929688,frame,other,desktop,3,25:21
+25:23,Certificate preview heading,768.0,60.0,frame,other,desktop,2,25:22
+25:65,Preview caption,768.0,53.0,frame,other,desktop,1,25:22
+25:135,EduHub · Credential verification · Mobile,390.0,2047.280029296875,frame,other,mobile,3,0:1
+25:148,Credential details,390.0,1827.280029296875,frame,other,mobile,3,25:135
+25:153,Certificate and verification,358.0,1524.280029296875,frame,other,mobile,2,25:148
+25:155,Certificate preview,358.0,326.2799987792969,frame,other,desktop,3,25:154
+25:156,Certificate preview heading,356.0,60.0,frame,other,desktop,2,25:155
+25:198,Preview caption,356.0,53.0,frame,other,desktop,1,25:155
+25:217,Credential verification and sharing,358.0,853.0,frame,other,mobile,2,25:153
+27:2,Pricing and subscription · Tablet,834.0,1594.0,frame,other,tablet,3,0:1
+27:30,Page content,834.0,1416.0,frame,other,tablet,6,27:2
+27:201,Pricing and subscription · Mobile,390.0,3114.0,frame,other,mobile,3,0:1
+27:229,Page content,390.0,2855.0,frame,other,mobile,6,27:201
+27:244,Subscription plans,358.0,2050.0,frame,other,mobile,3,27:229
+28:2,Enrollment · Personal info · Tablet,834.0,1625.0,frame,other,tablet,3,0:1
+28:17,Enrollment workspace,834.0,1470.0,frame,other,tablet,4,28:2
+28:24,Page heading,770.0,66.0,frame,other,desktop,2,28:17
+28:52,Checkout columns,770.0,1159.0,frame,shared-component,tablet,3,28:17
+28:119,Track overview,343.0,96.0,frame,other,desktop,3,28:331
+28:166,Enrollment · Personal info · Mobile,390.0,2352.0,frame,other,mobile,3,0:1
+28:181,Enrollment workspace,390.0,2149.0,frame,other,mobile,4,28:166
+28:188,Page heading,358.0,127.0,frame,other,desktop,2,28:181
+28:216,Checkout columns,358.0,1781.0,frame,shared-component,mobile,3,28:181
+28:217,Main form,358.0,1004.0,frame,shared-component,mobile,2,28:216
+28:218,Form section,358.0,954.0,frame,shared-component,mobile,5,28:217
+28:283,Track overview,318.0,96.0,frame,other,desktop,3,28:278
+28:334,Enrollment · Select courses · Tablet,834.0,1594.0,frame,other,tablet,3,0:1
+28:349,Enrollment workspace,834.0,1439.0,frame,other,tablet,4,28:334
+28:356,Page heading,770.0,66.0,frame,other,desktop,2,28:349
+28:385,Checkout columns,770.0,1128.0,frame,shared-component,tablet,3,28:349
+28:471,Track overview,343.0,96.0,frame,other,desktop,3,28:703
+28:518,Enrollment · Select courses · Mobile,390.0,2392.0,frame,other,mobile,3,0:1
+28:533,Enrollment workspace,390.0,2189.0,frame,other,mobile,4,28:518
+28:540,Page heading,358.0,109.0,frame,other,desktop,2,28:533
+28:569,Checkout columns,358.0,1839.0,frame,shared-component,mobile,3,28:533
+28:570,Main form,358.0,1029.0,frame,shared-component,mobile,1,28:569
+28:571,Form section,358.0,1029.0,frame,shared-component,mobile,5,28:570
+28:655,Track overview,318.0,96.0,frame,other,desktop,3,28:650
+29:2,Enrollment · Payment method · Tablet,834.0,1652.0,frame,other,tablet,3,0:1
+29:17,Enrollment workspace,834.0,1497.0,frame,other,tablet,4,29:2
+29:24,Page heading,770.0,66.0,frame,other,desktop,2,29:17
+29:54,Checkout columns,770.0,1186.0,frame,shared-component,tablet,3,29:17
+29:134,Track overview,343.0,96.0,frame,other,desktop,3,29:362
+29:181,Enrollment · Payment method · Mobile,390.0,2266.0,frame,other,mobile,3,0:1
+29:196,Enrollment workspace,390.0,2063.0,frame,other,mobile,4,29:181
+29:203,Page heading,358.0,144.0,frame,other,desktop,2,29:196
+29:233,Checkout columns,358.0,1678.0,frame,shared-component,mobile,3,29:196
+29:313,Track overview,318.0,96.0,frame,other,desktop,3,29:308
+29:366,Enrollment · Confirmation · Tablet,834.0,1655.0,frame,other,tablet,3,0:1
+29:381,Enrollment workspace,834.0,1500.0,frame,other,tablet,4,29:366
+29:388,Page heading,770.0,66.0,frame,other,desktop,2,29:381
+29:419,Checkout columns,770.0,1189.0,frame,shared-component,tablet,3,29:381
+29:495,Track overview,343.0,96.0,frame,other,desktop,3,29:711
+29:538,Enrollment · Confirmation · Mobile,390.0,2295.0,frame,other,mobile,3,0:1
+29:553,Enrollment workspace,390.0,2092.0,frame,other,mobile,4,29:538
+29:560,Page heading,358.0,144.0,frame,other,desktop,2,29:553
+29:591,Checkout columns,358.0,1707.0,frame,shared-component,mobile,3,29:553
+29:592,Confirmation and learning plan,358.0,955.0,frame,other,mobile,3,29:591
+29:667,Track overview,318.0,96.0,frame,other,desktop,3,29:662
+30:2,Profile and account settings · Tablet,834.0,1871.0,frame,other,tablet,3,0:1
+30:30,Page content,834.0,1693.0,frame,other,tablet,4,30:2
+30:31,Page heading,770.0,103.0,frame,other,desktop,2,30:30
+30:43,Profile overview,770.0,139.0,frame,other,desktop,3,30:37
+30:70,Settings workspace,770.0,1203.0,frame,other,tablet,2,30:30
+30:71,Personal information form,770.0,851.0,frame,shared-component,tablet,1,30:70
+30:72,Personal information,770.0,851.0,frame,shared-component,tablet,10,30:71
+30:180,Profile and account settings · Mobile,390.0,2936.0,frame,other,mobile,3,0:1
+30:208,Page content,390.0,2677.0,frame,other,mobile,4,30:180
+30:209,Page heading,358.0,146.0,frame,other,desktop,2,30:208
+30:221,Profile overview,358.0,230.0,frame,other,desktop,2,30:215
+30:248,Settings workspace,358.0,2005.0,frame,other,mobile,2,30:208
+30:249,Personal information form,358.0,1424.0,frame,shared-component,mobile,1,30:248
+30:250,Personal information,358.0,1424.0,frame,shared-component,mobile,10,30:249
+33:2,EduHub · Course player · Desktop,1440.0,1804.0,frame,other,desktop,2,0:1
+33:3,Primary navigation,200.0,1804.0,frame,shared-component,mobile,2,33:2
+33:57,Workspace content,1240.0,1804.0,frame,other,desktop,2,33:2
+33:75,Course workspace,1240.0,1732.0,frame,other,desktop,2,33:57
+33:87,Lesson and curriculum,1184.0,1616.0,frame,other,desktop,2,33:75
+33:88,Lesson workspace,812.0,1514.0,frame,other,tablet,7,33:87
+33:181,Overview content,812.0,103.0,frame,other,desktop,3,33:88
+33:191,Course curriculum,348.0,1616.0,frame,other,mobile,8,33:87
+33:472,EduHub · Course player · Tablet,834.0,2735.960693359375,frame,other,tablet,1,0:1
+33:527,Workspace content,834.0,2735.960693359375,frame,other,tablet,2,33:472
+33:545,Course workspace,834.0,2663.960693359375,frame,other,tablet,2,33:527
+33:557,Lesson and curriculum,786.0,2555.960693359375,frame,other,tablet,1,33:545
+33:558,Lesson workspace,786.0,2555.960693359375,frame,other,tablet,8,33:557
+33:716,Course curriculum,786.0,1032.0,frame,other,tablet,3,33:558
+33:651,Overview content,786.0,103.0,frame,other,desktop,3,33:558
+33:907,EduHub · Course player · Mobile,390.0,3390.7734375,frame,other,mobile,1,0:1
+33:962,Workspace content,390.0,3390.7734375,frame,other,mobile,2,33:907
+33:980,Course workspace,390.0,3318.7734375,frame,other,mobile,2,33:962
+33:992,Lesson and curriculum,358.0,3214.7734375,frame,other,mobile,1,33:980
+33:993,Lesson workspace,358.0,3214.7734375,frame,other,mobile,8,33:992
+33:1151,Course curriculum,358.0,1634.0,frame,other,mobile,8,33:993
+33:1086,Overview content,358.0,168.0,frame,other,desktop,3,33:993

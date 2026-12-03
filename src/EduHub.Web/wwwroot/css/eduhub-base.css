@@ -1,0 +1,97 @@
+/* Base styles: Bootstrap 5 theme mapping onto EduHub tokens. Loaded after bootstrap.min.css. */
+:root {
+  --bs-primary: var(--eh-primary);
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color-rgb: 37, 99, 235;
+  --bs-link-hover-color-rgb: 29, 78, 216;
+  --bs-primary-text-emphasis: #1e40af;
+  --bs-primary-bg-subtle: #eff6ff;
+  --bs-primary-border-subtle: #bfdbfe;
+  --bs-link-color: var(--eh-primary);
+  --bs-link-hover-color: var(--eh-primary-hover);
+  --bs-body-font-family: var(--eh-font-family);
+  --bs-body-color: var(--eh-text);
+  --bs-body-bg: var(--eh-bg);
+  --bs-border-color: var(--eh-border);
+  --bs-border-radius: var(--eh-radius);
+  --bs-border-radius-lg: var(--eh-radius-lg);
+  --bs-focus-ring-color: rgba(37, 99, 235, 0.35);
+  --bs-secondary-color: var(--eh-text-muted);
+}
+
+body {
+  font-family: var(--eh-font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 { color: var(--eh-text); }
+
+.btn {
+  font-size: var(--eh-font-size-btn);
+  font-weight: var(--eh-font-weight-semibold);
+  border-radius: var(--eh-radius);
+  padding-inline: 18px;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--eh-primary);
+  --bs-btn-border-color: var(--eh-primary);
+  --bs-btn-hover-bg: var(--eh-primary-hover);
+  --bs-btn-hover-border-color: var(--eh-primary-hover);
+  --bs-btn-active-bg: var(--eh-primary-hover);
+  --bs-btn-active-border-color: var(--eh-primary-hover);
+  --bs-btn-disabled-bg: var(--eh-primary);
+  --bs-btn-disabled-border-color: var(--eh-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--eh-primary);
+  --bs-btn-border-color: var(--eh-primary);
+  --bs-btn-hover-bg: var(--eh-primary);
+  --bs-btn-hover-border-color: var(--eh-primary);
+}
+
+.form-control, .form-select { border-radius: var(--eh-radius); }
+
+.card {
+  border-color: var(--eh-border);
+  border-radius: var(--eh-radius-lg);
+  box-shadow: var(--eh-shadow-sm);
+}
+
+.alert { border-radius: var(--eh-radius); }
+
+:focus-visible {
+  outline: 2px solid var(--eh-primary);
+  outline-offset: 2px;
+}
+
+/* Keep focus visible on dark surfaces too */
+.eh-ink-surface :focus-visible { outline-color: #93c5fd; }
+
+.visually-hidden-focusable:focus {
+  z-index: 1080;
+  padding: 0.5rem 1rem;
+  background: var(--eh-surface);
+  border-radius: var(--eh-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Shared brand mark: same graduation-cap asset in each layout. */
+.eh-brand-logo { display:inline-block; width:32px; height:32px; object-fit:contain; flex:none; vertical-align:middle; }
+.eh-brand-word { font-weight:700; letter-spacing:-.035em; color:inherit; white-space:nowrap; }
+.eh-brand-accent { color:var(--eh-primary); }
+.eh-auth .eh-auth-brand-canvas .eh-brand-accent,.eh-auth .eh-auth-mobile-brand .eh-brand-accent { color:#93c5fd; }
+.eh-auth .eh-auth-brand-canvas .eh-brand-logo,.eh-auth .eh-auth-mobile-brand .eh-brand-logo { filter:brightness(0) invert(1); }
+.eh-mini-brand .eh-brand-logo { width:26px; height:26px; }
+.eh-auth-preview-sidebar .eh-brand-logo { width:1.4em; height:1.4em; margin-inline-end:.25em; }
+.eh-brand.eh-ws-brand { color:var(--eh-text); }
+.form-check-input:checked { background-color:var(--eh-primary); border-color:var(--eh-primary); }
+.form-control:focus,.form-select:focus,.form-check-input:focus { border-color:#93c5fd; box-shadow:var(--eh-focus-ring); }
+.dropdown-item.active,.dropdown-item:active,.page-item.active .page-link,.nav-pills .nav-link.active { background-color:var(--eh-primary); border-color:var(--eh-primary); }
+.progress-bar { background-color:var(--eh-primary); }
+.btn-primary,.btn-outline-primary { --bs-btn-focus-shadow-rgb:37,99,235; }
+.btn-outline-primary { --bs-btn-active-bg:var(--eh-primary-hover); --bs-btn-active-border-color:var(--eh-primary-hover); --bs-btn-active-color:#fff; }

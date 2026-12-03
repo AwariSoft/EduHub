@@ -1,0 +1,20 @@
+@model List<EduHub.Data.Entities.LessonResource>
+@{ var courseId = (int)ViewData["ResourceCourseId"]!; var lessonId = (int)ViewData["ResourceLessonId"]!; }
+@if (Model.Count == 0) { <p class="text-muted mb-0">No resources attached. Add a reference sheet or exercise to support this lesson.</p> }
+@foreach (var item in Model)
+{
+  var ext = System.IO.Path.GetExtension(item.FileName).ToLowerInvariant();
+  var fileIcon = ext switch { ".pdf" => "fa-file-pdf", ".docx" => "fa-file-word", ".pptx" => "fa-file-powerpoint", _ => "fa-file-zipper" };
+  <div class="eh-resource-row">
+    <span class="eh-resource-icon"><i class="fa-solid @fileIcon" aria-hidden="true"></i></span>
+    <div class="eh-resource-name"><a class="text-break" asp-area="Instructor" asp-controller="LessonResources" asp-action="Download" asp-route-courseId="@courseId" asp-route-lessonId="@lessonId" asp-route-id="@item.Id">@item.FileName</a><small class="text-muted">@(ext.TrimStart('.').ToUpperInvariant()) · @((item.SizeBytes / 1024.0).ToString("0.0")) KB</small></div>
+    <button type="submit" form="resource-upload" formaction="@Url.Action("Remove", "LessonResources", new { area = "Instructor", courseId, lessonId, id = item.Id })" formnovalidate class="btn btn-outline-secondary eh-resource-remove"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remove</button>
+  </div>
+}
+<div class="eh-resource-picker">
+  <input id="lesson-resource-file" type="file" name="resources" form="resource-upload" accept=".pdf,.docx,.pptx,.zip" class="visually-hidden eh-thumbnail-input" multiple required aria-label="Select resources" />
+  <label for="lesson-resource-file" class="btn btn-outline-secondary eh-thumbnail-picker"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> Attach Resources</label>
+  <span id="resource-selection" class="small text-muted" aria-live="polite"></span>
+  <button type="submit" form="resource-upload" id="resource-submit" class="btn btn-primary" >Upload selected files</button>
+</div>
+<small class="text-muted">PDF, DOCX, PPTX or ZIP · Max 25 MB per file · Up to 4 files per upload. Save lesson changes before attaching or removing resources.</small>

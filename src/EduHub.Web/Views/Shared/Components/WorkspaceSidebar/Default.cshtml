@@ -1,0 +1,43 @@
+@model EduHub.Web.ViewModels.Shared.WorkspaceSidebarViewModel
+@{ var student = Model.Title == "Student workspace"; var admin = Model.Title == "Admin workspace"; }
+<nav class="eh-sidebar offcanvas-md offcanvas-start" id="workspaceNav" tabindex="-1" aria-labelledby="workspaceNavLabel">
+  <div class="offcanvas-header d-md-none">
+    <h2 class="offcanvas-title h5" id="workspaceNavLabel">@Model.Title</h2>
+    <button type="button" class="btn-close eh-drawer-close" data-bs-dismiss="offcanvas" data-bs-target="#workspaceNav" aria-label="Close navigation"></button>
+  </div>
+  <div class="offcanvas-body eh-ws-nav-body">
+    <div class="eh-ws-brand-row">
+    <a class="eh-brand eh-ws-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="EduHub home" title="EduHub home">
+      <img class="eh-brand-logo" src="~/images/eduhub-brand.svg" width="32" height="32" alt="" /><span class="eh-brand-word eh-ws-label">Edu<span class="eh-brand-accent">Hub</span></span>
+    </a>
+    @if (!student) { <button type="button" class="eh-ws-collapse btn btn-link" data-eh-sidebar-collapse aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><i class="fa-solid fa-angles-left" aria-hidden="true"></i><span class="eh-ws-label">Collapse sidebar</span></button> }
+    </div>
+    <p class="eh-nav-label eh-ws-label mb-0">@Model.Title</p>
+    <ul class="nav flex-column eh-ws-nav-list">
+      @foreach (var item in Model.Items)
+      {
+        <li class="nav-item">
+          @if (item.Href is null)
+          {
+            <span class="nav-link eh-nav-link disabled" aria-disabled="true" aria-label="@item.Label (not yet available)" title="@item.Label — not yet available">
+              <i class="fa-solid @item.Icon fa-fw" aria-hidden="true"></i><span class="eh-ws-label">@item.Label</span>
+            </span>
+          }
+          else
+          {
+            <a class="nav-link eh-nav-link" href="@item.Href" aria-label="@item.Label" title="@item.Label" aria-current="@(item.IsActive ? "page" : null)">
+              <i class="fa-solid @item.Icon fa-fw" aria-hidden="true"></i><span class="eh-ws-label">@item.Label</span>
+            </a>
+          }
+        </li>
+      }
+      @if (student || admin) { <li class="nav-item"><form asp-area="" asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="nav-link eh-nav-link eh-ws-logout" aria-label="Log Out" title="Log Out"><i class="fa-solid fa-arrow-right-from-bracket fa-fw" aria-hidden="true"></i><span class="eh-ws-label">Log Out</span></button></form></li> }
+    </ul>
+    <div class="eh-ws-sidebar-note eh-ws-label">
+      @if (Model.Title == "Instructor workspace") { <strong>Your knowledge. Their future.</strong> }
+      else if (Model.Title == "Admin workspace") { <i class="fa-solid fa-shield-halved mb-2" aria-hidden="true"></i><strong class="d-block">A better learning experience.</strong><p class="mb-0">Thoughtful course reviews and everyday platform care.</p> }
+      else { <i class="fa-solid fa-wand-magic-sparkles eh-student-accent mb-2" aria-hidden="true"></i><strong class="d-block">A little every day.</strong><p class="mb-0">Big goals start with small steps. Make time to learn today.</p> }
+    </div>
+    @if (student) { <button type="button" class="eh-ws-collapse btn btn-link" data-eh-sidebar-collapse aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><i class="fa-solid fa-angles-left" aria-hidden="true"></i><span class="eh-ws-label">Collapse sidebar</span></button> }
+  </div>
+</nav>

@@ -1,0 +1,12 @@
+@using EduHub.Web.ViewModels.Home
+@using EduHub.Services.Catalog
+@{ Layout = "_Layout"; var shell = new LandingPageViewModel(LandingCatalogDto.Empty, false); }
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-landing.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/eduhub-catalog.css" asp-append-version="true" />
+}
+<div class="eh-landing eh-catalog">
+  <partial name="_LandingHeader" model="shell" />
+  <main id="main"><div class="eh-landing-container eh-flash-wrapper"><partial name="_FlashMessages" /></div>@RenderBody()</main>
+  <partial name="_LandingFooter" model="shell" />
+</div>

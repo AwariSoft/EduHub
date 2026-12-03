@@ -1,0 +1,17 @@
+@model EmailViewModel
+@{ ViewData["Title"] = "Resend confirmation"; }
+<section class="eh-auth-card ">
+<header class="eh-auth-intro"><partial name="_AuthStatusIcon" model='"mail-check.svg"' /><h1>Resend confirmation</h1><p>Enter your email address to request a new account confirmation link.</p></header>
+<form asp-area="" asp-controller="Account" asp-action="ResendConfirmation" method="post" asp-antiforgery="true" class="eh-auth-form" novalidate>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger eh-auth-validation" role="alert"></div>
+<div class="eh-auth-field">
+    <label asp-for="Email">Email</label>
+    <div class="eh-auth-input"><img class="eh-auth-field-icon" src="~/images/auth/mail.svg" alt="" /><input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="you@example.com" aria-describedby="Email-error" required /><img class="eh-auth-valid-icon" src="~/images/auth/valid-check.svg" alt="" data-auth-email-valid hidden /></div>
+    <span asp-validation-for="Email" id="Email-error" class="eh-auth-field-error"></span>
+
+</div>
+<button type="submit" class="btn btn-primary eh-auth-submit" >Send Confirmation Email<img src="~/images/auth/arrow-white.svg" alt="" /></button>
+</form>
+<partial name="_AuthBackToLogin" />
+</section>
+@section Scripts { <script src="~/js/validation.js" asp-append-version="true"></script> }
