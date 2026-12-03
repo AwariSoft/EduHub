@@ -1,5 +1,12 @@
 <Solution>
-  <Project Path="E:/Project/EduHub/EduHub.Data/EduHub.Data.csproj" />
-  <Project Path="E:/Project/EduHub/EduHub.Services/EduHub.Services.csproj" />
-  <Project Path="E:/Project/EduHub/EduHub.Web/EduHub.Web.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/EduHub.Data/EduHub.Data.csproj" />
+    <Project Path="src/EduHub.Services/EduHub.Services.csproj" />
+    <Project Path="src/EduHub.Web/EduHub.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EduHub.Tests.Architecture/EduHub.Tests.Architecture.csproj" />
+    <Project Path="tests/EduHub.Tests.Integration/EduHub.Tests.Integration.csproj" />
+    <Project Path="tests/EduHub.Tests.Unit/EduHub.Tests.Unit.csproj" />
+  </Folder>
 </Solution>
