@@ -1,0 +1,85 @@
+@using EduHub.Data.Entities
+@model List<Notification>
+@{
+    var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Instructor") ? "Instructor" : User.IsInRole("Student") ? "Student" : "";
+    Layout = string.IsNullOrEmpty(role) ? "_PublicLayout" : "_WorkspaceLayout";
+    ViewData["Title"] = "Notifications";
+    ViewData["WorkspaceArea"] = role;
+    ViewData["NotificationWorkspace"] = true;
+    ViewData["StudentProfileNavigation"] = role == "Student";
+    var page = (int)ViewData["Page"]!;
+    var unread = ViewData["Unread"] is true;
+    var total = (int)ViewData["TotalCount"]!;
+    var unreadCount = (int)ViewData["UnreadCount"]!;
+    var dashboard = string.IsNullOrEmpty(role) ? Url.Action("Index", "Home", new { area = "" }) : Url.Action("Index", "Dashboard", new { area = role });
+}
+@if (string.IsNullOrEmpty(role)) { <link rel="stylesheet" href="~/css/eduhub-final-ui-patch02.css" asp-append-version="true" /> }
+<div class="eh-notification-page">
+    <header class="eh-notification-heading">
+        <nav aria-label="Breadcrumb">@(string.IsNullOrEmpty(role) ? "Account" : role + " workspace") / Notifications</nav>
+        <h1>Notifications</h1>
+        <p>Course updates, learning milestones and account activity, all in one place.</p>
+    </header>
+    @if (role is "Instructor" or "Admin")
+    {
+        <div class="eh-notification-role"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div><strong>@role workspace</strong><p>@(role == "Instructor" ? "Review updates and activity related to your teaching account." : "Review updates and activity related to your administration account.")</p></div></div>
+    }
+    <section class="eh-notification-panel" aria-label="Notification inbox">
+        <div class="eh-notification-controls">
+            <nav class="eh-notification-tabs" aria-label="Notification filter">
+                <a asp-action="Index" aria-current="@(!unread ? "page" : null)">All (@total)</a>
+                <a asp-action="Index" asp-route-unread="true" aria-current="@(unread ? "page" : null)">Unread (@unreadCount)</a>
+            </nav>
+            <div class="eh-notification-management">
+                <span>@(total == 0 ? "No notifications" : "Most recent first")</span>
+                @if (unreadCount > 0) { <form asp-action="Read" method="post"><input type="hidden" name="unread" value="@unread.ToString().ToLowerInvariant()" /><button class="eh-notification-link" type="submit">Mark all as read</button></form> }
+            </div>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="eh-notification-empty">
+                <span class="eh-notification-empty-icon"><i class="fa-regular fa-bell-slash" aria-hidden="true"></i></span>
+                <h2>@(page > 1 ? "No more notifications" : "You're all caught up")</h2>
+                <p>@(unread ? "You have no unread notifications on this page." : "No notifications to display. Updates will appear here.")</p>
+                @if (page > 1 || unread) { <a asp-action="Index" class="btn btn-primary">View all notifications</a> }
+                else { <a href="@dashboard" class="btn btn-primary">Return to Dashboard</a> }
+            </div>
+        }
+        @foreach (var item in Model.Take(20))
+        {
+            var isUnread = item.ReadAtUtc == null;
+            var icon = item.Type switch {
+                NotificationType.Enrollment => "fa-graduation-cap", NotificationType.LessonCompleted => "fa-book-open",
+                NotificationType.CourseCompleted => "fa-clipboard-check", NotificationType.CertificateIssued => "fa-award",
+                NotificationType.Approval => "fa-circle-check", NotificationType.QaAnswer => "fa-comments",
+                NotificationType.Announcement => "fa-bullhorn", _ => "fa-bell"
+            };
+            var link = item.Type switch {
+                NotificationType.Enrollment or NotificationType.LessonCompleted or NotificationType.CourseCompleted => "Go to My Learning",
+                NotificationType.CertificateIssued => "View My Certificate", NotificationType.Approval => "View Course Review Status",
+                NotificationType.QaAnswer => "View answer", NotificationType.Announcement => "View announcement", _ => "View details"
+            };
+            <article class="eh-notification-row @(isUnread ? "is-unread" : "is-read")">
+                <span class="eh-notification-type"><i class="fa-solid @icon" aria-hidden="true"></i></span>
+                <div class="eh-notification-content">
+                    <div class="eh-notification-meta">@if (isUnread) { <span class="eh-notification-dot" aria-hidden="true"></span> } @(isUnread ? "Unread" : "Read") · <time datetime="@item.CreatedAtUtc.ToString("O")">@item.CreatedAtUtc.ToString("MMM d, yyyy · h:mm tt") UTC</time></div>
+                    <h2>@item.Title</h2>
+                    <p>@item.Body</p>
+                    <div class="eh-notification-actions">
+                        @if (Url.IsLocalUrl(item.LinkUrl)) { <a href="@item.LinkUrl">@link <span aria-hidden="true">→</span></a> }
+                        @if (isUnread) { <form asp-action="Read" method="post"><input type="hidden" name="unread" value="@unread.ToString().ToLowerInvariant()" /><button type="submit" class="eh-notification-link" name="id" value="@item.NotificationId">Mark as read</button></form> }
+                    </div>
+                </div>
+            </article>
+        }
+        @if (page > 1 || Model.Count > 20)
+        {
+            <nav class="eh-notification-pagination" aria-label="Notification pages">
+                @if (page > 1) { <a asp-action="Index" asp-route-page="@(page-1)" asp-route-unread="@unread">Previous</a> }
+                <span>Page @(page)</span>
+                @if (Model.Count > 20) { <a asp-action="Index" asp-route-page="@(page+1)" asp-route-unread="@unread">Next</a> }
+            </nav>
+        }
+    </section>
+    @if (!string.IsNullOrEmpty(role)) { <p class="eh-notification-caption">@role workspace · Your notifications</p> }
+</div>

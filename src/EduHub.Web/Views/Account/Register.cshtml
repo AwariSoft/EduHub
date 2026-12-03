@@ -1,0 +1,39 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Create your account"; ViewData["AuthSplit"] = true; ViewData["AuthRegister"] = true; }
+<section class="eh-auth-entry eh-auth-register">
+    <partial name="_AuthTabs" model="true" />
+    <header class="eh-auth-intro"><h1>Make your next move.</h1><p>Create your account. Open a world of possibilities.</p></header>
+<form asp-area="" asp-controller="Account" asp-action="Register" method="post" asp-antiforgery="true" class="eh-auth-form" novalidate>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger eh-auth-validation" role="alert"></div>
+<div class="eh-auth-field">
+    <label asp-for="DisplayName">Full name</label>
+    <div class="eh-auth-input"><img class="eh-auth-field-icon" src="~/images/auth/user.svg" alt="" /><input asp-for="DisplayName" type="text" class="form-control" autocomplete="name" placeholder="Your full name" aria-describedby="DisplayName-error" required maxlength="200" /></div>
+    <span asp-validation-for="DisplayName" id="DisplayName-error" class="eh-auth-field-error"></span>
+
+</div>
+<div class="eh-auth-field">
+    <label asp-for="Email">Email</label>
+    <div class="eh-auth-input"><img class="eh-auth-field-icon" src="~/images/auth/mail.svg" alt="" /><input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="you@example.com" aria-describedby="Email-error" required maxlength="256" /><img class="eh-auth-valid-icon" src="~/images/auth/valid-check.svg" alt="" data-auth-email-valid hidden /></div>
+    <span asp-validation-for="Email" id="Email-error" class="eh-auth-field-error"></span>
+
+</div>
+<div class="eh-auth-field">
+    <label asp-for="Password">Password</label>
+    <div class="eh-auth-input"><img class="eh-auth-field-icon" src="~/images/auth/lock.svg" alt="" /><input asp-for="Password" type="password" class="form-control" autocomplete="new-password" placeholder="Create a password" aria-describedby="Password-error Password-strength" required data-auth-new-password="true" minlength="8" maxlength="100" /><button type="button" class="eh-auth-eye" data-auth-toggle="Password" aria-controls="Password" aria-label="Show password" aria-pressed="false" hidden><img src="~/images/auth/eye.svg" data-auth-eye-open alt="" /><img src="~/images/auth/eye-off.svg" data-auth-eye-closed alt="" hidden /></button></div>
+    <span asp-validation-for="Password" id="Password-error" class="eh-auth-field-error"></span>
+
+</div>
+<partial name="_AuthPasswordStrength" model='"Password"' />
+<div class="eh-auth-field">
+    <label asp-for="ConfirmPassword">Confirm password</label>
+    <div class="eh-auth-input"><img class="eh-auth-field-icon" src="~/images/auth/lock.svg" alt="" /><input asp-for="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" placeholder="Repeat your password" aria-describedby="ConfirmPassword-error ConfirmPassword-match" required data-auth-match="Password" /><img class="eh-auth-valid-icon" src="~/images/auth/valid-check.svg" alt="" data-auth-match-valid hidden /><button type="button" class="eh-auth-eye" data-auth-toggle="ConfirmPassword" aria-controls="ConfirmPassword" aria-label="Show confirm password" aria-pressed="false" hidden><img src="~/images/auth/eye.svg" data-auth-eye-open alt="" /><img src="~/images/auth/eye-off.svg" data-auth-eye-closed alt="" hidden /></button></div>
+    <span asp-validation-for="ConfirmPassword" id="ConfirmPassword-error" class="eh-auth-field-error"></span>
+    <p class="eh-auth-match" id="ConfirmPassword-match" data-auth-match-note="ConfirmPassword" aria-live="polite" hidden></p>
+</div>
+<button type="submit" class="btn btn-primary eh-auth-submit" >Create Account<img src="~/images/auth/arrow-white.svg" alt="" /></button>
+    <p class="eh-auth-reassurance"><img src="~/images/auth/sparkles.svg" alt="" /> Free to join. No credit card needed.</p>
+</form>
+    <partial name="_AuthSocial" model="true" />
+    <p class="eh-auth-switch">Already have an account? <a asp-action="Login">Sign In</a></p>
+</section>
+@section Scripts { <script src="~/js/validation.js" asp-append-version="true"></script> }

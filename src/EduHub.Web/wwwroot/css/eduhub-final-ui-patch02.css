@@ -1,0 +1,79 @@
+/* Original Figma: Notifications 70:42985, 70:43126, 70:43237, 70:44292;
+   Edit Course 18:57366, 18:57538, 18:57689. Scope colors to affected pages. */
+.eh-notification-shell,.eh-edit-course-shell,.eh-notification-page {
+ --eh-primary:#2563eb; --eh-primary-hover:#1d4ed8; --eh-primary-soft:#eff6ff;
+ --eh-bg:#f8fafc; --eh-surface:#fff; --eh-text:#0f172a; --eh-text-muted:#64748b; --eh-border:#e2e8f0;
+ --bs-body-color:#0f172a; --bs-link-color:#2563eb; --bs-link-color-rgb:37,99,235; --bs-border-color:#e2e8f0;
+ color:var(--eh-text);
+}
+.eh-notification-shell,.eh-edit-course-shell { background:var(--eh-bg); }
+.eh-notification-page { max-width:1064px; margin:16px auto; font-size:14px; line-height:1.55; }
+.eh-notification-heading { margin-bottom:32px; }
+.eh-notification-heading nav { color:#64748b; font-size:12px; margin-bottom:8px; }
+.eh-notification-heading h1 { font-size:28px; font-weight:700; margin:0 0 8px; letter-spacing:-.025em; }
+.eh-notification-heading p,.eh-notification-caption { color:#64748b; margin:0; }
+.eh-notification-panel { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; }
+.eh-notification-controls { padding:24px; }
+.eh-notification-tabs { display:flex; gap:24px; margin-bottom:14px; }
+.eh-notification-tabs a { color:#64748b; text-decoration:none; font-weight:600; border-bottom:2px solid transparent; padding:4px 0 6px; }
+.eh-notification-tabs a[aria-current=page] { color:#2563eb; border-color:#2563eb; }
+.eh-notification-management { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:12px; color:#64748b; }
+.eh-notification-row { display:flex; align-items:flex-start; gap:16px; padding:24px; border-top:1px solid #e2e8f0; }
+.eh-notification-row.is-unread { background:#eff6ff; }
+.eh-notification-type { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; background:#f8fafc; color:#2563eb; border-radius:8px; font-size:18px; }
+.is-unread .eh-notification-type { background:#dbeafe; }
+.eh-notification-content { flex:1; min-width:0; overflow-wrap:anywhere; }
+.eh-notification-meta { color:#64748b; font-size:12px; margin-bottom:8px; }
+.is-unread .eh-notification-meta { color:#2563eb; }
+.eh-notification-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:#2563eb; margin-right:4px; vertical-align:middle; }
+.eh-notification-content h2 { font-size:15px; line-height:1.45; font-weight:600; margin:0 0 8px; }
+.eh-notification-content p { color:#64748b; font-size:13px; margin:0 0 10px; white-space:pre-wrap; }
+.eh-notification-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 40px; font-size:13px; }
+.eh-notification-actions a,.eh-notification-link,.eh-notification-pagination a { color:#2563eb; text-decoration:none; font-weight:500; }
+.eh-notification-link { background:none; border:0; font:inherit; cursor:pointer; padding:4px 0; }
+.eh-notification-actions a:hover,.eh-notification-link:hover { text-decoration:underline; }
+.eh-notification-empty { display:flex; flex-direction:column; align-items:center; text-align:center; justify-content:center; padding:48px 24px; min-height:360px; gap:12px; border-top:1px solid #e2e8f0; }
+.eh-notification-empty h2 { font-size:20px; font-weight:700; margin:0; }
+.eh-notification-empty p { color:#64748b; margin:0 0 8px; }
+.eh-notification-empty-icon { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; background:#eff6ff; color:#2563eb; font-size:24px; }
+.eh-notification-pagination { display:flex; gap:24px; justify-content:center; padding:16px; border-top:1px solid #e2e8f0; }
+.eh-notification-caption { margin-top:32px; font-size:12px; }
+.eh-notification-role { display:flex; align-items:flex-start; gap:12px; padding:16px; background:#eff6ff; border-radius:8px; margin-bottom:24px; color:#2563eb; }
+.eh-notification-role p { margin:4px 0 0; color:#64748b; }
+.eh-patch02-footer { padding:24px 16px; border-top:1px solid #e2e8f0; font-size:12px; text-align:center; color:#64748b; }
+.eh-edit-course-shell .eh-editor-grid { grid-template-columns:minmax(0,2.6fr) minmax(0,1fr); }
+.eh-edit-course-shell .eh-editor-aside { display:flex; }
+.eh-edit-course-shell .eh-editor-has-thumbnail { background:transparent; border:0; padding:0; text-align:start; align-items:flex-start; }
+.eh-edit-course-shell .eh-editor-has-thumbnail .eh-editor-image { aspect-ratio: 2.9 / 1; max-height:none; object-fit:cover; }
+.eh-edit-course-shell .eh-editor-has-thumbnail .eh-thumbnail-upload-icon,.eh-edit-course-shell .eh-editor-has-thumbnail > strong { display:none; }
+.eh-edit-course-shell .eh-editor-has-thumbnail .eh-thumbnail-picker { background:#2563eb; color:#fff; border-color:#2563eb; align-self:flex-start; }
+.eh-edit-course-shell .eh-format-toolbar { border-radius:8px 8px 0 0; margin-bottom:-6px; }
+.eh-edit-course-shell #Description { border-radius:0 0 8px 8px; }
+@media (max-width:1199.98px) { .eh-edit-course-shell .eh-editor-grid { grid-template-columns:minmax(0,1fr); } .eh-edit-course-shell .eh-editor-aside { display:flex; } }
+@media (max-width:991.98px) { .eh-notification-page { margin:8px auto; } }
+@media (max-width:767.98px) {
+ .eh-notification-heading h1 { font-size:26px; }
+ .eh-notification-controls,.eh-notification-row { padding:18px; }
+ .eh-notification-type { display:none; }
+ .eh-notification-actions { justify-content:space-between; gap:8px 12px; }
+ .eh-notification-empty { min-height:300px; padding:32px 16px; }
+ .eh-edit-course-shell .eh-editor-panel { padding:20px; }
+ .eh-edit-course-shell .eh-editor-has-thumbnail .eh-editor-image { aspect-ratio:16/9; }
+ .eh-edit-course-shell .eh-editor-has-thumbnail .eh-thumbnail-picker { width:100%; }
+}
+
+/* Instructor course workflow: visible actions at each step without additional page hunting. */
+.eh-course-workflow-bar { background: #fff; border: 1px solid #dbe4ef; border-radius: 10px; padding: 16px; }
+.eh-instructor-workspace .eh-course-workflow-bar .btn-primary,
+.eh-instructor-workspace .eh-course-workflow-actions .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.eh-instructor-workspace .eh-course-workflow-bar .btn-outline-primary,
+.eh-instructor-workspace .eh-course-workflow-actions .btn-outline-primary { color: #2563eb; border-color: #c7d9f8; }
+.eh-course-workflow-actions form { margin: 0; }
+.eh-workflow-confirm { max-width: 100%; }
+.eh-workflow-confirm summary { list-style: none; cursor: pointer; }
+.eh-workflow-confirm summary::-webkit-details-marker { display: none; }
+.eh-workflow-confirm > div { max-width: 32rem; }
+@media (max-width: 575.98px) {
+  .eh-course-workflow-bar .btn, .eh-course-workflow-bar .eh-course-workflow-actions, .eh-course-workflow-bar form, .eh-course-workflow-bar details { width: 100%; }
+  .eh-course-workflow-bar .eh-course-workflow-actions { align-items: stretch !important; }
+}

@@ -1,0 +1,106 @@
+/* Reusable EduHub components. Prefer Bootstrap utilities in markup; these cover what Bootstrap does not. */
+
+/* ---- Public header and footer ---- */
+.eh-public-nav { background: var(--eh-surface); border-bottom: 1px solid var(--eh-border); }
+.eh-brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--eh-text); text-decoration: none; }
+.eh-brand-mark {
+  display: inline-grid; place-items: center; width: 32px; height: 32px;
+  border-radius: var(--eh-radius-sm); background: var(--eh-primary); color: #fff;
+}
+.eh-footer { background: var(--eh-surface); border-top: 1px solid var(--eh-border); }
+.eh-footer a { color: var(--eh-text-muted); text-decoration: none; }
+.eh-footer a:hover { color: var(--eh-primary); }
+
+/* ---- Workspace shell ---- */
+.eh-workspace { min-height: 100vh; }
+.eh-sidebar {
+  width: var(--eh-sidebar-width);
+  background: var(--eh-ink);
+  color: #cbd5e1;
+  min-height: 100vh;
+}
+/* Bootstrap offcanvas-lg sets background-color: transparent !important at lg and up; keep the sidebar ink. */
+.eh-sidebar.offcanvas-lg { background-color: var(--eh-ink) !important; color: #cbd5e1; }
+.eh-sidebar .eh-nav-link {
+  display: flex; align-items: center; gap: 0.75rem;
+  color: #cbd5e1; padding: 0.6rem 0.9rem; border-radius: var(--eh-radius);
+  text-decoration: none; font-weight: 500;
+}
+.eh-sidebar .eh-nav-link:hover { background: var(--eh-ink-soft); color: #fff; }
+.eh-sidebar .eh-nav-link[aria-current="page"] { background: var(--eh-primary); color: #fff; }
+.eh-sidebar .eh-nav-link i { width: 1.25rem; text-align: center; }
+.eh-sidebar .eh-nav-label { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: #94a3b8; }
+.eh-workspace-topbar {
+  height: var(--eh-topbar-height); background: var(--eh-surface); border-bottom: 1px solid var(--eh-border);
+}
+.eh-workspace-content { min-width: 0; }
+/* Lets the breadcrumb shrink so long receipt numbers truncate instead of pushing Sign out off-screen at 390 px */
+.eh-workspace-topbar nav { min-width: 0; }
+
+/* Offcanvas drawer uses the sidebar colours on small screens */
+.eh-offcanvas-sidebar { background: var(--eh-ink); color: #cbd5e1; width: var(--eh-sidebar-width) !important; }
+.eh-offcanvas-sidebar .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+
+/* ---- Page heading ---- */
+.eh-page-heading h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+.eh-page-heading p { color: var(--eh-text-muted); margin-bottom: 0; }
+
+/* ---- Stat / dashboard cards ---- */
+.eh-stat-card .eh-stat-value { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.eh-stat-card .eh-stat-icon {
+  width: 36px; height: 36px; display: inline-grid; place-items: center;
+  border-radius: var(--eh-radius); background: var(--eh-primary-soft); color: var(--eh-primary);
+}
+
+/* ---- Course card ---- */
+.eh-course-card { overflow: hidden; transition: box-shadow 0.15s ease; }
+.eh-course-card:hover { box-shadow: var(--eh-shadow-md); }
+.eh-course-card .eh-thumb { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; background: var(--eh-primary-soft); }
+.eh-course-card .card-title { font-size: 1rem; font-weight: 600; }
+.eh-course-card .card-title a { color: var(--eh-text); text-decoration: none; }
+.eh-course-card .card-title a:hover { color: var(--eh-primary); }
+
+/* ---- Badges ---- */
+.eh-badge { font-weight: 600; border-radius: var(--eh-radius-sm); padding: 0.35em 0.6em; font-size: 0.75rem; }
+.eh-badge-primary { background: var(--eh-primary-soft); color: var(--eh-primary); }
+.eh-badge-success { background: rgba(31, 157, 107, 0.12); color: var(--eh-success); }
+.eh-badge-warning { background: rgba(199, 119, 0, 0.12); color: var(--eh-warning); }
+.eh-badge-danger { background: rgba(208, 58, 75, 0.12); color: var(--eh-danger); }
+.eh-badge-neutral { background: var(--eh-bg); color: var(--eh-text-muted); border: 1px solid var(--eh-border); }
+
+/* ---- Alerts (Bootstrap alert + tone helpers) ---- */
+.eh-alert-icon { flex-shrink: 0; margin-top: 0.15rem; }
+
+/* ---- Form controls ---- */
+.eh-form-field .form-label { font-weight: 600; font-size: 0.875rem; }
+.eh-form-field .form-text { color: var(--eh-text-muted); }
+.eh-form-field .invalid-feedback,
+.eh-form-field .field-validation-error { display: block; color: var(--eh-danger); font-size: 0.8125rem; }
+
+/* Server validation state from ASP.NET Core tag helpers */
+.form-control.input-validation-error,
+.form-select.input-validation-error { border-color: var(--eh-danger); }
+
+/* ---- Empty state ---- */
+.eh-empty-state { text-align: center; padding: 3rem 1rem; color: var(--eh-text-muted); }
+.eh-empty-state .eh-empty-icon {
+  width: 56px; height: 56px; margin: 0 auto 1rem; display: grid; place-items: center;
+  border-radius: 50%; background: var(--eh-primary-soft); color: var(--eh-primary); font-size: 1.4rem;
+}
+.eh-empty-state h2 { font-size: 1.125rem; font-weight: 600; color: var(--eh-text); }
+
+/* ---- Loading ---- */
+.eh-skeleton {
+  background: linear-gradient(90deg, #ECEEF6 25%, #f8fafc 50%, #ECEEF6 75%);
+  background-size: 200% 100%; border-radius: var(--eh-radius-sm);
+  animation: eh-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes eh-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---- Toasts ---- */
+.eh-toast-container { z-index: 1090; }
+
+/* ---- Auth ---- */
+.eh-auth-brand { background: var(--eh-ink); color: #fff; }
+.eh-auth-brand .eh-auth-lead { color: #cbd5e1; }
+.auth-card { max-width: 440px; margin-inline: auto; }

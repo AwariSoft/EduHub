@@ -1,0 +1,8 @@
+@model string
+<div class="eh-auth-status-icon" aria-hidden="true">
+    <img src="@Url.Content("~/images/auth/" + Model)" alt="" />
+    @if (ViewData["AuthStatusError"] is not true)
+    {
+        <span class="eh-auth-status-badge"><img src="~/images/auth/check-white.svg" alt="" /></span>
+    }
+</div>

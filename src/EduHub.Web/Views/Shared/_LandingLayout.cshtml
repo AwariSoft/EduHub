@@ -1,0 +1,16 @@
+@model EduHub.Web.ViewModels.Home.LandingPageViewModel
+@{ Layout = "_Layout"; }
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-landing.css" asp-append-version="true" />
+}
+<div class="eh-landing" data-design-preview="@(Model.IsDesignPreview ? "true" : "false")">
+  <partial name="_LandingHeader" model="Model" />
+  <main id="main">
+    <div class="eh-landing-container eh-flash-wrapper"><partial name="_FlashMessages" /></div>
+    @RenderBody()
+  </main>
+  <partial name="_LandingFooter" model="Model" />
+</div>
+@section Scripts {
+  <script src="~/js/modules/landing.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,24 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        Layout = "_WorkspaceLayout";
+        ViewData["WorkspaceArea"] = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Instructor") ? "Instructor" : "Student";
+    }
+}
+<h1 class="h3 mb-3">Your profile</h1>
+<div class="row g-4"><div class="col-md-8">
+<div class="card"><div class="card-body">
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+  <form method="post" novalidate>
+    <p class="text-muted">@Model.Email &middot; @Model.Role</p>
+    <div class="mb-3"><label asp-for="DisplayName" class="form-label"></label><input asp-for="DisplayName" class="form-control" /><span asp-validation-for="DisplayName" class="text-danger small"></span></div>
+    @if (Model.Role == "Instructor") {
+    <div class="mb-3"><label asp-for="InstructorBio" class="form-label"></label><textarea asp-for="InstructorBio" class="form-control" rows="4"></textarea></div> }
+    else {
+    <div class="mb-3"><label asp-for="StudentPreferences" class="form-label"></label><textarea asp-for="StudentPreferences" class="form-control" rows="4"></textarea></div> }
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-link" asp-area="" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+  </form>
+</div></div></div></div>

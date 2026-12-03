@@ -1,0 +1,8 @@
+@if (TempData["Success"] is string success)
+{
+  @await Html.PartialAsync("_Alert", new AlertViewModel("success", success))
+}
+@if (TempData["Error"] is string error)
+{
+  @await Html.PartialAsync("_Alert", new AlertViewModel("danger", error))
+}

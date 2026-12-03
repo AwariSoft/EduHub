@@ -1,0 +1,38 @@
+@using EduHub.Services.Authorization
+<header class="eh-public-nav">
+  <nav class="navbar navbar-expand-md" aria-label="Main">
+    <div class="container">
+      <a class="navbar-brand eh-brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <img class="eh-brand-logo" src="~/images/eduhub-brand.svg" width="32" height="32" alt="" /><span class="eh-brand-word">Edu<span class="eh-brand-accent">Hub</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="publicNav">
+        @if (ViewData["LearningNavigation"] is true)
+        {
+          <div class="navbar-nav me-auto">
+            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+            <a class="nav-link" asp-area="" asp-controller="Catalog" asp-action="Index">Explore Courses</a>
+            <a class="nav-link active" asp-area="Student" asp-controller="Learning" asp-action="Index">My Learning</a>
+          </div>
+          <form class="d-flex me-md-3" asp-area="" asp-controller="Catalog" asp-action="Index" method="get">
+            <input type="search" name="q" class="form-control" placeholder="Search courses…" aria-label="Search courses" />
+          </form>
+        }
+        else { <div class="me-auto"></div> }
+        <ul class="navbar-nav align-items-md-center gap-md-1">
+          @if (User.Identity?.IsAuthenticated == true)
+          {
+            <li class="nav-item"><partial name="_AuthenticatedAccountMenu" /></li>
+          }
+          else
+          {
+            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a></li>
+            <li class="nav-item"><a class="btn btn-primary" asp-area="" asp-controller="Account" asp-action="Register">Sign up</a></li>
+          }
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

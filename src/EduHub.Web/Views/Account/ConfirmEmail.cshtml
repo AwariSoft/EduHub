@@ -1,0 +1,27 @@
+@model bool
+@{ ViewData["Title"] = "Confirm email"; }
+@if (Model)
+{
+    <section class="eh-auth-card eh-auth-onboarding">
+        <header class="eh-auth-intro"><partial name="_AuthSuccessIcon" /><h1>Account Successfully Verified!</h1><p>Welcome to your next chapter. Your account is ready. Let’s make your learning space feel like you.</p></header>
+        <form asp-area="" asp-controller="Account" asp-action="Login" method="get" asp-antiforgery="false" class="eh-auth-form eh-auth-onboarding-form">
+            <fieldset><legend>How will you use EduHub today?</legend>
+                <div class="eh-auth-role-grid">
+                    <label class="eh-auth-role"><span class="eh-auth-role-top"><span class="eh-auth-role-symbol"><img src="~/images/auth/student.svg" alt="" /></span><input type="radio" name="returnUrl" value="" checked /></span><strong>I am a Student</strong><span>Discover courses, build skills, and track your next breakthrough.</span></label>
+                    <label class="eh-auth-role"><span class="eh-auth-role-top"><span class="eh-auth-role-symbol"><img src="~/images/auth/instructor.svg" alt="" /></span><input type="radio" name="returnUrl" value="@Url.Action("ApplyToTeach", "Profile", new { area = "" })" /></span><strong>I want to teach</strong><span>Sign in and apply to become an instructor. Approval is required.</span></label>
+                </div>
+            </fieldset>
+            <button type="submit" class="btn btn-primary eh-auth-submit"><img src="~/images/auth/onboarding-arrow.svg" alt="" /> Continue to Sign In</button>
+            <p class="eh-auth-note text-center">New accounts are students. Instructor access is granted only after approval.</p>
+        </form>
+    </section>
+}
+else
+{
+    ViewData["AuthStatusError"] = true;
+    <section class="eh-auth-card">
+        <header class="eh-auth-intro"><partial name="_AuthStatusIcon" model='"mail-check.svg"' /><h1>Link invalid or expired</h1><p>We couldn’t verify your email using this link. Request a new confirmation email to continue.</p></header>
+        <a class="btn btn-primary eh-auth-submit" asp-action="ResendConfirmation">Resend confirmation email<img src="~/images/auth/arrow-white.svg" alt="" /></a>
+        <partial name="_AuthBackToLogin" />
+    </section>
+}

@@ -1,0 +1,25 @@
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="~/images/eduhub-brand.svg" asp-append-version="true" />
+  <title>@ViewData["Title"] - EduHub</title>
+  <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
+  <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
+  <link rel="stylesheet" href="~/css/eduhub-variables.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/eduhub-base.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/eduhub-components.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/eduhub-responsive.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/eduhub-account-menu.css" asp-append-version="true" />
+  @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+  <a class="visually-hidden-focusable" href="#main">Skip to content</a>
+  @RenderBody()
+  <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="~/js/site.js" asp-append-version="true"></script>
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

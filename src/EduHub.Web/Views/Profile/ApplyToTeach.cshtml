@@ -1,0 +1,15 @@
+@model ApplyToTeachViewModel
+@{ ViewData["Title"] = "Apply to teach"; }
+<div class="card auth-card"><div class="card-body p-4">
+  <h1 class="h4 mb-3">Apply to teach</h1>
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+  <form method="post" novalidate>
+    <div class="mb-3">
+      <label asp-for="Bio" class="form-label"></label>
+      <textarea asp-for="Bio" class="form-control" rows="5"></textarea>
+      <span asp-validation-for="Bio" id="Bio-error" class="text-danger small"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Submit application</button>
+  </form>
+</div></div>
+@section Scripts { <script src="~/js/validation.js" asp-append-version="true"></script> }
