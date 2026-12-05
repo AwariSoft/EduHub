@@ -1,0 +1,21 @@
+Slice 6 harness run excerpt (sanitized: harness markers and test totals only; full log contained EF DDL and was not kept)
+SLICE6_SEED pendingReceipt=906927d11e9e61aa
+SLICE6_READY db=EduHub_Slice6Verify_d9561fa5d18347639346a71f0169abbc url=http://localhost:5187
+SLICE6_DROPPED db=EduHub_Slice6Verify_d9561fa5d18347639346a71f0169abbc
+SLICE6_DROPPED db=EduHub_Slice6Verify_d9561fa5d18347639346a71f0169abbc
+Total tests: 1
+     Passed: 1
+--- dotnet list package --vulnerable (slice6-audit.log, reproduced verbatim) ---
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+The given project `EduHub.Data` has no vulnerable packages given the current sources.
+The given project `EduHub.Services` has no vulnerable packages given the current sources.
+The given project `EduHub.Web` has no vulnerable packages given the current sources.
+The given project `EduHub.Tests.Architecture` has no vulnerable packages given the current sources.
+The given project `EduHub.Tests.Integration` has no vulnerable packages given the current sources.
+The given project `EduHub.Tests.Unit` has no vulnerable packages given the current sources.

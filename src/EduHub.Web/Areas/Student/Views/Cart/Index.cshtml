@@ -1,0 +1,140 @@
+@model EduHub.Web.ViewModels.Commerce.CartPageViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Checkout";
+    ViewData["LearningNavigation"] = true;
+    ViewData["CourseDiscoveryNavigation"] = true;
+    var quote = Model.Quote;
+    var currency = Model.Currency;
+    var cards = ViewData["CartCourseCards"] as Dictionary<int, EduHub.Services.Catalog.PublicCourseCard> ?? new();
+    var canCheckout = !quote.IsEmpty && !quote.HasUnavailableLines && quote.CouponError is null;
+}
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-commerce.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/eduhub-student-recovery.css" asp-append-version="true" />
+}
+
+<div class="eh-student-public">
+<partial name="_StudentPublicHeader" />
+<main id="main" class="eh-student-public-container eh-student-checkout">
+<partial name="_FlashMessages" />
+<nav class="eh-student-breadcrumb" aria-label="Breadcrumb"><a asp-area="" asp-controller="Catalog" asp-action="Index">Explore Courses</a> / Checkout</nav>
+<header class="eh-student-page-heading"><h1>Checkout</h1><p>One more step toward your next skill.</p></header>
+<div class="alert alert-warning">Demo checkout — use Stripe test-mode payment information only.</div>
+
+@if (quote.IsEmpty)
+{
+  @await Html.PartialAsync("_EmptyState", new EduHub.Web.ViewModels.Shared.EmptyStateViewModel("fa-cart-shopping", "Your cart is empty", "Courses you add to your cart appear here."))
+}
+else
+{
+  <div class="row g-4">
+    <div class="col-lg-8"><section class="eh-student-card p-3 p-md-4"><h2>Payment Information</h2><p>Review your courses and any discount before continuing to Stripe's secure payment page.</p>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <caption class="visually-hidden">Courses in your cart</caption>
+          <thead>
+            <tr>
+              <th scope="col">Course</th>
+              <th scope="col" class="text-end">List price</th>
+              <th scope="col" class="text-end">Price</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var line in quote.Lines)
+            {
+              <tr>
+                <th scope="row">
+                  @line.Title
+                  @if (!line.IsAvailable)
+                  {
+                    <span class="badge text-bg-warning ms-1">@line.UnavailableReason</span>
+                  }
+                </th>
+                <td class="text-end">@line.ListPrice.ToString("0.00") @currency</td>
+                <td class="text-end">@line.PricePaid.ToString("0.00") @currency</td>
+                <td class="text-end">
+                  <form asp-controller="Cart" asp-action="Remove" asp-area="Student" asp-route-courseId="@line.CourseId" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i> Remove<span class="visually-hidden"> @line.Title</span>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <form asp-controller="Cart" asp-action="ApplyCoupon" asp-area="Student" method="post" class="row g-2 align-items-end mt-3">
+        <div class="col-sm-8">
+          <label for="coupon-code" class="form-label">Coupon code</label>
+          <input id="coupon-code" name="code" class="form-control @(quote.CouponError is null ? string.Empty : "is-invalid")" maxlength="32" autocomplete="off" aria-describedby="coupon-help" />
+          @if (quote.CouponCode is not null && quote.CouponError is null)
+          {
+            <div class="form-text text-success-emphasis" role="status"><i class="fa-solid fa-tag me-1" aria-hidden="true"></i>Active coupon: <strong>@quote.CouponCode</strong></div>
+          }
+          @if (quote.CouponError is not null)
+          {
+            <div class="invalid-feedback d-block" role="alert">@quote.CouponError</div>
+          }
+          <div id="coupon-help" class="form-text">Enter a code and select Apply. A new code replaces the active coupon only if it is valid.</div>
+        </div>
+        <div class="col-sm-4 d-flex gap-2">
+          <button type="submit" class="btn btn-outline-primary">Apply</button>
+          @if (quote.CouponCode is not null)
+          {
+            <button type="submit" class="btn btn-outline-secondary" formaction="@Url.Action("RemoveCoupon", "Cart", new { area = "Student" })">Remove</button>
+          }
+        </div>
+      </form>
+      <div class="eh-student-achievement mt-4"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><div><strong>Secure payment</strong><p>Card details are entered only on Stripe’s hosted checkout.</p></div></div></section>
+    </div>
+
+    <aside class="col-lg-4" aria-labelledby="summary-heading">
+      <div class="card eh-cart-summary">
+        <div class="card-body">
+          <h2 id="summary-heading" class="h4">Order summary</h2>
+          @foreach (var item in quote.Lines)
+          {
+              var card = cards.GetValueOrDefault(item.CourseId);
+              <div class="border-bottom pb-3 mb-3">
+                  @if (card?.HasThumbnail == true) { <img class="eh-student-cart-preview mb-3" src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = item.CourseId })" alt="" /> }
+                  <h3>@item.Title</h3>
+                  @if (card is not null) { <p class="small mb-1">@card.Instructor</p><p class="small mb-0">@card.Lessons lessons</p> }
+              </div>
+          }
+          <dl class="row mb-3">
+            <dt class="col-7 fw-normal">List total</dt>
+            <dd class="col-5 text-end">@quote.ListTotal.ToString("0.00") @currency</dd>
+            <dt class="col-7 fw-normal">Discount</dt>
+            <dd class="col-5 text-end">@(quote.DiscountTotal > 0 ? "-" : "")@quote.DiscountTotal.ToString("0.00") @currency</dd>
+            @if (quote.CouponCode is not null && quote.CouponError is null)
+            {
+              <dt class="col-7 fw-normal">Coupon</dt>
+              <dd class="col-5 text-end"><span class="badge text-bg-light">@quote.CouponCode</span></dd>
+            }
+            <dt class="col-7 fw-semibold">Total</dt>
+            <dd class="col-5 text-end fw-semibold">@quote.Total.ToString("0.00") @currency</dd>
+          </dl>
+
+          @if (quote.HasUnavailableLines)
+          {
+            <div class="alert alert-warning" role="status">Remove unavailable courses to continue.</div>
+          }
+
+          <form asp-controller="Checkout" asp-action="Start" asp-area="Student" method="post">
+            <button type="submit" class="btn btn-primary w-100" disabled="@(!canCheckout)">
+              <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>
+              @(quote.Total == 0m ? "Complete free order" : "Continue to secure payment")
+            </button>
+          </form>
+          <p class="small text-body-secondary mt-2 mb-0">Payment is handled by Stripe. Your cart is kept until payment is confirmed.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+}
+
+</main><footer class="eh-student-footer">EduHub · Learn Today. Build Tomorrow.</footer></div>

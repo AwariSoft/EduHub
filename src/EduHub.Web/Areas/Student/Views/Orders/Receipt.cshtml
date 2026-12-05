@@ -1,0 +1,97 @@
+@using EduHub.Data.Entities
+@model EduHub.Services.Commerce.OrderReceipt
+@{
+    ViewData["Title"] = "Receipt " + Model.ReceiptNumber;
+    var (statusLabel, tone) = Model.Status switch
+    {
+        OrderStatus.Paid => ("Paid", "success"),
+        OrderStatus.Pending => ("Pending", "info"),
+        OrderStatus.Expired => ("Expired", "secondary"),
+        OrderStatus.PartiallyRefunded => ("Partially refunded", "warning"),
+        OrderStatus.Refunded => ("Refunded", "dark"),
+        _ => (Model.Status.ToString(), "secondary"),
+    };
+}
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-commerce.css" asp-append-version="true" />
+}
+@section Scripts {
+  <script src="~/js/modules/receipt-print.js" asp-append-version="true"></script>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Receipt</h1>
+    <p class="mb-0 text-body-secondary">@Model.ReceiptNumber</p>
+  </div>
+  <button type="button" class="btn btn-outline-secondary eh-no-print" data-action="print">
+    <i class="fa-solid fa-print me-1" aria-hidden="true"></i> Print receipt
+  </button>
+</div>
+
+<dl class="row mx-0 eh-receipt-meta">
+  <dt class="col-sm-3">Status</dt>
+  <dd class="col-sm-9"><span class="badge text-bg-@tone">@statusLabel</span></dd>
+  <dt class="col-sm-3">Ordered</dt>
+  <dd class="col-sm-9">@Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+  @if (Model.PaidAtUtc is DateTime paidAt)
+  {
+    <dt class="col-sm-3">Paid</dt>
+    <dd class="col-sm-9">@paidAt.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+  }
+</dl>
+
+@if (Model.RefundedTotal > 0m)
+{
+  <div class="alert alert-warning" role="status" id="refund-status">
+    <strong>Refunded:</strong> @Model.RefundedTotal.ToString("0.00") @Model.Currency.
+    @if (Model.Status == OrderStatus.Refunded)
+    {
+      <span>This order is fully refunded. Access to its courses has been removed.</span>
+    }
+    else
+    {
+      <span>This order is partially refunded. Its courses remain available.</span>
+    }
+  </div>
+}
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <caption class="visually-hidden">Courses on this order</caption>
+    <thead>
+      <tr>
+        <th scope="col">Course</th>
+        <th scope="col" class="text-end">List price</th>
+        <th scope="col" class="text-end">Discount</th>
+        <th scope="col" class="text-end">Paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var line in Model.Lines)
+      {
+        <tr>
+          <th scope="row">
+            @line.CourseTitle
+            @if (line.CourseRemoved)
+            {
+              <span class="badge text-bg-secondary ms-1">No longer available</span>
+            }
+          </th>
+          <td class="text-end">@line.ListPrice.ToString("0.00")</td>
+          <td class="text-end">@(line.DiscountApplied > 0m ? "-" : "")@line.DiscountApplied.ToString("0.00")</td>
+          <td class="text-end">@line.PricePaid.ToString("0.00")</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<dl class="row mx-0 eh-receipt-totals">
+  <dt class="col-6 col-md-3 offset-md-6">List total</dt>
+  <dd class="col-6 col-md-3 text-end">@Model.ListTotal.ToString("0.00") @Model.Currency</dd>
+  <dt class="col-6 col-md-3 offset-md-6">Discount</dt>
+  <dd class="col-6 col-md-3 text-end">@(Model.DiscountTotal > 0m ? "-" : "")@Model.DiscountTotal.ToString("0.00") @Model.Currency</dd>
+  <dt class="col-6 col-md-3 offset-md-6 fw-semibold">Total</dt>
+  <dd class="col-6 col-md-3 text-end fw-semibold">@Model.Total.ToString("0.00") @Model.Currency</dd>
+</dl>

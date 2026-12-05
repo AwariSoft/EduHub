@@ -1,0 +1,28 @@
+{
+  "id": "re_3Uh3002Fb7EFJ7bw1KTfURaR",
+  "object": "refund",
+  "amount": 1500,
+  "application": null,
+  "balance_transaction": "txn_3Uh3002Fb7EFJ7bw1JJyvxF2",
+  "charge": "ch_3Uh3002Fb7EFJ7bw1ARaizfV",
+  "created": 1795939215,
+  "currency": "usd",
+  "customer": null,
+  "customer_account": null,
+  "destination_details": {
+    "card": {
+      "reference_status": "pending",
+      "reference_type": "acquirer_reference_number",
+      "type": "refund"
+    },
+    "type": "card"
+  },
+  "metadata": {},
+  "payment_intent": "pi_3Uh3002Fb7EFJ7bw1Amzo5dU",
+  "payment_method": "pm_1Uh3002Fb7EFJ7bw3nkvO4XZ",
+  "reason": null,
+  "receipt_number": null,
+  "source_transfer_reversal": null,
+  "status": "succeeded",
+  "transfer_reversal": null
+}
