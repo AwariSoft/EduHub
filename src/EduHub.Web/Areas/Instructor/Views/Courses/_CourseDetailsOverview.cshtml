@@ -1,0 +1,54 @@
+@using EduHub.Data.Entities
+@using EduHub.Services.Courses
+@using EduHub.Services.Commerce
+@using Microsoft.Extensions.Options
+@inject IOptions<CommerceOptions> Commerce
+@model CourseOverviewDto
+@{
+    ViewData["Title"] = "Instructor Course Details";
+    var c = Model.Course;
+    var duration = TimeSpan.FromSeconds(Model.DurationSeconds);
+    var durationLabel = string.Join(" ", new[] { duration.TotalHours >= 1 ? $"{(long)duration.TotalHours}h" : "", duration.Minutes > 0 ? $"{duration.Minutes}m" : "", duration.Seconds > 0 || duration.TotalSeconds == 0 ? $"{duration.Seconds}s" : "" }.Where(x => x.Length > 0));
+    var price = c.Price == 0m ? "Free" : $"{Commerce.Value.Currency} {c.Price:0.00}";
+    var money = Model.Earnings.Count == 0 ? $"{Commerce.Value.Currency} 0.00" : string.Join(" · ", Model.Earnings.Select(e => $"{e.Currency} {e.NetRecordedEarnings:N2}"));
+    var completion = Model.CompletionPercent is int pct ? $"{pct}%" : "—";
+    var guidance = c.Status switch {
+        CourseStatus.Draft => "Your course is a private draft. Administrator approval is required before publication. Submit for approval when your course is ready.",
+        CourseStatus.PendingApproval => "Your course is awaiting administrator review.",
+        CourseStatus.Published when Model.IsPublic => "Your course is live on EduHub. Unpublish it before editing. Existing learning records remain protected.",
+        CourseStatus.Published => "This course is marked published but is not currently publicly available.",
+        CourseStatus.Rejected => "Review the rejection reason, make changes and resubmit.",
+        _ => "Your course is not publicly available."
+    };
+}
+    <div class="eh-ui2-stats eh-cd-stats" aria-label="Course statistics">
+        <div class="eh-ui2-stat"><strong data-metric="students">@Model.Students</strong><span>Total Students</span></div>
+        <div class="eh-ui2-stat"><strong class="eh-ui2-money" data-metric="earnings">@money</strong><span>Recorded Earnings</span></div>
+        <div class="eh-ui2-stat"><strong data-metric="completion">@completion</strong><span>Course Completion</span></div>
+        <div class="eh-ui2-stat"><strong data-metric="videos">@Model.VideoLessons</strong><span>Video Lessons</span></div>
+    </div>
+    <section class="eh-ui2-panel">
+        <h2>Course Information</h2>
+        <div class="eh-cd-facts-grid">
+            <dl class="eh-cd-facts">
+                <dt>Category</dt><dd>@Model.Category</dd>
+                <dt>Level</dt><dd>@c.Level</dd>
+                <dt>Language</dt><dd>@CourseLanguages.Name(c.Language)</dd>
+                <dt>Price</dt><dd>@price</dd>
+                <dt>Duration</dt><dd>@durationLabel</dd>
+                <dt>Curriculum</dt><dd>@Model.Sections @(Model.Sections == 1 ? "section" : "sections") · @Model.Lessons @(Model.Lessons == 1 ? "lesson" : "lessons")</dd>
+            </dl>
+            <div class="eh-cd-description">
+                <h3>Course description</h3>
+                @EduHub.Web.Infrastructure.CourseDescriptionFormatter.Render(c.Description, c.DescriptionIsFormatted)
+            </div>
+        </div>
+    </section>
+    <section class="eh-ui2-panel">
+        <h2>Teaching performance</h2>
+        @if (Model.Students == 0) { <p class="eh-cd-muted">No learners currently have access. Completion is not available yet.</p> }
+        else { <p class="eh-cd-muted">@Model.Completed of @Model.Students learners with access have completed this course (@completion, rounded).</p> }
+        <p class="eh-cd-muted">The curriculum includes @Model.VideoLessons video lesson(s) and @Model.Resources downloadable resource(s).</p>
+        <p class="mb-0">Recorded instructor earnings: @money, net of recorded refund reversals. This is not a payout or available balance.</p>
+    </section>
+    <div class="eh-cd-guidance" role="note"><img src="~/images/course-details/info.svg" alt="" width="20" height="20" /> <span>@guidance</span></div>

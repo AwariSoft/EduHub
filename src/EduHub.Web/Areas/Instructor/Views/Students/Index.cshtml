@@ -1,0 +1,11 @@
+@using EduHub.Services.Courses
+@model InstructorStudentsDto
+@{ ViewData["Title"] = "My Students"; }
+@section Styles { <link rel="stylesheet" href="~/css/eduhub-students.css" asp-append-version="true" /> }
+@section Scripts { <script src="~/js/modules/instructor-students.js" asp-append-version="true" defer></script> }
+<div class="eh-ms" data-student-directory>
+  <header class="eh-ms-heading"><h1>My Students</h1><p>Follow your students’ progress and support their learning.</p></header>
+  <div data-directory-content><partial name="_StudentDirectory" model="Model" /></div>
+  <p class="eh-ms-message" data-directory-message role="status" aria-live="polite"></p>
+  <footer class="eh-ms-footer">Learn Today. Build Tomorrow. · <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="faq">Need help? Visit the Help Center ↗</a></footer>
+</div>

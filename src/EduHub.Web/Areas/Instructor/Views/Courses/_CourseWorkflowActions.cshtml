@@ -1,0 +1,43 @@
+@using EduHub.Data.Entities
+@using EduHub.Services.Courses
+@model EduHub.Web.ViewModels.Instructor.CourseWorkflowActionsViewModel
+<div class="d-flex flex-wrap align-items-center gap-2 eh-course-workflow-actions">
+    @if (!Model.InEditor)
+    {
+        <a asp-area="Instructor" asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId" class="btn btn-outline-primary">@(CourseEditingPolicy.CanEditInformation(Model.Status) ? "Edit Course" : "Course Editor")</a>
+    }
+    @if (CourseEditingPolicy.CanEditInformation(Model.Status))
+    {
+        if (Model.InEditor)
+        {
+            <button type="submit" form="course-editor" name="intent" value="submit" class="btn btn-primary">Save &amp; Submit for Admin Approval</button>
+        }
+        else
+        {
+            <form asp-area="Instructor" asp-controller="Courses" asp-action="ReviewAction" asp-route-id="@Model.CourseId" method="post" class="m-0">
+                <input type="hidden" name="returnTo" value="@Model.ReturnTo" />
+                <button type="submit" name="transition" value="submit" class="btn btn-primary">Submit for Admin Approval</button>
+            </form>
+        }
+    }
+    else if (Model.Status == CourseStatus.PendingApproval)
+    {
+        <form asp-area="Instructor" asp-controller="Courses" asp-action="ReviewAction" asp-route-id="@Model.CourseId" method="post" class="m-0">
+            <input type="hidden" name="returnTo" value="@Model.ReturnTo" />
+            <button type="submit" name="transition" value="withdraw" class="btn btn-outline-primary">Withdraw Submission &amp; Edit</button>
+        </form>
+    }
+    else if (Model.Status == CourseStatus.Published)
+    {
+        <details class="eh-workflow-confirm">
+            <summary class="btn btn-outline-primary">Unpublish to Edit</summary>
+            <div class="border rounded bg-white p-3 mt-2">
+                <p class="small mb-2">This removes the course from the public catalog until it is approved again. Existing learners retain access. Learning content with enrollment or order history remains protected.</p>
+                <form asp-area="Instructor" asp-controller="Courses" asp-action="ReviewAction" asp-route-id="@Model.CourseId" method="post" class="m-0">
+                    <input type="hidden" name="returnTo" value="@Model.ReturnTo" />
+                    <button type="submit" name="transition" value="unpublish" class="btn btn-outline-danger">Confirm unpublish and edit</button>
+                </form>
+            </div>
+        </details>
+    }
+</div>

@@ -1,0 +1,50 @@
+@using EduHub.Data.Entities
+@using EduHub.Services.Courses
+@using EduHub.Web.ViewModels.Instructor
+@using EduHub.Services.Commerce
+@using Microsoft.Extensions.Options
+@inject IOptions<CommerceOptions> Commerce
+@model CourseOverviewDto
+@{
+    ViewData["Title"] = "Instructor Course Details";
+    var c = Model.Course;
+    var duration = TimeSpan.FromSeconds(Model.DurationSeconds);
+    var durationLabel = string.Join(" ", new[] { duration.TotalHours >= 1 ? $"{(long)duration.TotalHours}h" : "", duration.Minutes > 0 ? $"{duration.Minutes}m" : "", duration.Seconds > 0 || duration.TotalSeconds == 0 ? $"{duration.Seconds}s" : "" }.Where(x => x.Length > 0));
+    var price = c.Price == 0m ? "Free" : $"{Commerce.Value.Currency} {c.Price:0.00}";
+    var money = Model.Earnings.Count == 0 ? $"{Commerce.Value.Currency} 0.00" : string.Join(" · ", Model.Earnings.Select(e => $"{e.Currency} {e.NetRecordedEarnings:N2}"));
+    var completion = Model.CompletionPercent is int pct ? $"{pct}%" : "—";
+    var guidance = c.Status switch {
+        CourseStatus.Draft => "Your course is a private draft. Administrator approval is required before publication. Submit for approval when your course is ready.",
+        CourseStatus.PendingApproval => "Your course is awaiting administrator review.",
+        CourseStatus.Published when Model.IsPublic => "Your course is live on EduHub. Unpublish it before editing. Existing learning records remain protected.",
+        CourseStatus.Published => "This course is marked published but is not currently publicly available.",
+        CourseStatus.Rejected => "Review the rejection reason, make changes and resubmit.",
+        _ => "Your course is not publicly available."
+    };
+}
+    <header>
+        <nav class="eh-ui2-note mb-2" aria-label="Breadcrumb"><a asp-action="Index">My Courses</a> / @c.Title</nav>
+        <h1>Instructor Course Details</h1>
+        <p class="eh-cd-muted mb-0">Manage your course and understand its impact.</p>
+    </header>
+    <section class="eh-ui2-panel eh-cd-hero" aria-label="Course summary">
+        <div class="eh-cd-identity">
+            <div class="eh-cd-thumbnail">
+                @if (c.HasThumbnail) { <img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = c.CourseId })" alt="Course thumbnail" /> }
+                else { <i class="fa-solid fa-book-open" aria-hidden="true"></i><span>No thumbnail</span> }
+            </div>
+            <div class="eh-cd-identity-text">
+                <div><partial name="_CourseStatus" model="c.Status" /></div>
+                <h2>@c.Title</h2>
+                @if (!string.IsNullOrWhiteSpace(c.ShortDescription)) { <p class="eh-cd-muted">@c.ShortDescription</p> }
+                <p>@Model.Category · @price · @Model.Students students</p>
+                <p class="eh-ui2-note">Created @Model.CreatedAtUtc.ToString("MMM d, yyyy") · Last updated @Model.UpdatedAtUtc.ToString("MMM d, yyyy")</p>
+            </div>
+        </div>
+        <div class="eh-cd-actions">
+            @await Html.PartialAsync("_CourseWorkflowActions", new CourseWorkflowActionsViewModel(c.CourseId, c.Status, "details"))
+            <a asp-controller="Curriculum" asp-action="Index" asp-route-courseId="@c.CourseId" class="btn btn-outline-secondary">Manage Curriculum</a>
+            @if (Model.IsPublic) { <a asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@c.CourseId" class="btn btn-outline-secondary">View Public Course</a> }
+            else { <a asp-controller="Curriculum" asp-action="Preview" asp-route-courseId="@c.CourseId" class="btn btn-outline-secondary">Preview Curriculum</a> }
+        </div>
+    </section>

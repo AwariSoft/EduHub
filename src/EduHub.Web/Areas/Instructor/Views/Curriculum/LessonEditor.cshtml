@@ -1,0 +1,94 @@
+@model EduHub.Web.ViewModels.Instructor.LessonFormViewModel
+@inject EduHub.Services.Media.LocalLessonMedia LocalMedia
+@inject EduHub.Services.Abstractions.ICurrentUser CurrentUser
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@inject EduHub.Web.Infrastructure.MediaAuthoring MediaAuthoring
+@using Microsoft.Extensions.Hosting
+@{
+    var courseId = (int)ViewData["CourseId"]!;
+    var sectionId = (int)ViewData["SectionId"]!;
+    var lessonId = ViewData["LessonId"] as int?;
+    var heading = lessonId.HasValue ? "Edit Lesson" : "Add Lesson";
+    var action = lessonId.HasValue ? "SaveEditedLesson" : "SaveNewLesson";
+    ViewData["Title"] = heading;
+    var mediaEnabled = MediaAuthoring.Enabled;
+    var resourcesEnabled = HostEnvironment.IsDevelopment();
+    var asset = mediaEnabled && lessonId.HasValue ? await LocalMedia.GetAsync(CurrentUser.UserId!.Value, courseId, lessonId.Value, Context.RequestAborted) : null;
+    var ready = asset?.Status == EduHub.Data.Entities.VideoStatus.Ready;
+}
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-curriculum.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/eduhub-course-editor.css" asp-append-version="true" />
+}
+<div class="eh-lesson-editor">
+  <nav aria-label="Breadcrumb" class="small text-muted"><a asp-controller="Courses" asp-action="Index">My Courses</a> / <a asp-action="Index" asp-route-courseId="@courseId">Course Curriculum</a> / @heading</nav>
+  <header><h1 class="h3 mb-1">@heading</h1><p class="text-muted mb-0">@ViewData["CourseTitle"] · @ViewData["SectionTitle"]</p></header>
+  <div class="eh-curriculum-notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Changes are saved to your editable, non-public course.</div>
+  <form asp-action="@action" asp-route-courseId="@courseId" asp-route-sectionId="@sectionId" asp-route-lessonId="@lessonId" method="post" asp-antiforgery="true" class="eh-lesson-editor-form" id="lesson-editor">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <section class="eh-lesson-editor-card">
+      <h2 class="h5">Lesson Information</h2>
+      <div><label asp-for="Title" class="form-label">Lesson Title *</label><input asp-for="Title" class="form-control" maxlength="256" required placeholder="Enter a descriptive lesson title" /><small class="text-muted">Use a concise title describing one learning outcome.</small><span asp-validation-for="Title" class="text-danger"></span></div>
+      <div><label asp-for="Description" class="form-label">Description</label><textarea asp-for="Description" class="form-control" rows="5" maxlength="5000" placeholder="Explain what students will learn and what they should prepare for this lesson."></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+      <div class="row g-3"><div class="col-md-6"><label for="lesson-section" class="form-label">Section</label><input id="lesson-section" class="form-control" readonly value="@ViewData["SectionTitle"]" /></div><div class="col-md-6"><label for="lesson-order" class="form-label">Order</label><input id="lesson-order" class="form-control" readonly value="@ViewData["Order"]" /><small class="text-muted">Reorder or move lessons in the curriculum builder.</small></div></div>
+    </section>
+    <section class="eh-lesson-editor-card" id="lesson-media-panel">
+      <h2 class="h5">Video Upload</h2><p class="text-muted mb-0">Use clear audio and readable code.</p>
+      @if (mediaEnabled && lessonId.HasValue)
+      {
+        @if (ready)
+        {
+          <video controls preload="metadata" playsinline class="eh-intro-player eh-lesson-player" src="@Url.Action("Play", "LessonMedia", new { courseId, lessonId })"
+                 poster="@(asset!.PosterBlobName == null ? null : Url.Action("Poster", "LessonMedia", new { courseId, lessonId }))"></video>
+          <p class="text-muted mb-0">Uploaded and ready · @(asset!.DurationSeconds) seconds @if (asset.SourceSizeBytes.HasValue) { <span> · @((asset.SourceSizeBytes.Value / 1048576.0).ToString("0.0")) MB (source)</span> }</p>
+          <div class="d-flex flex-wrap gap-2 eh-media-actions"><button type="button" id="lesson-video-replace" class="btn btn-primary">Replace Video</button><button type="submit" id="lesson-video-remove-button" form="lesson-video-remove" class="btn btn-outline-secondary">Remove Video</button></div>
+        }
+        else if (asset?.Status == EduHub.Data.Entities.VideoStatus.Processing && asset.UploadExpiresAtUtc > DateTime.UtcNow)
+        { <p class="alert alert-info" role="status">Video is processing. Reload to check its status.</p> }
+        else if (asset?.Status is EduHub.Data.Entities.VideoStatus.Failed or EduHub.Data.Entities.VideoStatus.Processing)
+        { <p class="alert alert-warning" role="status">Processing did not finish. Upload the video again.</p> }
+        <div class="eh-lesson-media-placeholder" id="lesson-video-drop" hidden="@ready">
+          <i class="fa-solid fa-video" aria-hidden="true"></i><strong>Drag and drop your video here</strong>
+          <small>MP4, MOV or WebM · up to 100 MB and 10 minutes</small>
+          <input type="file" id="lesson-video-file" name="video" form="lesson-video-upload" accept=".mp4,.mov,.webm" class="visually-hidden eh-thumbnail-input" aria-label="Choose lesson video" />
+          <label for="lesson-video-file" class="btn btn-outline-secondary eh-thumbnail-picker">Upload Video</label>
+          <video id="lesson-video-local" controls hidden style="max-width:100%;max-height:320px"></video>
+          <span id="lesson-video-name" class="small" aria-live="polite"></span>
+          <button type="submit" form="lesson-video-upload" class="btn btn-primary" id="lesson-video-submit" hidden disabled>Upload and Process</button>
+          <button type="button" class="btn btn-outline-secondary" id="lesson-video-cancel" hidden>Cancel selection</button>
+          <progress id="lesson-video-progress" max="100" value="0" hidden></progress>
+          <p id="lesson-video-status" role="status" class="mb-0"></p>
+          <small>Save lesson information before uploading. A successful upload reloads this page.</small>
+        </div>
+      }
+      else
+      {
+        <div class="eh-lesson-media-placeholder"><i class="fa-solid fa-video" aria-hidden="true"></i><strong>@(mediaEnabled ? "Save the lesson before uploading a video" : "Video authoring is unavailable in this environment.")</strong></div>
+      }
+      <details><summary>Alternative: external video URL</summary><div class="mt-2"><label asp-for="VideoUrl" class="form-label">Video URL (HTTPS)</label><input asp-for="VideoUrl" type="url" class="form-control" maxlength="2048" placeholder="https://" /><span asp-validation-for="VideoUrl" class="text-danger"></span></div></details>
+      <div id="lesson-duration-combined" hidden><label for="lesson-duration" class="form-label">Duration (mm:ss) *</label><input id="lesson-duration" class="form-control" inputmode="numeric" placeholder="00:00" aria-describedby="lesson-duration-help" /><small id="lesson-duration-help" class="text-muted">Minutes and seconds; detected automatically after video upload.</small></div>
+      <div class="row g-3" id="lesson-duration-fields"><div class="col-6"><label asp-for="DurationMinutes" class="form-label">Minutes *</label><input asp-for="DurationMinutes" type="number" min="0" max="720" class="form-control" required /><span asp-validation-for="DurationMinutes" class="text-danger"></span></div><div class="col-6"><label asp-for="DurationSeconds" class="form-label">Seconds *</label><input asp-for="DurationSeconds" type="number" min="0" max="59" class="form-control" required /><span asp-validation-for="DurationSeconds" class="text-danger"></span></div></div>
+      <div class="form-check"><input asp-for="IsFreePreview" class="form-check-input" /><label asp-for="IsFreePreview" class="form-check-label">Free preview</label><small class="text-muted">Marks this lesson as a preview candidate for published courses. Public playback is not enabled yet; attachments remain restricted.</small></div>
+    </section>
+    <section class="eh-lesson-editor-card"><h2 class="h5">Resources</h2><p class="text-muted mb-0">Optional · PDFs, documents and downloadable practice material.</p>
+      @if (lessonId.HasValue && resourcesEnabled)
+      {
+        @await Component.InvokeAsync("LessonResources", new { courseId, lessonId = lessonId.Value })
+      }
+      else { <p class="text-muted">Save the lesson before attaching resources (local development).</p> }
+    </section>
+    <div class="eh-lesson-editor-actions"><button type="submit" class="btn btn-primary">Save Lesson</button><a asp-action="Index" asp-route-courseId="@courseId" class="btn btn-outline-secondary">Cancel</a></div>
+  </form>
+</div>
+
+@if (mediaEnabled && lessonId.HasValue)
+{
+  <form id="lesson-video-upload" asp-controller="LessonMedia" asp-action="Upload" asp-route-courseId="@courseId" asp-route-lessonId="@lessonId" method="post" enctype="multipart/form-data" asp-antiforgery="true"></form>
+  <form id="lesson-video-remove" asp-controller="LessonMedia" asp-action="Remove" asp-route-courseId="@courseId" asp-route-lessonId="@lessonId" method="post" asp-antiforgery="true"></form>
+}
+
+<script src="~/js/modules/lesson-video-local.js" asp-append-version="true" defer></script>
+
+@if (resourcesEnabled && lessonId.HasValue) { <form id="resource-upload" asp-controller="LessonResources" asp-action="Upload" asp-route-courseId="@courseId" asp-route-lessonId="@lessonId" method="post" enctype="multipart/form-data" asp-antiforgery="true"></form> }
+
+<script src="~/js/modules/lesson-resource-picker.js" asp-append-version="true" defer></script>

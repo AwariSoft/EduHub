@@ -1,0 +1,62 @@
+@using EduHub.Services.Courses
+@using EduHub.Data.Entities
+@model InstructorStudentsDto
+@{
+    var chosen = Model.Selected.FirstOrDefault();
+    var start = Model.Filtered == 0 ? 0 : (Model.Page - 1) * 6 + 1;
+    var end = Math.Min(Model.Page * 6, Model.Filtered);
+    var chosenCourse = Model.Courses.FirstOrDefault(c => c.Id == Model.CourseId);
+    string Link(int number, int? student = null) => Url.Action("Index", "Students", new { area="Instructor", q=Model.Query, courseId=Model.CourseId, dates=Model.Dates, status=Model.Status, page=number, studentId=student })!;
+}
+<div class="eh-ms-grid @(chosen is null ? "eh-ms-unselected" : "")">
+  <div class="eh-ms-main">
+    <section class="eh-ms-card eh-ms-filters">
+      <form method="get" asp-area="Instructor" asp-controller="Students" asp-action="Index" data-directory-filter>
+        <div class="eh-ms-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="form-control" type="search" name="q" value="@Model.Query" maxlength="120" aria-label="Search students" placeholder="Search students..." /></div>
+        <select class="form-select" name="courseId" aria-label="Course"><option value="">All my courses</option>@foreach(var course in Model.Courses){<option value="@course.Id" selected="@(course.Id==Model.CourseId)">@course.Title</option>}</select>
+        <select class="form-select" name="dates" aria-label="Enrollment date"><option value="">Enrollment: All dates</option><option value="30" selected="@(Model.Dates=="30")">Last 30 days</option><option value="90" selected="@(Model.Dates=="90")">Last 90 days</option></select>
+        <select class="form-select" name="status" aria-label="Learning status"><option value="">All learning statuses</option><option value="completed" selected="@(Model.Status=="completed")">Completed</option><option value="progress" selected="@(Model.Status=="progress")">In progress</option><option value="new" selected="@(Model.Status=="new")">Not started</option></select>
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn btn-outline-secondary" data-directory-link asp-area="Instructor" asp-controller="Students" asp-action="Index">Reset</a>
+      </form>
+      <p class="eh-ms-muted mb-0">@Model.Total course enrollments with access · Your courses only @if(chosen is not null){<span>· @chosen.Name selected</span>}</p>
+    </section>
+    <section class="eh-ms-card eh-ms-roster" aria-label="Student roster">
+      <h2>My Students</h2>
+      @if(Model.Rows.Count == 0){
+        <div class="eh-ms-empty">
+          <p class="eh-ms-muted">@Model.Filtered matching enrollments @(chosenCourse is null ? "" : "· " + chosenCourse.Title)</p>
+          <div class="eh-ms-empty-icon"><img src="~/images/instructor-students/users.svg" alt="" /></div>
+          @if(Model.Total == 0 || (chosenCourse is not null && Model.Query.Length == 0 && Model.Status.Length == 0 && Model.Dates.Length == 0)){
+            <h3>Your first students are on their way.</h3>
+            @if(chosenCourse?.Published == true){<p>Share the published course to help learners discover what you teach.</p><a class="btn btn-primary" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@chosenCourse.Id">View Public Course</a>}
+            else {<p>Students will appear after enrollment. Draft courses must be approved and published first.</p><a class="btn btn-primary" asp-area="Instructor" asp-controller="Courses" asp-action="Index">My Courses</a>}
+          } else {<h3>No matching students yet.</h3><p>Try adjusting your search or filters.</p><a class="btn btn-outline-primary" data-directory-link asp-action="Index">Reset filters</a>}
+          <p class="eh-ms-muted mt-3 mb-0">Student details and learning progress will appear after enrollment.</p>
+        </div>
+      } else {
+        <div class="eh-ms-table" role="table" aria-label="Enrollments">
+          <div class="eh-ms-row eh-ms-table-head" role="row"><span role="columnheader">Student</span><span role="columnheader">Course / Enrolled</span><span role="columnheader">Progress</span></div>
+          @foreach(var entry in Model.Rows){
+            <div role="row" class="eh-ms-row @(entry.StudentId==Model.StudentId ? "eh-ms-selected" : "")">
+              <div role="cell" class="eh-ms-person"><span class="eh-ms-avatar" aria-hidden="true">@entry.Initials</span><div><a class="eh-ms-name" href="@Link(Model.Page,entry.StudentId)" data-directory-link data-select-student aria-current="@(entry.StudentId==Model.StudentId?"true":null)">@entry.Name</a><span class="eh-ms-muted eh-ms-email">@entry.Email</span></div></div>
+              <div role="cell" class="eh-ms-course">@entry.Course<span class="eh-ms-muted">@entry.Enrolled.ToString("MMM d, yyyy")</span></div>
+              <div role="cell" class="eh-ms-progress"><strong>@entry.Percent%</strong><progress max="100" value="@entry.Percent" aria-label="Lesson completion">@entry.Percent%</progress><span class="eh-ms-status @(entry.Status==EnrollmentStatus.Completed?"eh-ms-completed":"")">● @entry.LearningStatus</span></div>
+            </div>
+          }
+        </div>
+      }
+      <nav class="eh-ms-paging" aria-label="Student directory pagination"><span class="eh-ms-muted">Showing @start–@end of @Model.Filtered enrollments · Page @Model.Page of @Model.Pages</span><div class="d-flex gap-2">@if(Model.Page>1){<a class="btn btn-sm btn-outline-primary" data-directory-link href="@Link(Model.Page-1,Model.StudentId)">Previous</a>}@if(Model.Page<Model.Pages){<a class="btn btn-sm btn-outline-primary" data-directory-link href="@Link(Model.Page+1,Model.StudentId)">Next</a>}</div></nav>
+      <p class="eh-ms-muted mb-0">Includes active and completed access, including courses under review. Revoked and cancelled access is excluded.</p>
+    </section>
+  </div>
+  @if(chosen is not null){
+    <aside class="eh-ms-card eh-ms-detail" aria-label="Student Details" tabindex="-1" data-student-detail>
+      <div class="d-flex align-items-start justify-content-between gap-2"><h2>Student Details</h2><a class="eh-ms-close" href="@Link(Model.Page)" data-directory-link aria-label="Close student details"><img src="~/images/instructor-students/close.svg" alt="" /></a></div>
+      <span class="eh-ms-avatar eh-ms-avatar-large" aria-hidden="true">@chosen.Initials</span><h3>@chosen.Name</h3><p class="eh-ms-muted eh-ms-email">@chosen.Email</p>
+      <p class="eh-ms-muted">Only enrollments in your courses are shown.</p><h4>Enrolled courses · @Model.Selected.Count</h4>
+      @foreach(var entry in Model.Selected){<article class="eh-ms-enrollment"><h5>@entry.Course</h5><strong class="eh-ms-percent">@entry.Percent%</strong><progress max="100" value="@entry.Percent" aria-label="Lesson completion">@entry.Percent%</progress><p>@entry.Done of @entry.Lessons lessons completed</p><span class="eh-ms-status">● @entry.LearningStatus</span><p class="eh-ms-muted mt-2 mb-0">Enrolled @entry.Enrolled.ToString("MMM d, yyyy")<br />Last recorded completion: @(entry.LastCompletion?.ToString("MMM d, yyyy") ?? "None yet")</p></article>}
+      <p class="eh-ms-muted mb-0">Learning progress is read-only. Student account and platform-wide controls are not part of your workspace.</p>
+    </aside>
+  }
+</div>

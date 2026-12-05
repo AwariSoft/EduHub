@@ -1,0 +1,44 @@
+@using EduHub.Data.Entities
+@using EduHub.Services.Courses
+@model IReadOnlyList<CourseListItemDto>
+@{
+    var task = ViewData["CourseTask"] as string;
+    var search = ViewData["Search"] as string ?? "";
+    var filter = ViewData["StatusFilter"] as string ?? "";
+    var category = ViewData["CategoryFilter"] as string ?? "";
+    var categories = ViewData["Categories"] as IReadOnlyList<string> ?? Array.Empty<string>();
+    var counts = ViewData["StatusCounts"] as Dictionary<CourseStatus,int> ?? new();
+    var page = (int)(ViewData["Page"] ?? 1);
+    var pages = (int)(ViewData["Pages"] ?? 1);
+    var total = (int)(ViewData["FilteredCount"] ?? 0);
+    ViewData["Title"] = task switch { "students" => "Students", "questions" => "Course Q&A", "announcements" => "Announcements", _ => "My Courses" };
+}
+<div class="eh-ui2">
+<header class="eh-ui2-heading"><div><h1>@ViewData["Title"]</h1><p>@(task == null ? "Manage and organize your courses." : "Choose one of your courses to continue.")</p></div><a asp-action="Create" class="btn btn-primary">Create New Course</a></header>
+<section class="eh-ui2-panel">
+<form method="get" asp-action="Index" class="eh-ui2-filters"><input type="hidden" name="task" value="@task" />
+<label class="visually-hidden" for="q">Search courses</label><input id="q" name="q" value="@search" maxlength="120" class="form-control" placeholder="Search by course title..." />
+<label class="visually-hidden" for="category">Category</label><select id="category" name="category" class="form-select"><option value="">All categories</option>@foreach(var item in categories){<option value="@item" selected="@(category == item)">@item</option>}</select>
+<label class="visually-hidden" for="status">Status</label><select id="status" name="status" class="form-select"><option value="">All statuses</option>@foreach(var state in Enum.GetValues<CourseStatus>()){<option value="@state" selected="@(filter == state.ToString())">@(state == CourseStatus.PendingApproval ? "Pending Approval" : state.ToString())</option>}</select>
+<div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Search</button><a asp-action="Index" asp-route-task="@task" class="btn btn-outline-secondary">Reset</a></div></form>
+<p class="eh-ui2-note mb-0 mt-3">@ViewData["TotalCourses"] courses @foreach(var state in Enum.GetValues<CourseStatus>()){<span> · @counts.GetValueOrDefault(state) @(state == CourseStatus.PendingApproval ? "Pending Approval" : state.ToString())</span>}</p>
+</section>
+<section class="eh-ui2-panel"><h2>Your course library</h2><p class="eh-ui2-note">@total matching courses · Sorted by last updated · Open the actions menu to manage a course.</p>
+@if(Model.Count == 0){<div class="eh-ui2-empty"><h3>No matching courses</h3><p>@(search.Length == 0 && filter.Length == 0 && category.Length == 0 ? "Create your first course to start teaching." : "Try adjusting your search or filters.")</p><a asp-action="Create" class="btn btn-primary">Create New Course</a></div>}
+else {
+<div class="eh-ui2-library" role="table" aria-label="Your course library">
+<div class="eh-ui2-library-head" role="row"><span role="columnheader">Course / Category</span><span role="columnheader">Students</span><span role="columnheader">Price</span><span role="columnheader">Status</span><span role="columnheader">Last updated</span><span role="columnheader">Actions</span></div>
+@foreach(var c in Model){<div class="eh-ui2-library-row" role="row">
+<div class="eh-ui2-course-identity" role="cell"><span class="eh-ui2-thumb" aria-hidden="true">@if(c.HasThumbnail){<img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = c.CourseId })" alt="" loading="lazy" />}else{<i class="fa-solid fa-book-open"></i>}</span><div><strong>@c.Title</strong><small>@c.CategoryName</small></div></div>
+<div class="eh-ui2-students" role="cell"><span class="eh-ui2-mobile-label">Students: </span>@c.EnrollmentCount</div>
+<div class="eh-ui2-price" role="cell"><span class="eh-ui2-mobile-label">Price: </span>@(c.Price == 0 ? "Free" : "$" + c.Price.ToString("0.00"))</div>
+<div class="eh-ui2-state" role="cell"><partial name="_CourseStatus" model="c.Status" /></div>
+<div class="eh-ui2-date" role="cell"><span class="eh-ui2-mobile-label">Updated: </span>@c.UpdatedAtUtc.ToString("MMM dd, yyyy")</div>
+<div class="eh-ui2-actions" role="cell"><partial name="_CourseActions" model="c" /></div>
+</div>}
+</div>
+<p class="eh-ui2-note mt-3">Showing @((page-1)*8+1)–@((page-1)*8+Model.Count) of @total courses · Page @(page) of @pages</p>
+@if(pages > 1){<nav aria-label="Course pages" class="d-flex gap-2">@if(page>1){<a class="btn btn-outline-primary" asp-action="Index" asp-route-page="@(page-1)" asp-route-q="@search" asp-route-status="@filter" asp-route-category="@category" asp-route-task="@task">Previous</a>}@if(page<pages){<a class="btn btn-outline-primary" asp-action="Index" asp-route-page="@(page+1)" asp-route-q="@search" asp-route-status="@filter" asp-route-category="@category" asp-route-task="@task">Next</a>}</nav>}
+}
+</section><p class="eh-ui2-note">Student counts include historical enrollment records. Course approval and publication are controlled by administrator review. Submit directly from the course actions, editor, curriculum or preview.</p>
+</div>

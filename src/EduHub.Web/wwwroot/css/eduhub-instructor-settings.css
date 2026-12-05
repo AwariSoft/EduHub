@@ -1,0 +1,35 @@
+/* Instructor Settings only; shared workspace shell remains unchanged. */
+.eh-is h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.eh-is h2 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.eh-is p,.eh-is small,.eh-is footer { color: var(--eh-text-muted,#64748b); }
+.eh-is p { font-size: 13px; }
+.eh-is small { display: block; font-size: 12px; margin-top: 6px; }
+.eh-is-card { border: 1px solid var(--eh-border,#e2e8f0); border-radius: 12px; padding: 24px; background: var(--eh-surface,#fff); }
+.eh-is .form-label { font-size: 13px; font-weight: 500; }
+.eh-is .form-control,.eh-is .btn { min-height: 44px; }
+.eh-is .form-control { background: #fff; }
+.eh-is-email { position: relative; }
+.eh-is-email i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--eh-text-muted,#64748b); }
+.eh-is-email input { padding-left: 36px; }
+.eh-is-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--eh-border,#e2e8f0); padding: 16px 0; }
+.eh-is-row p { margin: 4px 0 0; }
+.eh-is-row strong,.eh-is-row label { font-size: 14px; }
+.eh-is-row .form-switch { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; }
+.eh-is .form-switch .form-check-input { width: 44px; height: 24px; margin-top: 0; cursor: pointer; }
+.eh-is-switch-state::after { content: "Off"; font-size: 13px; }
+.eh-is .form-check-input:checked ~ .eh-is-switch-state::after { content: "On"; }
+.eh-is .form-check-input:checked { background-color: var(--eh-primary,#2563eb); border-color: var(--eh-primary,#2563eb); }
+.eh-is-note { padding: 10px 12px; background: var(--eh-primary-soft,#eff6ff); border-radius: 8px; }
+.eh-is-actions { display: flex; gap: 12px; }
+.eh-is-danger { border-color: #efb3b3; }
+.eh-is-danger h2 { color: #b42318; }
+.eh-is footer { font-size: 12px; }
+.eh-is :focus-visible { outline: 2px solid var(--eh-primary,#2563eb); outline-offset: 2px; }
+@media(max-width:575.98px) {
+    .eh-is-card { padding: 16px; }
+    .eh-is h1 { font-size: 24px; }
+    .eh-is-actions { flex-direction: column; }
+    .eh-is-actions .btn { width: 100%; }
+    .eh-is-row { gap: 10px; }
+    .eh-is-row .btn { white-space: normal; }
+}

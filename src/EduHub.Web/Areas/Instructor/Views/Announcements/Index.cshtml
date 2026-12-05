@@ -1,0 +1,56 @@
+@model EduHub.Web.ViewModels.Announcements.AnnouncementListViewModel
+@{
+    ViewData["Title"] = "Announcements";
+}
+
+<div class="eh-page-heading d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <h1 class="h3 mb-0">Announcements</h1>
+  <a asp-action="Index" asp-controller="Curriculum" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Back to curriculum</a>
+</div>
+
+
+<section class="card mb-4" aria-labelledby="new-announcement-heading">
+  <div class="card-body">
+    <h2 id="new-announcement-heading" class="h5">New announcement</h2>
+    <p class="small text-muted">Enrolled students are notified when you publish. Editing does not notify again.</p>
+    <form asp-action="Create" asp-route-courseId="@Model.CourseId" method="post" data-eh-loading novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="new-title">Title</label>
+        <input id="new-title" name="title" type="text" class="form-control" maxlength="256" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="new-body">Message</label>
+        <textarea id="new-body" name="body" class="form-control" rows="4" maxlength="5000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-bullhorn me-1" aria-hidden="true"></i> Publish</button>
+    </form>
+  </div>
+</section>
+
+@if (Model.Announcements.Items.Count == 0)
+{
+  @await Html.PartialAsync("_EmptyState", new EduHub.Web.ViewModels.Shared.EmptyStateViewModel("fa-bullhorn", "No announcements yet", "Publish an announcement above to reach your enrolled students."))
+}
+else
+{
+  <ul class="list-unstyled mb-0" aria-label="Announcements">
+    @foreach (var a in Model.Announcements.Items)
+    {
+      <li class="card mb-3">
+        <div class="card-body">
+          <h2 class="h5">@a.Title</h2>
+          <p class="small text-muted">Posted @a.CreatedAtUtc.ToString("d MMM yyyy HH:mm") (UTC)</p>
+          <p>@a.Body</p>
+          <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-courseId="@Model.CourseId" asp-route-announcementId="@a.AnnouncementId" class="btn btn-outline-primary btn-sm">Edit</a>
+            <form asp-action="Delete" asp-route-courseId="@Model.CourseId" asp-route-announcementId="@a.AnnouncementId" method="post"
+                  onsubmit="return confirm('Delete this announcement? This cannot be undone.');">
+              <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+  @await Html.PartialAsync("_Pager", EduHub.Web.ViewModels.Shared.PagerViewModel.From(Model.Announcements, "Index", Model.CourseId))
+}

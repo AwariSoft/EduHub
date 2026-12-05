@@ -1,0 +1,46 @@
+@model EduHub.Web.ViewModels.Qa.QaIndexViewModel
+@{
+    ViewData["Title"] = "Course questions";
+}
+
+<div class="eh-page-heading d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <h1 class="h3 mb-0">Course questions</h1>
+  <a asp-action="Index" asp-controller="Curriculum" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Back to curriculum</a>
+</div>
+
+
+@if (Model.Questions.Items.Count == 0)
+{
+  @await Html.PartialAsync("_EmptyState", new EduHub.Web.ViewModels.Shared.EmptyStateViewModel("fa-comments", "No questions yet", "Student questions for this course will appear here."))
+}
+else
+{
+  <ul class="list-unstyled mb-0" aria-label="Questions">
+    @foreach (var q in Model.Questions.Items)
+    {
+      <li class="card mb-3">
+        <div class="card-body">
+          <h2 class="h5">@q.Title</h2>
+          <p class="small text-muted">Asked by @q.AuthorName on @q.CreatedAtUtc.ToString("d MMM yyyy") (UTC)</p>
+          <p>@q.Body</p>
+
+          @foreach (var a in q.Answers)
+          {
+            <div class="border-start ps-3 mb-2">
+              <p class="mb-1">@a.Body</p>
+              <p class="small text-muted mb-0">Answered by @a.AuthorName on @a.CreatedAtUtc.ToString("d MMM yyyy") (UTC)</p>
+            </div>
+          }
+
+          <form asp-action="Answer" asp-route-courseId="@Model.CourseId" method="post" class="mt-3" data-eh-loading novalidate>
+            <input type="hidden" name="questionId" value="@q.QuestionId" />
+            <label class="form-label" for="answer-@q.QuestionId">@(q.Answers.Count == 0 ? "Your answer" : "Add another answer")</label>
+            <textarea id="answer-@q.QuestionId" name="body" class="form-control mb-2" rows="3" maxlength="5000" required></textarea>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-reply me-1" aria-hidden="true"></i> Post answer</button>
+          </form>
+        </div>
+      </li>
+    }
+  </ul>
+  @await Html.PartialAsync("_Pager", EduHub.Web.ViewModels.Shared.PagerViewModel.From(Model.Questions, "Index", Model.CourseId))
+}

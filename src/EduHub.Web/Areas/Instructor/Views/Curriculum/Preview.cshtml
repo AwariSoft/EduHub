@@ -1,0 +1,60 @@
+@using EduHub.Web.ViewModels.Instructor
+@model EduHub.Web.ViewModels.Instructor.CurriculumBuilderViewModel
+@{
+    ViewData["Title"] = "Curriculum preview";
+}
+
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-curriculum.css" asp-append-version="true" />
+}
+
+<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+  <div>
+    <p class="text-muted small mb-1">Curriculum preview</p>
+    <h1 class="h3 mb-1">@Model.CourseTitle</h1>
+    <p class="text-muted mb-0">@Model.Sections.Count section(s), @Model.LessonCount lesson(s), @Model.TotalDurationLabel total</p>
+  </div>
+  <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Back to builder</a>
+</div>
+
+<div class="eh-course-workflow-bar mb-3">
+  @await Html.PartialAsync("~/Areas/Instructor/Views/Courses/_CourseWorkflowActions.cshtml", new CourseWorkflowActionsViewModel(Model.CourseId, Model.Status, "preview"))
+</div>
+@if (ViewData["ReviewReadiness"] is IReadOnlyList<string> missing) { @await Html.PartialAsync("~/Areas/Instructor/Views/Courses/_CourseReviewReadiness.cshtml", missing) }
+<div class="alert alert-info small" role="note">Review the saved curriculum and submit it directly when ready.</div>
+
+@if (Model.Sections.Count == 0)
+{
+  <p class="text-muted">This course has no sections yet.</p>
+}
+
+<ol class="list-unstyled eh-preview-list">
+  @foreach (var sectionItem in Model.Sections)
+  {
+    <li class="card mb-3">
+      <div class="card-header">
+        <h2 class="h6 mb-0">@sectionItem.Title</h2>
+      </div>
+      @if (sectionItem.Lessons.Count == 0)
+      {
+        <p class="card-body text-muted small mb-0">No lessons in this section yet.</p>
+      }
+      else
+      {
+        <ol class="list-group list-group-flush">
+          @foreach (var lesson in sectionItem.Lessons)
+          {
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+              <span class="flex-grow-1">@lesson.Title</span>
+              @if (lesson.IsFreePreview)
+              {
+                <span class="badge text-bg-info">Free preview</span>
+              }
+              <span class="small text-muted text-nowrap">@lesson.DurationLabel</span>
+            </li>
+          }
+        </ol>
+      }
+    </li>
+  }
+</ol>

@@ -1,0 +1,20 @@
+@using EduHub.Services.Courses
+@model CourseOverviewDto
+@{ ViewData["Title"] = "Instructor Course Details"; }
+@section Styles { <link rel="stylesheet" href="~/css/eduhub-analytics.css" asp-append-version="true" /> <link rel="stylesheet" href="~/css/eduhub-course-details.css" asp-append-version="true" /> }
+@section Scripts { <script src="~/js/modules/course-details.js" asp-append-version="true" defer></script> }
+<div class="eh-ui2 eh-course-details" data-tab-url="@Url.Action("DetailsTab",new { id=Model.Course.CourseId })">
+    <partial name="_CourseDetailsHeader" model="Model" />
+    <div class="eh-cd-tabs nav" role="tablist" aria-label="Course detail tabs">
+        @foreach (var key in new[] { "overview", "curriculum", "students", "analytics" }) {
+            <button type="button" class="nav-link @(key=="overview"?"active":"")" id="tab-@key" data-bs-toggle="tab" data-bs-target="#panel-@key" data-course-tab="@key" role="tab" aria-controls="panel-@key" aria-selected="@(key=="overview"?"true":"false")">@(char.ToUpperInvariant(key[0])+key[1..])</button>
+        }
+    </div>
+    <div class="tab-content">
+        <div class="tab-pane active show" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"><partial name="_CourseDetailsOverview" model="Model" /></div>
+        @foreach(var key in new[] { "curriculum", "students", "analytics" }) {
+            <div class="tab-pane" id="panel-@key" role="tabpanel" aria-labelledby="tab-@key" tabindex="0" aria-live="polite"></div>
+        }
+    </div>
+    <footer class="eh-ui2-note">Learn Today. Build Tomorrow. · <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="faq">Need help? Visit the Help Center ↗</a></footer>
+</div>

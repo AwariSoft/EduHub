@@ -1,0 +1,29 @@
+@using EduHub.Services.Courses
+@using EduHub.Data.Entities
+@model CourseListItemDto
+@{ var task = ViewData["CourseTask"] as string; }
+@if (task == "students") { <a asp-controller="Students" asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-primary">View students</a> }
+else if (task == "questions") { <a asp-controller="Qa" asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-primary">View questions</a> }
+else if (task == "announcements") { <a asp-controller="Announcements" asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-primary">View announcements</a> }
+else {
+<div class="d-flex flex-wrap align-items-center gap-1">
+<a asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId" class="btn btn-sm btn-outline-primary">@(CourseEditingPolicy.CanEditInformation(Model.Status) ? "Edit" : "Manage")</a>
+<div class="dropdown">
+  <button class="btn eh-ui2-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for @Model.Title"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a class="dropdown-item" asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId">@(CourseEditingPolicy.CanEditInformation(Model.Status) ? "Edit Course" : "Course Editor")</a></li>
+    @if (CourseEditingPolicy.CanEditInformation(Model.Status))
+    {
+        <li><form asp-controller="Courses" asp-action="ReviewAction" asp-route-id="@Model.CourseId" method="post"><input type="hidden" name="returnTo" value="list" /><button type="submit" class="dropdown-item text-primary" name="transition" value="submit">Submit for Admin Approval</button></form></li>
+    }
+    else if (Model.Status == CourseStatus.PendingApproval)
+    {
+        <li><form asp-controller="Courses" asp-action="ReviewAction" asp-route-id="@Model.CourseId" method="post"><input type="hidden" name="returnTo" value="list" /><button type="submit" class="dropdown-item" name="transition" value="withdraw">Withdraw Submission &amp; Edit</button></form></li>
+    }
+    <li><a class="dropdown-item" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId">Course Details</a></li>
+    <li><a class="dropdown-item" asp-controller="Curriculum" asp-action="Index" asp-route-courseId="@Model.CourseId">Curriculum</a></li>
+    <li><a class="dropdown-item" asp-controller="Students" asp-action="Index" asp-route-courseId="@Model.CourseId">View students</a></li>
+    <li><a class="dropdown-item" asp-controller="Qa" asp-action="Index" asp-route-courseId="@Model.CourseId">Q&amp;A</a></li>
+    <li><a class="dropdown-item" asp-controller="Announcements" asp-action="Index" asp-route-courseId="@Model.CourseId">Announcements</a></li>
+  </ul>
+</div></div> }
