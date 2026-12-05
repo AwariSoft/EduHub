@@ -1,0 +1,11 @@
+Slice 6 browser console log, sanitized (localhost URLs only; no cookies, tokens or request bodies).
+Source: Playwright MCP console capture during the harness run. Errors are explained in verification-report.md.
+
+[   50875ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5187/favicon.ico:1
+[      55ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ chrome-error://chromewebdata/:1
+[    9353ms] [ERROR] Fetch API cannot load chrome-error://chromewebdata/orders/48144898ae058083. URL scheme "chrome-error" is not supported. @ :1
+[   11239ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5187/Student/Cart:1
+[   15306ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5187/Student/Cart:1
+[   22509ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:5187/webhooks/stripe:1
+[   24058ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:5187/webhooks/stripe:1
+[  114259ms] [ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://localhost:5187/webhooks/stripe:1

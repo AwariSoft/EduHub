@@ -1,0 +1,57 @@
+@model EduHub.Services.Commerce.OrderStatusSnapshot
+@{
+    ViewData["Title"] = "Payment status";
+    var receiptUrl = Url.Action("Receipt", "Orders", new { area = "Student", receipt = Model.ReceiptNumber });
+    var statusUrl = Url.Action("Status", "Orders", new { area = "Student", receipt = Model.ReceiptNumber });
+}
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-commerce.css" asp-append-version="true" />
+}
+@section Scripts {
+  <script src="~/js/modules/checkout-status.js" asp-append-version="true"></script>
+}
+
+<h1 class="h3 mb-3">Payment status</h1>
+
+<div class="card" id="checkout-status"
+     data-status="@Model.Status"
+     data-poll-url="@statusUrl"
+     data-receipt-url="@receiptUrl"
+     data-cart-url="@Url.Action("Index", "Cart", new { area = "Student" })"
+     data-interval-ms="2000"
+     data-timeout-ms="60000">
+  <div class="card-body">
+    @if (Model.Status == EduHub.Data.Entities.OrderStatus.Pending)
+    {
+      <div id="checkout-status-spinner" class="d-flex align-items-center gap-2 mb-3">
+        <div class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></div>
+        <span>Checking your payment…</span>
+      </div>
+    }
+    else
+    {
+      <div id="checkout-status-spinner" class="d-flex align-items-center gap-2 mb-3" hidden></div>
+    }
+
+    <div id="checkout-status-message" class="alert alert-info mb-3" role="status" aria-live="polite">
+      @if (Model.Status == EduHub.Data.Entities.OrderStatus.Pending)
+      {
+        <text>We are confirming your payment. This usually takes a few seconds.</text>
+      }
+      else
+      {
+        <text>Checking your order status.</text>
+      }
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a id="checkout-receipt-link" class="btn btn-primary" href="@receiptUrl" hidden>
+        <i class="fa-solid fa-receipt me-1" aria-hidden="true"></i> View receipt
+      </a>
+      <button type="button" id="checkout-status-retry" class="btn btn-outline-primary" hidden>
+        <i class="fa-solid fa-rotate-right me-1" aria-hidden="true"></i> Try again
+      </button>
+      <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Orders", new { area = "Student" })">My orders</a>
+    </div>
+  </div>
+</div>

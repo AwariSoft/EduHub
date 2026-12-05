@@ -1,0 +1,23 @@
+t|OrderId|Status|Total|RefundedTotal|PaidAtUtc|RefundedAtUtc
+-|-------|------|-----|-------------|---------|-------------
+ORDER|3|1|25.0000|.0000|2026-11-29 08:08:14.6143019|NULL
+ |EnrollmentId|CourseId|Status|OrderId|RevokedAtUtc|RevokedReason
+-|------------|--------|------|-------|------------|-------------
+ENROLLMENT|1|1|0|3|NULL|NULL
+ |LessonProgressId|EnrollmentId|LessonId|CompletedAtUtc
+-|----------------|------------|--------|--------------
+PROGRESS|1|1|1|2026-11-29 08:20:00.0000000
+PROGRESS|2|1|2|2026-11-29 08:25:00.0000000
+ |OrderItemId|OrderId|PricePaid|CommissionPercent|InstructorEarning|PlatformFee
+-|-----------|-------|---------|-----------------|-----------------|-----------
+ITEM|1|1|25.0000|20.00|20.0000|5.0000
+ITEM|2|2|25.0000|20.00|20.0000|5.0000
+ITEM|3|3|25.0000|20.00|20.0000|5.0000
+ |OrderRefundId|OrderId|StripeRefundId|Amount
+-|-------------|-------|--------------|------
+REFUNDS|1|2|re_3Uh3002Fb7EFJ7bw190uNdQa|10.0000
+REFUNDS|2|2|re_3Uh3002Fb7EFJ7bw1KTfURaR|15.0000
+ |OrderItemRefundId|OrderItemId|Amount|InstructorEarningReversed|PlatformFeeReversed
+-|-----------------|-----------|------|-------------------------|-------------------
+REVERSALS|1|2|10.0000|8.0000|2.0000
+REVERSALS|2|2|15.0000|12.0000|3.0000

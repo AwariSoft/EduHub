@@ -1,0 +1,76 @@
+@using EduHub.Data.Entities
+@using EduHub.Services.Common
+@using EduHub.Services.Commerce
+@model PagedResult<OrderSummary>
+@{
+    ViewData["Title"] = "Orders";
+}
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-commerce.css" asp-append-version="true" />
+}
+
+<h1 class="h3 mb-3">Your orders</h1>
+
+@if (Model.TotalCount == 0)
+{
+  @await Html.PartialAsync("_EmptyState", new EduHub.Web.ViewModels.Shared.EmptyStateViewModel("fa-receipt", "No orders yet", "Orders you place appear here with their receipts."))
+}
+else
+{
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <caption class="visually-hidden">Your orders, newest first</caption>
+      <thead>
+        <tr>
+          <th scope="col">Receipt</th>
+          <th scope="col">Date</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end">Total</th>
+          <th scope="col" class="text-end">Refunded</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var order in Model.Items)
+        {
+          var (label, tone) = order.Status switch
+          {
+            OrderStatus.Paid => ("Paid", "success"),
+            OrderStatus.Pending => ("Pending", "info"),
+            OrderStatus.Expired => ("Expired", "secondary"),
+            OrderStatus.PartiallyRefunded => ("Partially refunded", "warning"),
+            OrderStatus.Refunded => ("Refunded", "dark"),
+            _ => (order.Status.ToString(), "secondary"),
+          };
+          <tr>
+            <th scope="row">
+              <a class="eh-receipt-link" href="@Url.Action("Receipt", "Orders", new { area = "Student", receipt = order.ReceiptNumber })">@order.ReceiptNumber</a>
+            </th>
+            <td>@order.CreatedAtUtc.ToString("yyyy-MM-dd") UTC</td>
+            <td><span class="badge text-bg-@tone">@label</span></td>
+            <td class="text-end">@order.Total.ToString("0.00") @order.Currency</td>
+            <td class="text-end">@order.RefundedTotal.ToString("0.00") @order.Currency</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (Model.TotalPages > 1)
+  {
+    <nav aria-label="Pages" class="mt-3">
+      <ul class="pagination justify-content-center mb-0">
+        <li class="page-item @(Model.HasPrevious ? string.Empty : "disabled")">
+          <a class="page-link" asp-controller="Orders" asp-area="Student" asp-action="Index" asp-route-page="@(Model.Page - 1)" aria-disabled="@(!Model.HasPrevious)">
+            <span aria-hidden="true">&laquo;</span> Previous
+          </a>
+        </li>
+        <li class="page-item disabled"><span class="page-link">Page @Model.Page of @Model.TotalPages</span></li>
+        <li class="page-item @(Model.HasNext ? string.Empty : "disabled")">
+          <a class="page-link" asp-controller="Orders" asp-area="Student" asp-action="Index" asp-route-page="@(Model.Page + 1)" aria-disabled="@(!Model.HasNext)">
+            Next <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  }
+}

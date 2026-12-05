@@ -1,0 +1,24 @@
+@using EduHub.Data.Entities
+@model EduHub.Services.Commerce.OrderStatusSnapshot
+@{
+    ViewData["Title"] = "Checkout cancelled";
+}
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-commerce.css" asp-append-version="true" />
+}
+
+<h1 class="h3 mb-3">Checkout cancelled</h1>
+
+@if (Model.Status == OrderStatus.Expired)
+{
+  <div class="alert alert-warning" role="status">This checkout has expired. Your cart is unchanged. Start checkout again to pay.</div>
+}
+else
+{
+  <div class="alert alert-info" role="status">No payment was taken. Your cart is unchanged and you can continue when you are ready.</div>
+}
+
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="@Url.Action("Index", "Cart", new { area = "Student" })">Return to cart</a>
+  <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Orders", new { area = "Student" })">My orders</a>
+</div>

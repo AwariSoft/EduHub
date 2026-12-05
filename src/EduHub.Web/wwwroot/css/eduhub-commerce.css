@@ -1,0 +1,35 @@
+/* Commerce pages (cart, checkout status, orders, receipts). Colours come from eduhub-variables.css. */
+
+.eh-cart-summary {
+    position: sticky;
+    top: 1rem;
+}
+
+.eh-receipt-totals dt,
+.eh-receipt-totals dd {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+}
+
+@media print {
+    .eh-no-print,
+    .eh-sidebar,
+    .eh-workspace-topbar,
+    .navbar,
+    footer {
+        display: none !important;
+    }
+
+    .eh-workspace-content {
+        padding: 0 !important;
+    }
+
+    .card,
+    .table {
+        box-shadow: none !important;
+    }
+
+    a[href]::after {
+        content: none !important;
+    }
+}
