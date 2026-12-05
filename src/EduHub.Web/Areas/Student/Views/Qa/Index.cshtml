@@ -1,0 +1,67 @@
+@model EduHub.Web.ViewModels.Qa.QaIndexViewModel
+@{
+    ViewData["Title"] = "Course questions";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">Course questions</h1>
+  <div class="d-flex gap-2">
+    <a asp-controller="Announcements" asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Announcements</a>
+  </div>
+</div>
+
+@await Html.PartialAsync("_FlashMessages")
+
+<section class="card mb-4" aria-labelledby="ask-heading">
+  <div class="card-body">
+    <h2 id="ask-heading" class="h5">Ask a question</h2>
+    <form asp-action="Ask" asp-route-courseId="@Model.CourseId" method="post" data-eh-loading novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="qa-title">Title</label>
+        <input id="qa-title" name="title" type="text" class="form-control" maxlength="256" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="qa-body">Question</label>
+        <textarea id="qa-body" name="body" class="form-control" rows="4" maxlength="5000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i> Post question</button>
+    </form>
+  </div>
+</section>
+
+@if (Model.Questions.Items.Count == 0)
+{
+  @await Html.PartialAsync("_EmptyState", new EduHub.Web.ViewModels.Shared.EmptyStateViewModel("fa-comments", "No questions yet", "Be the first to ask a question about this course."))
+}
+else
+{
+  <ul class="list-unstyled mb-0" aria-label="Questions">
+    @foreach (var q in Model.Questions.Items)
+    {
+      <li class="card mb-3">
+        <div class="card-body">
+          <h2 class="h5">@q.Title</h2>
+          <p class="small text-muted">Asked by @q.AuthorName on @q.CreatedAtUtc.ToString("d MMM yyyy") (UTC)</p>
+          <p>@q.Body</p>
+          @if (q.Answers.Count == 0)
+          {
+            <p class="small text-muted mb-0"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>Waiting for an answer.</p>
+          }
+          else
+          {
+            <div class="border-start ps-3">
+              @foreach (var a in q.Answers)
+              {
+                <div class="mb-2">
+                  <p class="mb-1">@a.Body</p>
+                  <p class="small text-muted mb-0">Answered by @a.AuthorName on @a.CreatedAtUtc.ToString("d MMM yyyy") (UTC)</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+  @await Html.PartialAsync("_Pager", EduHub.Web.ViewModels.Shared.PagerViewModel.From(Model.Questions, "Index", Model.CourseId))
+}

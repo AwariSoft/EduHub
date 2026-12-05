@@ -1,0 +1,136 @@
+@model EduHub.Services.Learning.LearningPage
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Course.Title;
+    ViewData["LearningNavigation"] = true;
+    var lesson = Model.Current;
+    var courseId = Model.Course.Id;
+    ViewData["QuizCourseId"] = courseId;
+    var quizzes = (List<EduHub.Services.Quizzes.QuizLink>)ViewData["Quizzes"]!;
+    var sectionTitle = lesson is { } selectedLesson ? Model.Sections.First(s => s.Lessons.Any(l => l.Id == selectedLesson.Id)).Title : "";
+    var finalQuiz = quizzes.FirstOrDefault(q => q.SectionId == null && q.Required && !q.Passed) ?? quizzes.FirstOrDefault(q => q.SectionId == null);
+    var allLessonsComplete = Model.Course.Lessons > 0 && Model.Course.Completed == Model.Course.Lessons;
+    var outstandingQuiz = quizzes.FirstOrDefault(q => q.Required && !q.Passed);
+    string Stamp(int seconds) => TimeSpan.FromSeconds(seconds).ToString(seconds >= 3600 ? @"h\:mm\:ss" : @"m\:ss");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/videojs/video-js.min.css" />
+    <link rel="stylesheet" href="~/css/eduhub-learning.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/eduhub-student-recovery.css" asp-append-version="true" />
+}
+<div class="eh-student-public">
+<partial name="_StudentPublicHeader" />
+<main id="main" class="learning-container eh-student-learning">
+    <nav aria-label="Breadcrumb"><a asp-action="Index">My Learning</a> / @Model.Course.Title</nav>
+    @if (Model.FreeEnrollment) { <div class="alert alert-success mt-4 mb-0"><i class="fa-regular fa-circle-check me-2" aria-hidden="true"></i> You're enrolled for free. No checkout required.</div> }
+    <h1>@Model.Course.Title</h1>
+    <partial name="_FlashMessages" />
+    @if (lesson == null)
+    {
+        <p class="learning-card">This course has no lessons available yet.</p>
+    }
+    else
+    {
+        <div class="learning-grid">
+            <article>
+                @if (lesson.Ready)
+                {
+                    <video id="learning-video" class="video-js vjs-fluid vjs-big-play-centered" controls playsinline preload="metadata"
+                           data-position="@lesson.Position" aria-label="@lesson.Title"
+                           poster="@(lesson.HasPoster ? Url.Action("Poster", new { courseId, lessonId = lesson.Id }) : null)">
+                        <source src="@Url.Action("Video", new { courseId, lessonId = lesson.Id })" type="video/mp4" />
+                    </video>
+                    <form id="learning-progress" data-availability="@Url.Action("Availability", "Quizzes", new { courseId })" asp-action="Progress" asp-route-courseId="@courseId" asp-route-lessonId="@lesson.Id" method="post"></form>
+                    <p id="playback-status" role="status">Loading video…</p>
+                }
+                else
+                {
+                    <div class="learning-unavailable"><i class="fa-solid fa-video" aria-hidden="true"></i><p>Video unavailable for this lesson.</p></div>
+                }
+                <section class="learning-card eh-learning-completion" id="learning-completion" hidden="@(!allLessonsComplete)">
+                    <span class="eh-student-status eh-student-earned">All lessons complete</span>
+                    <h3 class="mt-3">Congratulations! You have completed all course lessons.</h3>
+                    @if (Model.CourseCompleted) { <p>Your course completion is recorded.</p><a class="btn btn-primary w-100" asp-controller="Certificates" asp-action="Index">View My Certificates</a> }
+                    else if (finalQuiz is not null && finalQuiz.Required && !finalQuiz.Passed) { <p>Pass the required final quiz with @finalQuiz.Threshold% or higher after completing required section quizzes.</p><button type="submit" form="quiz-form-@finalQuiz.Id" class="btn btn-primary w-100" disabled="@(!finalQuiz.Unlocked)" data-final-quiz-action="@finalQuiz.Id">Take Final Quiz</button> }
+                    else if (outstandingQuiz is not null) { <p>Complete the remaining required section assessments to earn your certificate.</p><a class="btn btn-primary w-100" href="#quiz-form-@outstandingQuiz.Id">Go to required quiz</a> }
+                    else { <p>No outstanding required quiz is shown. Check your certificate eligibility.</p><a class="btn btn-primary w-100" asp-controller="Certificates" asp-action="Index">View Certificate Eligibility</a> }
+                    <p class="small mt-3 mb-0" id="completion-refresh" hidden>Progress updated. <a asp-action="Course" asp-route-courseId="@courseId" asp-route-lessonId="@lesson.Id">Refresh the course status</a> to see current eligibility.</p>
+                </section>
+                <div class="eh-learning-lesson-heading"><div><small>@sectionTitle</small><h2>@lesson.Title</h2>@if (!string.IsNullOrWhiteSpace(lesson.Description)) { <p>@lesson.Description</p> }</div>
+                  <form asp-action="Bookmark" asp-route-courseId="@courseId" asp-route-lessonId="@lesson.Id" method="post">
+                    <input type="hidden" name="bookmarked" value="@((!lesson.Bookmarked).ToString())" />
+                    <button class="btn btn-outline-secondary" aria-pressed="@lesson.Bookmarked.ToString().ToLowerInvariant()"><i class="@(lesson.Bookmarked ? "fa-solid" : "fa-regular") fa-bookmark me-1" aria-hidden="true"></i>@(lesson.Bookmarked ? "Remove bookmark" : "Bookmark lesson")</button>
+                  </form>
+                </div>
+                <div class="learning-actions">
+                    @if (Model.Previous is int previous) { <a class="btn btn-outline-secondary eh-learning-previous" asp-action="Course" asp-route-courseId="@courseId" asp-route-lessonId="@previous">Previous Lesson</a> } else { <button type="button" class="btn btn-outline-secondary eh-learning-previous" disabled>Previous Lesson</button> }
+                    <button type="button" class="btn @(lesson.Completed ? "btn-outline-secondary" : "btn-primary") eh-learning-mark" id="check-lesson-completion" disabled="@(lesson.Completed || !lesson.Ready)">@(lesson.Completed ? "Completed ✓" : "Mark as Completed")</button>
+                    @if (Model.Next is int next) { <a class="btn btn-outline-secondary eh-learning-next" asp-action="Course" asp-route-courseId="@courseId" asp-route-lessonId="@next">Next Lesson</a> } else { <button type="button" class="btn btn-outline-secondary eh-learning-next" disabled>Next Lesson</button> }
+                </div>
+                <p class="small mt-2 mb-0">Completion is validated against saved watch progress.</p>
+                <nav class="nav nav-underline mt-4" aria-label="Lesson panels">
+                    @foreach (var tab in new[] { "Overview", "Resources", "Notes" })
+                    { <a class="nav-link @(tab == "Overview" ? "active" : "")" data-bs-toggle="tab" href="#@tab.ToLowerInvariant()">@tab</a> }
+                </nav>
+                <div class="tab-content learning-card">
+                    <section id="overview" class="tab-pane active"><h3>About this lesson</h3><p>@(string.IsNullOrWhiteSpace(lesson.Description) ? "No lesson description is available." : lesson.Description)</p>@if (!string.IsNullOrWhiteSpace(Model.Instructor)) { <div class="eh-student-instructor-byline"><span class="eh-student-initials"><i class="fa-solid fa-user" aria-hidden="true"></i></span><strong>@Model.Instructor</strong></div> }</section>
+                    <section id="resources" class="tab-pane"><h3>Lesson resources</h3><p>Put this lesson into practice with the available files below.</p>
+                        @if (Model.Resources.Count == 0) { <p>No resources for this lesson.</p> }
+                        @foreach (var resource in Model.Resources) { <a class="eh-learning-resource" asp-action="Resource" asp-route-courseId="@courseId" asp-route-lessonId="@lesson.Id" asp-route-id="@resource.Id"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><strong>@resource.Name</strong><i class="fa-solid fa-download ms-auto" aria-label="Download"></i></a> }
+                    </section>
+                    <section id="notes" class="tab-pane"><h3>Your personal notes</h3><p>Capture a useful idea from @lesson.Title.</p>
+                        <form asp-action="Note" asp-route-courseId="@courseId" asp-route-lessonId="@lesson.Id" method="post" id="new-note">
+                            <label for="note-body">Note at the current position</label>
+                            <textarea id="note-body" class="form-control my-2" name="body" required maxlength="2000" rows="6" placeholder="Write a personal note..."></textarea>
+                            <input type="hidden" name="position" value="@lesson.Position" /><div class="d-flex flex-wrap align-items-center justify-content-between gap-2"><small>Your notes are visible only to you.</small><button class="btn btn-primary">Save Note</button></div>
+                        </form>
+                        @if (Model.Notes.Count == 0) { <p class="mt-3">No notes saved yet.</p> }
+                        @foreach (var note in Model.Notes)
+                        {
+                            <form asp-action="Note" asp-route-courseId="@courseId" asp-route-lessonId="@lesson.Id" method="post" class="mt-3">
+                                <input type="hidden" name="noteId" value="@note.Id" />
+                                <label for="note-@note.Id">Note at @Stamp(note.Position)</label>
+                                <textarea class="form-control my-2" id="note-@note.Id" name="body" maxlength="2000" required>@note.Body</textarea>
+                                <button class="btn btn-outline-primary">Save changes</button>
+                                <button class="btn btn-link" name="delete" value="true" formnovalidate>Delete</button>
+                            </form>
+                        }
+                    </section>
+                </div>
+            </article>
+            <aside>
+                <section class="learning-card mb-4">@if (Model.FreeEnrollment) { <span class="eh-student-status eh-student-earned mb-2">Free enrollment</span> }<h3>Your learning journey</h3>
+                    <label for="course-progress">Course progress <strong id="course-percent">@Model.Course.Percent%</strong></label>
+                    <progress id="course-progress" value="@Model.Course.Percent" max="100"></progress>
+                    <small>Watch-time-based progress · saved viewing across lessons</small>
+                    <p class="small mt-3 mb-0">@Model.Course.Completed of @Model.Course.Lessons lessons completed.</p>
+                </section>
+                <h3>Course Content</h3><p class="small">@Model.Sections.Count sections · @Model.Course.Lessons lessons · @Stamp(Model.Sections.Sum(s => s.Lessons.Sum(l => l.Duration)))</p>
+                @foreach (var section in Model.Sections)
+                {
+                    <details class="learning-section" open>
+                        <summary><strong>@(section.Title)</strong><small>@(section.Lessons.Count) lessons · @Stamp(section.Lessons.Sum(l => l.Duration))</small></summary>
+                        @foreach (var row in section.Lessons)
+                        {
+                            <a asp-action="Course" asp-route-courseId="@courseId" asp-route-lessonId="@row.Id" aria-current="@(row.Id == lesson.Id ? "page" : null)">
+                                <i id="lesson-icon-@row.Id" class="fa-solid @(row.Completed ? "fa-circle-check" : "fa-circle-play")" aria-label="@(row.Completed ? "Completed" : "Lesson")"></i>
+                                <span>@row.Title @if (row.Bookmarked) { <i class="fa-solid fa-bookmark" aria-label="Bookmarked"></i> }</span><small>@Stamp(row.Duration)</small>
+                            </a>
+                        }
+                        @foreach (var quiz in quizzes.Where(q => q.SectionId == section.Id))
+                        { <partial name="_QuizLink" model="quiz" /> }
+                    </details>
+                }
+                @foreach (var quiz in quizzes.Where(q => q.SectionId == null))
+                { <partial name="_QuizLink" model="quiz" /> }
+                @if (!quizzes.Any(q => q.SectionId == null)) { <section class="learning-card"><h3><i class="fa-solid fa-award me-2" aria-hidden="true"></i> Certificate eligibility</h3><p class="mb-0">There is no final quiz. Complete all lessons and any required section quizzes.</p></section> }
+            </aside>
+        </div>
+    }
+</main>
+<footer class="eh-student-footer">EduHub · Learn Today. Build Tomorrow.</footer>
+</div>
+@section Scripts {
+    <script src="~/lib/videojs/video.min.js"></script>
+    <script src="~/js/modules/student-learning.js" asp-append-version="true"></script>
+}

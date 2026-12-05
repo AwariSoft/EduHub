@@ -1,0 +1,9 @@
+@model EduHub.Services.Quizzes.QuizLink
+<form id="quiz-form-@Model.Id" class="learning-card eh-learning-quiz" data-quiz="@Model.Id" asp-controller="Quizzes" asp-action="Start" method="post">
+    <input type="hidden" name="courseId" value="@ViewData["QuizCourseId"]" />
+    <input type="hidden" name="quizId" value="@Model.Id" />
+    <h4><i class="fa-solid @(Model.Passed ? "fa-circle-check" : Model.Unlocked ? "fa-award" : "fa-lock") me-2" aria-hidden="true"></i>@Model.Title</h4>
+    <p>@(Model.Required ? "Required" : "Optional") · @Model.Threshold% to pass</p>
+    @if (!Model.Unlocked) { <p data-unlock-hint>Complete the lessons@(Model.SectionId == null ? " and required section quizzes" : " in this section") to unlock.</p> }
+    <button class="btn btn-primary w-100" disabled="@(!Model.Unlocked)">@(Model.Passed ? "Retake quiz" : "Take quiz")</button>
+</form>

@@ -1,0 +1,43 @@
+@model EduHub.Services.Profiles.ProfileDto
+@using EduHub.Services.Catalog
+@using EduHub.Services.Certificates
+@using EduHub.Services.Learning
+@{
+    ViewData["Title"] = "Student dashboard";
+    var library = (List<LibraryCourse>)ViewData["Learning"]!;
+    var certificates = (List<CertificateCourse>)ViewData["Certificates"]!;
+    var discovery = (PublicCatalogPage)ViewData["Discovery"]!;
+    var earned = certificates.Where(c => c.Ready).Select(c => c.Id).ToHashSet();
+    var continuing = library.Where(c => !c.CourseCompleted).OrderByDescending(c => c.Started).Take(3).ToList();
+    var recommendations = discovery.Courses.Where(c => !library.Any(l => l.Id == c.Id)).Take(3).ToList();
+    var firstName = Model.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Student";
+    string State(LibraryCourse c) => c.CourseCompleted ? "Completed" : c.Started ? "In progress" : "Not started";
+    var stats = new[] { ("fa-book-open", library.Count, "Enrolled Courses"), ("fa-clock", library.Count(c => c.Started && !c.CourseCompleted), "In Progress"), ("fa-circle-check", library.Count(c => c.CourseCompleted), "Completed Courses"), ("fa-award", earned.Count, "Certificates Earned") };
+}
+<div class="eh-student-dashboard">
+  <header class="eh-student-welcome"><div><h1>Welcome back, @firstName! <span aria-hidden="true">👋</span></h1><p>Continue your learning journey and achieve your goals.</p></div><span class="eh-student-motto"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Your future starts here</span></header>
+  <div class="eh-student-stats">
+    @foreach (var stat in stats) { <div class="eh-student-stat"><span class="eh-student-icon"><i class="fa-solid @stat.Item1" aria-hidden="true"></i></span><div><strong>@stat.Item2</strong><small>@stat.Item3</small></div></div> }
+  </div>
+  @if (library.Count == 0) {
+    <section class="eh-student-onboarding"><div class="eh-student-journey-art" aria-hidden="true"><i class="fa-solid fa-book-open"></i></div><div><h2>Your learning journey starts here!</h2><p>Explore our courses and find the perfect one for your goals.</p><a class="btn btn-primary" asp-area="" asp-controller="Catalog" asp-action="Index">Explore Courses</a></div></section>
+  } else if (continuing.Count > 0) {
+    <section><div class="eh-student-section-heading"><h2>Continue Learning</h2><a asp-controller="Learning" asp-action="Index">View my learning <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div><div class="eh-student-continue-grid">
+    @foreach (var course in continuing) {
+      <article class="eh-student-card eh-student-continue"><div class="eh-student-course-row"><div class="eh-student-thumb">@if (course.HasThumbnail) { <img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = course.Id })" alt="" loading="lazy" /> } else { <i class="fa-solid fa-book-open" aria-hidden="true"></i> }</div><div class="eh-student-course-copy"><h3>@course.Title</h3>@if (!string.IsNullOrEmpty(course.Instructor)) { <small>@course.Instructor</small> }<div class="d-flex justify-content-between small"><span>Your progress</span><strong>@course.Percent%</strong></div><progress value="@course.Percent" max="100" aria-label="Course progress">@course.Percent%</progress></div></div><a class="btn btn-primary w-100" asp-controller="Learning" asp-action="Course" asp-route-courseId="@course.Id">Continue Learning</a></article>
+    }</div></section>
+  }
+  <div class="eh-student-discovery-grid">
+    <section><div class="eh-student-section-heading"><div><h2>Explore Courses</h2><p>Discover new skills and expand your knowledge.</p></div></div><div class="d-grid gap-3">
+      @foreach (var card in recommendations) { <article class="eh-student-card eh-student-course-row"><div class="eh-student-thumb">@if (card.HasThumbnail) { <img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = card.Id })" alt="" loading="lazy" /> } else { <i class="fa-solid fa-book-open" aria-hidden="true"></i> }</div><div class="eh-student-course-copy"><h3>@card.Title</h3><small>@card.Instructor</small>@if (card.ReviewCount > 0) { <small><span class="eh-student-star">★</span> @card.Rating.ToString("0.0") (@card.ReviewCount)</small> }<div class="d-flex flex-wrap align-items-center gap-2"><strong>@(card.Price == 0 ? "Free" : $"{discovery.Currency} {card.Price:0.00}")</strong><a class="btn btn-primary flex-grow-1" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@card.Id">View Course</a></div></div></article> }
+      @if (recommendations.Count == 0) { <p class="eh-student-card">Browse the catalog to discover available courses.</p> }
+      <a asp-area="" asp-controller="Catalog" asp-action="Index">Browse all courses →</a>
+    </div></section>
+    <section><div class="eh-student-section-heading"><h2>My Learning</h2><a asp-controller="Learning" asp-action="Index">View all →</a></div><div class="eh-student-card eh-student-library" data-eh-filter-list><div class="eh-student-tabs" role="group" aria-label="Filter learning"><button type="button" class="active" aria-pressed="true" data-eh-filter="all">All Courses (@library.Count)</button><button type="button" aria-pressed="false" data-eh-filter="progress">In Progress</button><button type="button" aria-pressed="false" data-eh-filter="completed">Completed</button></div>
+      @if (library.Count == 0) { <div class="eh-student-empty"><span class="eh-student-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><h3>No courses yet</h3><p>Your enrolled courses will appear here. Find something you love and start learning.</p><a asp-area="" asp-controller="Catalog" asp-action="Index">Browse courses →</a></div> }
+      else { <div class="eh-student-library-head"><span>Course</span><span>Progress</span><span>Status</span></div>@foreach (var course in library) { <a class="eh-student-library-row" data-eh-item="@(course.CourseCompleted ? "completed" : course.Started ? "progress" : "new")" asp-controller="Learning" asp-action="Course" asp-route-courseId="@course.Id"><span class="eh-student-course-row"><span class="eh-student-thumb">@if (course.HasThumbnail) { <img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = course.Id })" alt="" loading="lazy" /> } else { <i class="fa-solid fa-book-open" aria-hidden="true"></i> }</span><span><strong>@course.Title</strong>@if (!string.IsNullOrEmpty(course.Instructor)) { <small class="d-block">@course.Instructor</small> }</span></span><span><small>@course.Percent%</small><progress value="@course.Percent" max="100" aria-label="Course progress">@course.Percent%</progress></span><span class="eh-student-status">@State(course)</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a> }<p class="p-3 mb-0" data-eh-no-results hidden>No courses in this category.</p> }
+    </div></section>
+  </div>
+  <section class="eh-student-card eh-student-teach"><h2>Teach on EduHub</h2>@switch (Model.InstructorApplication) { case EduHub.Services.Profiles.ApplicationStatus.Pending: <p>Your instructor application is pending review.</p> break; case EduHub.Services.Profiles.ApplicationStatus.Rejected: <p>Your instructor application was not approved.</p> break; default: <a asp-area="" asp-controller="Profile" asp-action="ApplyToTeach">Apply to become an instructor</a> break; }</section>
+</div>
+@section Scripts { <script src="~/js/modules/student-ui-recovery.js" asp-append-version="true" defer></script> }

@@ -1,0 +1,21 @@
+@model List<EduHub.Services.Learning.LibraryCourse>
+@{ ViewData["Title"] = "My Learning"; }
+<h1>My Learning</h1>
+@if (Model.Count == 0)
+{
+    <div class="card p-4"><p>You haven’t enrolled in a course yet.</p>
+    <a asp-area="" asp-controller="Catalog" asp-action="Index">Explore courses</a></div>
+}
+else
+{
+    <div class="list-group">
+    @foreach (var course in Model)
+    {
+        <a class="list-group-item list-group-item-action p-3" asp-action="Course" asp-route-courseId="@course.Id">
+            <strong>@course.Title</strong><span class="float-end">@course.Percent%</span>
+            <progress class="w-100" value="@course.Percent" max="100" aria-label="Course progress"></progress>
+            <small>@course.Completed of @course.Lessons lessons complete</small>
+        </a>
+    }
+    </div>
+}

@@ -1,0 +1,49 @@
+@model EduHub.Services.Quizzes.AttemptPage
+@{
+    Layout = "_Layout"; ViewData["Title"] = Model.Title; ViewData["LearningNavigation"] = true;
+}
+@section Styles { <link rel="stylesheet" href="~/css/eduhub-learning.css" asp-append-version="true" /> }
+<partial name="_PublicHeader"/>
+<main id="main" class="learning-container">
+    <a asp-controller="Learning" asp-action="Course" asp-route-courseId="@Model.CourseId">Back to course</a>
+    <h1>@Model.Title</h1>
+    <partial name="_FlashMessages"/>
+    @if (Model.Submitted)
+    {
+        <div class="learning-card mb-3"><h2>@(Model.Passed ? "Quiz passed" : "Try again")</h2>
+        <p>Your score <strong>@Model.Score%</strong> · Passing score @Model.Threshold%</p>
+        <form asp-action="Start" asp-route-courseId="@Model.CourseId" asp-route-quizId="@Model.QuizId" method="post"><button class="btn btn-primary">Retake quiz</button></form></div>
+        @foreach (var question in Model.Questions) {
+            <section class="learning-card mb-2"><h3>@question.Text</h3><strong>@(question.Correct == true ? "Correct" : "Incorrect")</strong>
+            <p>Your answer · @question.Response</p><p>Correct answer · @question.Answer</p><p>@question.Explanation</p></section>
+        }
+    }
+    else
+    {
+        <p class="alert alert-primary">@Model.Questions.Count questions · Passing score @Model.Threshold%</p>
+        <form class="learning-grid" id="quiz-form" asp-action="Submit" asp-route-courseId="@Model.CourseId" asp-route-id="@Model.Id" method="post">
+            <div>
+            @for (var i = 0; i < Model.Questions.Count; i++) {
+                var q = Model.Questions[i];
+                <fieldset class="learning-card mb-3" data-question="@i">
+                <legend class="float-none w-auto fs-6">Question @(i+1) of @Model.Questions.Count</legend>
+                <h2>@q.Text</h2>
+                @if(q.FreeText) { <label>Your answer<input class="form-control" name="responses[@q.Id]" maxlength="500" required /></label> }
+                else { foreach(var choice in q.Choices) { <label class="d-block border rounded p-3 mb-2"><input type="radio" name="responses[@q.Id]" value="@choice" required /> @choice</label> } }
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @if(i > 0) { <button type="button" class="btn btn-outline-primary" data-step="@(i-1)">Previous question</button> }
+                    @if(i+1 < Model.Questions.Count) { <button type="button" class="btn btn-primary" data-step="@(i+1)">Next question</button> }
+                </div>
+                </fieldset>
+            }
+            </div>
+            <aside class="learning-card align-self-start"><h3>Question navigator</h3>
+            <div class="d-flex flex-wrap gap-2">@for(var i=0;i<Model.Questions.Count;i++) { <button class="btn btn-outline-primary" type="button" data-go="@i">@(i+1)</button> }</div>
+            <p id="quiz-count" role="status" class="my-3"></p><button class="btn btn-primary">Submit quiz</button></aside>
+        </form>
+    }
+    @if(Model.History.Count > 0) { <h3 class="mt-3">Attempt history</h3>
+        @foreach(var attempt in Model.History) { <a class="d-block" asp-action="Attempt" asp-route-courseId="@Model.CourseId" asp-route-id="@attempt.Id">Attempt @attempt.Id · @attempt.Score% · @(attempt.Passed ? "Passed" : "Failed")</a> }
+    }
+</main><partial name="_Footer"/>
+@section Scripts { <script src="~/js/modules/quiz.js" asp-append-version="true"></script> }

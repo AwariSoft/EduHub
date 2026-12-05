@@ -1,0 +1,16 @@
+@model int
+@{
+    ViewData["Title"] = "Enrol to continue";
+}
+
+<h1 class="h3 mb-3">Enrol to join the discussion</h1>
+
+@await Html.PartialAsync("_EmptyState", new EduHub.Web.ViewModels.Shared.EmptyStateViewModel("fa-lock", "Enrolment required", "Questions and announcements are available to enrolled students."))
+
+<form asp-controller="Enrollments" asp-action="Enroll" asp-route-courseId="@Model" method="post" class="mt-3">
+  <button type="submit" class="btn btn-primary"><i class="fa-solid fa-graduation-cap me-1" aria-hidden="true"></i> Enrol for free</button>
+</form>
+
+<form asp-controller="Cart" asp-action="Add" asp-area="Student" asp-route-courseId="@Model" method="post" class="mt-2">
+  <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-cart-plus me-1" aria-hidden="true"></i> Add to cart</button>
+</form>
