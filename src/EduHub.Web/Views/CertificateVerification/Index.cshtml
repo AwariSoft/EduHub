@@ -1,0 +1,12 @@
+@model EduHub.Services.Certificates.CertificateVerification?
+@{ Layout = "_PublicLayout"; ViewData["Title"] = "Verify a certificate"; }
+<h1>Verify a certificate</h1>
+<form class="d-flex flex-wrap align-items-end gap-2" asp-route="VerifyCertificate" method="get">
+    <div><label class="form-label" for="verification-code">Certificate code</label><input id="verification-code" class="form-control" name="code" maxlength="12" required /></div>
+    <button class="btn btn-primary">Verify</button>
+</form>
+@if (Model != null)
+{
+    <section class="card p-4 mt-3"><h2 class="h4">Valid certificate</h2><dl class="mb-0"><dt>Student</dt><dd>@Model.Recipient</dd><dt>Course</dt><dd>@Model.CourseTitle</dd><dt>Completed</dt><dd>@Model.CompletedAtUtc.ToString("dd MMMM yyyy")</dd></dl></section>
+}
+else if (ViewData["Submitted"] is true) { <p class="alert alert-warning mt-3" role="status">No valid certificate matched that code.</p> }

@@ -1,0 +1,32 @@
+@model EduHub.Web.ViewModels.Announcements.AnnouncementListViewModel
+@{
+    ViewData["Title"] = "Announcements";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">Announcements</h1>
+  <a asp-controller="Qa" asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Questions</a>
+</div>
+
+@await Html.PartialAsync("_FlashMessages")
+
+@if (Model.Announcements.Items.Count == 0)
+{
+  @await Html.PartialAsync("_EmptyState", new EduHub.Web.ViewModels.Shared.EmptyStateViewModel("fa-bullhorn", "No announcements yet", "Your instructor has not posted any announcements."))
+}
+else
+{
+  <ul class="list-unstyled mb-0" aria-label="Announcements">
+    @foreach (var a in Model.Announcements.Items)
+    {
+      <li class="card mb-3">
+        <div class="card-body">
+          <h2 class="h5">@a.Title</h2>
+          <p class="small text-muted">Posted @a.CreatedAtUtc.ToString("d MMM yyyy HH:mm") (UTC)</p>
+          <p class="mb-0">@a.Body</p>
+        </div>
+      </li>
+    }
+  </ul>
+  @await Html.PartialAsync("_Pager", EduHub.Web.ViewModels.Shared.PagerViewModel.From(Model.Announcements, "Index", Model.CourseId))
+}
