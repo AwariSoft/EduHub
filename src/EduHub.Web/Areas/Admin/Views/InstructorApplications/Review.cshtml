@@ -1,0 +1,18 @@
+@model EduHub.Services.Profiles.PendingApplicationDto
+@{ ViewData["Title"] = "Review instructor application"; }
+<a class="btn btn-link px-0 mb-3" asp-action="Index"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Back to applications</a>
+<h1 class="h3 mb-3">Review instructor application</h1>
+<div class="card shadow-sm mb-3"><div class="card-body p-4">
+  <span class="badge text-bg-warning mb-3">Pending review</span>
+  <h2 class="h4 text-break">@Model.DisplayName</h2>
+  <dl class="row mb-3"><dt class="col-sm-3">Email</dt><dd class="col-sm-9 text-break">@Model.Email</dd><dt class="col-sm-3">Submitted (UTC)</dt><dd class="col-sm-9">@Model.AppliedAtUtc.ToString("dd MMM yyyy HH:mm")</dd></dl>
+  <h3 class="h6">Teaching biography</h3><p class="text-break" style="white-space:pre-wrap">@(string.IsNullOrWhiteSpace(Model.Bio) ? "No biography provided." : Model.Bio)</p>
+</div></div>
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h2 class="h5">Make a decision</h2><p class="text-muted">Approval replaces the Student role with Instructor. Rejection leaves the Student role unchanged. Review the applicant carefully before proceeding.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <form method="post" asp-action="Approve" asp-route-id="@Model.UserId"><button class="btn btn-primary" type="submit">Approve application</button></form>
+    <form method="post" asp-action="Reject" asp-route-id="@Model.UserId"><button class="btn btn-outline-danger" type="submit">Reject application</button></form>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+  </div>
+</div></div>

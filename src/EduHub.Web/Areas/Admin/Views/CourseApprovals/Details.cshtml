@@ -1,0 +1,52 @@
+@model EduHub.Services.Courses.ApprovalDetail
+@using EduHub.Data.Entities
+@{ ViewData["Title"] = "Course Review Details"; }
+<a class="eh-admin-back" asp-action="Index">← Back to Course Approvals</a><header class="eh-admin-heading"><h1>Course Review Details</h1><p>Review the submitted content and record a clear, considered decision.</p></header>
+<aside class="eh-admin-notice mb-4"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div>Current status: <strong>@Model.Course.Status</strong>. Approval and publication follow the existing course lifecycle.</div></aside>
+<div class="eh-admin-review-grid">
+    <div class="eh-admin-review-main">
+        <section class="card eh-admin-card mb-3"><h2>Course overview</h2>@if(Model.Course.HasThumbnail){<img class="eh-admin-hero-image" src="@Url.Action("Show","CourseThumbnails",new {area="",id=Model.Course.Id})" alt="Course thumbnail" />}<small class="eh-admin-muted">@Model.Course.Category</small><h3>@Model.Course.Title</h3><p class="eh-admin-muted">@Model.Course.Instructor · @Model.Course.Status</p>@if(!string.IsNullOrWhiteSpace(Model.ShortDescription)){<p>@Model.ShortDescription</p>}<p style="white-space:pre-line;overflow-wrap:anywhere">@Model.Description</p>@if(!string.IsNullOrWhiteSpace(Model.Language)){<p class="eh-admin-muted">Language: @Model.Language</p>}<p>List price @Model.Price.ToString("0.00")</p></section>
+        <section class="card eh-admin-card"><h2>Full curriculum</h2><p class="eh-admin-muted">@Model.Lessons.Count lessons</p>
+        @if (Model.Lessons.Count == 0) { <p>No lessons.</p> }
+        @foreach (var group in Model.Lessons.GroupBy(l => l.Section))
+        {
+            <details open class="eh-admin-curriculum"><summary>@group.Key · @group.Count() lessons</summary><ul>
+            @foreach (var lesson in group)
+            {
+                <li class="mb-2">
+                    <span class="d-block"><i class="fa-regular fa-circle-play me-2 text-primary" aria-hidden="true"></i>@lesson.Title</span><small class="d-block eh-admin-muted">@TimeSpan.FromSeconds(lesson.DurationSeconds).ToString(@"h\:mm\:ss")</small>
+                    @if (lesson.VideoReady)
+                    {
+                        <details><summary>Preview lesson</summary>
+                            <video controls playsinline preload="none" class="w-100" aria-label="@lesson.Title"
+                                   src="@Url.Action("Preview", new { id = Model.Course.Id, lessonId = lesson.Id })"></video>
+                        </details>
+                    }
+                    else { <small>Video unavailable</small> }
+                </li>
+            }
+            </ul></details>
+        }
+        </section>
+    </div>
+    <div class="eh-admin-review-rail"><section class="card eh-admin-card mb-3"><h2>Submission details</h2><span class="eh-admin-status" data-status="@Model.Course.Status">@Model.Course.Status</span><dl><dt>Course ID</dt><dd>CRS-@Model.Course.Id</dd><dt>Last updated</dt><dd>@Model.Course.Updated.ToString("dd MMM yyyy HH:mm") UTC</dd><dt>Course price</dt><dd>@Model.Price.ToString("0.00")</dd></dl></section><section class="card eh-admin-card mb-3"><h2>Instructor</h2><p>@Model.Course.Instructor</p>@if(!string.IsNullOrWhiteSpace(Model.InstructorBio)){<p class="eh-admin-muted">@Model.InstructorBio</p>}@if(Model.InstructorId>0){<a asp-controller="Users" asp-action="Details" asp-route-id="@Model.InstructorId">View User Details →</a>}</section>
+        @if (Model.Course.Status == CourseStatus.PendingApproval || Model.Course.Status == CourseStatus.Published)
+        {
+            <section class="card eh-admin-card mb-3">
+                <h2 class="h5">Review decision</h2>
+                @foreach (var decision in Model.Course.Status == CourseStatus.Published ? new[]{"unpublish"} : new[]{"approve","reject"})
+                {
+                    <details class="mb-2"><summary class="text-capitalize">@decision course</summary>
+                    <form class="mt-2" method="post" asp-action="Decide" asp-route-id="@Model.Course.Id">
+                        <input type="hidden" name="version" value="@Convert.ToBase64String(Model.Version)" />
+                        @if(decision == "reject") { <label for="reason">Rejection reason</label><textarea name="reason" id="reason" class="form-control mb-2" maxlength="1000" required></textarea> }
+                        <button class="btn btn-primary text-capitalize" name="decision" value="@decision">Confirm @decision</button>
+                    </form></details>
+                }
+            </section>
+        }
+        <section class="card eh-admin-card"><h2 class="h5">Review history</h2>
+            @if(Model.History.Count==0) { <p>No review activity recorded.</p> }
+            @foreach(var entry in Model.History) { <p><strong class="text-capitalize">@entry.Action</strong> · @entry.OccurredAtUtc.ToString("dd MMM yyyy HH:mm") UTC<br />@entry.Reason</p> }</section>
+    </div>
+</div>
