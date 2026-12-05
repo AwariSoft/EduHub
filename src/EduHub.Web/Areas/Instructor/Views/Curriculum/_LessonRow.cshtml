@@ -1,0 +1,44 @@
+@model EduHub.Web.ViewModels.Instructor.LessonViewModel
+@{
+    var editable = (bool)ViewData["Editable"]!;
+    var courseId = (int)ViewData["CourseId"]!;
+}
+
+<li class="eh-lesson-row" data-drag-item="lesson" data-lesson-id="@Model.LessonId">
+  <div class="d-flex flex-wrap align-items-center gap-2 px-3 py-2">
+    @if (editable)
+    {
+      <button type="button" class="eh-drag-handle" data-drag-handle aria-hidden="true" tabindex="-1" title="Drag to reorder">
+        <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+      </button>
+    }
+    <i class="fa-regular fa-circle-play eh-lesson-symbol" aria-hidden="true"></i>
+    <span class="flex-grow-1 eh-lesson-title">
+      @Model.Title
+      @if (Model.IsFreePreview)
+      {
+        <span class="badge text-bg-info ms-1">Free preview</span>
+      }
+      <small class="d-block text-muted">Duration · @Model.DurationLabel</small>
+    </span>
+
+    @if (editable)
+    {
+      <form asp-action="MoveLesson" asp-route-courseId="@courseId" asp-route-lessonId="@Model.LessonId" method="post" class="d-inline">
+        <button type="submit" name="delta" value="-1" class="btn btn-sm btn-outline-secondary" aria-label="Move lesson @Model.Title up">
+          <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+        </button>
+        <button type="submit" name="delta" value="1" class="btn btn-sm btn-outline-secondary" aria-label="Move lesson @Model.Title down">
+          <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <a asp-action="EditLesson" asp-route-courseId="@courseId" asp-route-lessonId="@Model.LessonId" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</a>
+      <form asp-action="DeleteLesson" asp-route-courseId="@courseId" asp-route-lessonId="@Model.LessonId" method="post" class="d-inline"
+            data-confirm="Remove this lesson? This cannot be undone.">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    }
+  </div>
+
+</li>

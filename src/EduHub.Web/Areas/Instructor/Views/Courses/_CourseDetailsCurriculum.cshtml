@@ -1,0 +1,8 @@
+@using EduHub.Services.Courses
+@model IReadOnlyList<DetailSection>
+<div class="d-flex justify-content-between flex-wrap gap-2"><strong>@Model.Count sections / @Model.Sum(s=>s.Lessons.Count) lessons</strong><span class="eh-cd-muted">@TimeSpan.FromSeconds(Model.SelectMany(s=>s.Lessons).Sum(l=>(long)l.Seconds)).ToString(@"hh\:mm\:ss") total</span></div>
+@if(Model.Count==0){<section class="eh-ui2-panel">No sections yet. Use Manage Curriculum to add content.</section>}
+@foreach(var module in Model){
+<details class="eh-ui2-panel eh-cd-section" open><summary><span><strong>@module.Title</strong><small class="d-block eh-cd-muted">@module.Lessons.Count lesson(s)</small></span><img src="~/images/course-details/chevron.svg" alt="" /></summary>
+@foreach(var lesson in module.Lessons){<div class="eh-cd-lesson"><img src="~/images/course-details/play.svg" alt=""/><div>@lesson.Title<small class="d-block eh-cd-muted">@(lesson.HasVideo?"Video":"Lesson") · @TimeSpan.FromSeconds(lesson.Seconds).ToString(@"hh\:mm\:ss") · @lesson.Resources resource(s)</small></div></div>}
+@if(module.Lessons.Count==0){<p class="eh-cd-muted mb-0">No lessons yet.</p>}</details>}

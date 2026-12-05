@@ -1,0 +1,47 @@
+@model EduHub.Web.ViewModels.Instructor.InstructorSettingsViewModel
+@{ ViewData["Title"] = "Settings"; }
+@section Styles { <link rel="stylesheet" href="~/css/eduhub-instructor-settings.css" asp-append-version="true" /> }
+<div class="eh-is">
+    <header class="mb-4"><h1>Settings</h1><p>Manage your account, notifications, and workspace preferences.</p></header>
+    <form method="post" asp-action="Index" asp-antiforgery="true" id="instructor-settings-form">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <section class="eh-is-card mb-4" aria-labelledby="account-heading">
+            <h2 id="account-heading">Account Settings</h2><p>Your account information is used across EduHub.</p>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6"><label asp-for="DisplayName" class="form-label">Full Name *</label><input asp-for="DisplayName" class="form-control" required maxlength="200" autocomplete="name" /><span asp-validation-for="DisplayName" class="text-danger small"></span></div>
+                <div class="col-md-6"><label for="settings-email" class="form-label">Email Address *</label><div class="eh-is-email"><i class="fa-regular fa-envelope" aria-hidden="true"></i><input id="settings-email" type="email" class="form-control" value="@Model.Email" readonly /></div><small>Email changes require a separate verified account workflow and are not available here.</small></div>
+            </div>
+            <div class="eh-is-row"><div><strong>Password</strong><p>Use a strong, unique password to protect your account.</p></div><a class="btn btn-outline-secondary" asp-area="" asp-controller="Account" asp-action="ChangePassword" asp-route-fromInstructorSettings="true">Change Password</a></div>
+        </section>
+        <section class="eh-is-card mb-4" aria-labelledby="notifications-heading">
+            <h2 id="notifications-heading">Notification Preferences</h2><p>Choose the email updates you want to receive.</p>
+            <p class="eh-is-note">Preferences are saved for your account. Instructor email delivery is not connected yet.</p>
+            <div class="eh-is-row"><div><label asp-for="EnrollmentEmails" class="fw-semibold">Course Enrollment</label><p id="enrollment-description">Get notified when a student enrolls in one of your courses.</p></div><div class="form-check form-switch"><input asp-for="EnrollmentEmails" class="form-check-input" role="switch" aria-describedby="enrollment-description" /><span class="eh-is-switch-state" aria-hidden="true"></span></div></div>
+            <div class="eh-is-row"><div><label asp-for="ApprovalEmails" class="fw-semibold">Course Approval</label><p id="approval-description">Receive review decisions and feedback about your courses.</p></div><div class="form-check form-switch"><input asp-for="ApprovalEmails" class="form-check-input" role="switch" aria-describedby="approval-description" /><span class="eh-is-switch-state" aria-hidden="true"></span></div></div>
+            <div class="form-check mt-3"><input asp-for="PlatformEmails" class="form-check-input" aria-describedby="platform-description" /><label asp-for="PlatformEmails" class="form-check-label fw-semibold">Platform Notifications</label></div>
+            <p class="ms-4 mt-1" id="platform-description">Optional product news, teaching tips, and platform announcements.</p>
+            <p class="mb-0">Essential security and account notices are not affected by these preferences.</p>
+        </section>
+        <div class="eh-is-actions mb-4"><button class="btn btn-primary" type="submit">Save Changes</button><a class="btn btn-outline-secondary" asp-action="Index">Cancel</a></div>
+    </form>
+    <section class="eh-is-card mb-4" aria-labelledby="actions-heading">
+        <h2 id="actions-heading">Account Actions</h2><p>Sign out of this workspace on this device.</p>
+        <form method="post" asp-area="" asp-controller="Account" asp-action="Logout" asp-antiforgery="true"><button type="submit" class="btn btn-outline-secondary">Log Out</button></form>
+    </section>
+    <section class="eh-is-card eh-is-danger mb-4" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Close Account</h2><p>Closing your account prevents future sign-ins. It does not permanently erase your personal data. Accounts with teaching, purchase or enrollment records require support-assisted closure.</p>
+        <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#close-account-dialog">Close Account</button>
+        <div class="modal fade" id="close-account-dialog" tabindex="-1" aria-labelledby="close-account-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                <form method="post" asp-action="CloseAccount" asp-antiforgery="true">
+                    <div class="modal-header"><h2 class="modal-title fs-5" id="close-account-title">Close your account?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                    <div class="modal-body"><p>Your account will be deactivated and existing sessions invalidated. Records will be retained. Contact support for permanent erasure or managed closure.</p>
+                        <label class="form-label" for="closure-password">Current password</label><input id="closure-password" name="currentPassword" type="password" autocomplete="current-password" class="form-control" required maxlength="1024" />
+                        <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="confirm-closure" name="confirmClosure" value="true" required /><label class="form-check-label" for="confirm-closure">I understand and confirm account closure.</label></div>
+                    </div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-danger">Close Account</button></div>
+                </form>
+            </div></div>
+        </div>
+    </section>
+    <footer>Learn Today. Build Tomorrow. · <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="faq">Need help? Visit the Help Center ↗</a></footer>
+</div>

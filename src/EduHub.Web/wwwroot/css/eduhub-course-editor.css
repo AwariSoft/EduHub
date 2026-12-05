@@ -1,0 +1,37 @@
+/* R06-UI.2B: original Figma course editor. Scoped to this view. */
+.eh-ui2b{display:flex;flex-direction:column;gap:24px;min-width:0;color:var(--eh-text);font-size:13px;line-height:1.5}
+.eh-ui2b h1{font-size:28px;line-height:1.3;font-weight:700;margin:6px 0}.eh-ui2b h2{font-size:19px;font-weight:700;line-height:1.35;margin:0}.eh-editor-crumb,.eh-editor-panel small{font-size:12px;color:var(--eh-text-muted)}.eh-editor-crumb a{color:var(--eh-text-muted)}.eh-editor-intro{font-size:14px;color:var(--eh-text-muted);margin:0 0 8px}
+.eh-editor-grid{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:24px;align-items:start}.eh-editor-form,.eh-editor-aside,.eh-editor-fieldset{display:flex;flex-direction:column;gap:24px;min-width:0;margin:0;padding:0;border:0}.eh-editor-panel{background:var(--eh-surface);border:1px solid var(--eh-border);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}.eh-editor-panel p{margin:0;color:var(--eh-text-muted)}.eh-editor-panel ol{padding-left:20px;margin:0;display:grid;gap:12px}.eh-editor-checklist{list-style:none;padding:0;margin:0;display:grid;gap:12px;color:var(--eh-text-muted)}.eh-editor-checklist li::before{content:'○';margin-right:8px}
+.eh-editor-field{display:flex;flex-direction:column;gap:6px;min-width:0}.eh-editor-field label{font-weight:500}.eh-editor-field .form-control,.eh-editor-field .form-select{font-size:13px;min-height:44px;border-color:var(--eh-border);border-radius:8px}.eh-editor-field textarea{resize:vertical}.eh-editor-field :disabled{background:var(--eh-bg);opacity:.8}.eh-editor-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.eh-editor-info{display:flex;gap:10px;align-items:center;border-radius:8px;background:var(--eh-primary-soft);color:var(--eh-primary);padding:16px}.eh-editor-upload{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:24px;background:var(--eh-bg);border:1px dashed var(--eh-border);border-radius:8px}.eh-editor-upload i{font-size:24px;color:var(--eh-primary)}
+.eh-editor-price-choice label{display:flex;align-items:center;gap:8px;min-height:48px;padding:12px;border:1px solid var(--eh-border);border-radius:8px;cursor:pointer}.eh-editor-price-choice label:has(input:checked){background:var(--eh-primary-soft);border-color:var(--eh-primary);color:var(--eh-primary)}.eh-editor-price-choice input{accent-color:var(--eh-primary)}.eh-editor-actions{display:flex;flex-wrap:wrap;gap:12px}.eh-ui2b .btn{min-height:44px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}.eh-ui2b .validation-summary-valid,.eh-ui2b .field-validation-valid{display:none}.eh-editor-aside .eh-ui2-status{align-self:flex-start}
+@media(max-width:1199.98px){.eh-editor-grid{grid-template-columns:minmax(0,1fr)}.eh-editor-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767.98px){.eh-ui2b h1{font-size:25px}.eh-editor-aside{display:none}.eh-editor-pair{grid-template-columns:minmax(0,1fr)}.eh-editor-price-choice{grid-template-columns:repeat(2,minmax(0,1fr))}.eh-editor-actions{flex-direction:column}.eh-editor-actions .btn{width:100%}}
+
+.eh-format-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--eh-bg);border:1px solid var(--eh-border);border-radius:8px}.eh-format-toolbar .btn{min-height:36px;min-width:38px}.eh-editor-image{width:100%;max-height:260px;object-fit:contain;border-radius:8px}.eh-editor-image[hidden],#thumbnail-clear[hidden]{display:none!important}.eh-editor-upload.is-dragover{border-color:var(--eh-primary);background:var(--eh-primary-soft)}.eh-editor-upload input[type=file]{max-width:100%}
+.eh-format-preview{border:1px solid var(--eh-border);border-radius:8px;padding:12px;overflow-wrap:anywhere}.eh-format-preview summary{cursor:pointer;font-weight:600}.eh-format-preview>div{padding-top:12px}.eh-format-preview p{margin:0 0 8px;color:var(--eh-text)}
+
+/* Styled file picker: input remains focusable and participates in validation. */
+.eh-editor-upload .eh-thumbnail-upload-icon{font-size:24px;color:var(--color-primary,#2563eb)}
+.eh-editor-upload .eh-thumbnail-picker{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:44px;background:#fff;color:#0f172a;border-color:#e2e8f0;cursor:pointer;font-weight:600}
+.eh-thumbnail-input:focus-visible + .eh-thumbnail-picker{outline:2px solid #2563eb;outline-offset:3px}
+.eh-thumbnail-input:disabled + .eh-thumbnail-picker{opacity:.5;pointer-events:none;cursor:not-allowed}
+.eh-editor-upload.is-dragover{outline:2px solid #2563eb;outline-offset:-2px;background:#eff6ff}
+
+.eh-intro-player{display:block;width:100%;aspect-ratio:16/9;max-height:420px;object-fit:contain;background:#0f172a;border-radius:8px;margin-bottom:12px}
+
+/* Lesson media: reuse course video styling without altering shared workspace. */
+.eh-lesson-editor [hidden]{display:none!important}
+
+
+.eh-lesson-editor #lesson-video-drop.is-dragover{border-color:#2563eb;background:#eff6ff;outline:2px solid #2563eb}
+.eh-lesson-editor #lesson-video-progress{width:100%;accent-color:#2563eb}
+.eh-lesson-editor .eh-media-actions .btn{min-height:44px}
+@media(max-width:767.98px){.eh-lesson-editor .eh-media-actions .btn{flex:1 1 100%}}
+
+/* R06-MEDIA.2E: lesson-only media refinements */
+.eh-lesson-editor .eh-lesson-player{max-height:none;aspect-ratio:16/9;object-fit:contain}
+.eh-resource-row{display:flex;align-items:center;gap:12px;border:1px solid #e2e8f0;border-radius:8px;padding:12px;min-width:0}
+.eh-resource-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;background:#eff6ff;color:#2563eb;border-radius:8px}
+.eh-resource-name{flex:1;min-width:0}.eh-resource-name a{font-weight:600;color:var(--eh-text,#0f172a);overflow-wrap:anywhere}.eh-resource-name small{margin:2px 0 0}
+.eh-resource-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.eh-resource-picker label{cursor:pointer;margin:0}.eh-resource-picker .btn,.eh-resource-row .btn{min-height:44px}
+@media(max-width:767.98px){.eh-resource-row{flex-wrap:wrap}.eh-resource-remove{margin-left:auto}.eh-resource-picker .btn{width:100%}}

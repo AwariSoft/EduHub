@@ -1,0 +1,82 @@
+@model EduHub.Web.ViewModels.Instructor.SectionViewModel
+@inject EduHub.Web.Infrastructure.MediaAuthoring MediaAuthoring
+@{
+    var editable = (bool)ViewData["Editable"]!;
+    var courseId = (int)ViewData["CourseId"]!;
+}
+
+<li class="card eh-section mb-3" data-drag-item="section" data-section-id="@Model.SectionId">
+  <div class="card-header d-flex flex-wrap align-items-center gap-2">
+    @if (editable)
+    {
+      <button type="button" class="eh-drag-handle" data-drag-handle aria-hidden="true" tabindex="-1" title="Drag to reorder">
+        <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+      </button>
+    }
+    <div class="flex-grow-1"><h2 class="h6 mb-1">@Model.Title</h2><span class="small text-muted">@Model.Lessons.Count lesson(s)</span></div>
+    <button type="button" class="btn btn-sm btn-outline-secondary eh-section-toggle" aria-expanded="true" aria-controls="section-lessons-@Model.SectionId"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i><span class="visually-hidden">Toggle lessons</span></button>
+    <div class="eh-section-actions">
+
+    @if (editable)
+    {
+      <form asp-action="MoveSection" asp-route-courseId="@courseId" asp-route-sectionId="@Model.SectionId" method="post" class="d-inline">
+        <button type="submit" name="delta" value="-1" class="btn btn-sm btn-outline-secondary" aria-label="Move section @Model.Title up">
+          <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+        </button>
+        <button type="submit" name="delta" value="1" class="btn btn-sm btn-outline-secondary" aria-label="Move section @Model.Title down">
+          <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <details class="eh-disclosure">
+        <summary class="btn btn-sm btn-outline-secondary">Edit Section</summary>
+        <form asp-action="RenameSection" asp-route-courseId="@courseId" asp-route-sectionId="@Model.SectionId" method="post" class="d-flex gap-2 mt-2" data-eh-loading novalidate>
+          <label class="visually-hidden" for="rename-section-@Model.SectionId">Section title</label>
+          <input id="rename-section-@Model.SectionId" name="title" type="text" class="form-control form-control-sm" maxlength="256" value="@Model.Title" required />
+          <button type="submit" class="btn btn-sm btn-primary">Save</button>
+        </form>
+      </details>
+
+      <form asp-action="DeleteSection" asp-route-courseId="@courseId" asp-route-sectionId="@Model.SectionId" method="post"
+            data-confirm="Remove this section and all of its lessons? This cannot be undone.">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Delete Section</button>
+      </form>
+    }
+    </div>
+  </div>
+
+  <ol id="section-lessons-@Model.SectionId" class="list-unstyled mb-0 eh-lesson-list">
+    @foreach (var lesson in Model.Lessons)
+    {
+      @await Html.PartialAsync("_LessonRow", lesson)
+    }
+    @if (Model.Lessons.Count == 0)
+    {
+      <li class="eh-empty px-3 py-2 small text-muted">No lessons yet.</li>
+    }
+  </ol>
+
+  @if (editable)
+  {
+    <div class="card-footer">
+      <a asp-action="NewLesson" asp-route-courseId="@courseId" asp-route-sectionId="@Model.SectionId" class="btn btn-outline-primary">+ Add Lesson</a>
+      <a asp-controller="Quizzes" asp-action="Edit" asp-route-courseId="@courseId" asp-route-sectionId="@Model.SectionId" class="btn btn-outline-primary">Section-end quiz</a>
+      @if (MediaAuthoring.Enabled)
+      {
+        <details class="eh-disclosure mt-2">
+          <summary>Bulk upload videos</summary>
+          <form asp-controller="LessonMedia" asp-action="Import" asp-route-courseId="@courseId" asp-route-sectionId="@Model.SectionId"
+                method="post" enctype="multipart/form-data" class="mt-2" data-bulk-media>
+            <label for="section-media-@Model.SectionId" class="form-label">Choose videos for @Model.Title</label>
+            <input id="section-media-@Model.SectionId" type="file" multiple accept=".mp4,.mov,.webm" required class="form-control" />
+            <p class="form-text">Select up to 10 videos. Each successful video creates a lesson in this section.</p>
+            <button type="submit" class="btn btn-primary">Import videos</button>
+            <ol class="mt-2 ps-4" data-bulk-results></ol>
+            <p class="mb-1" role="status" data-bulk-status></p>
+            <a class="btn btn-link px-0" asp-action="Index" asp-route-courseId="@courseId" data-bulk-refresh hidden>Refresh curriculum</a>
+          </form>
+        </details>
+      }
+    </div>
+  }
+</li>

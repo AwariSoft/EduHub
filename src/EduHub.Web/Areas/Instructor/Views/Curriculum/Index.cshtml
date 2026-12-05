@@ -1,0 +1,101 @@
+@using EduHub.Data.Entities
+@using EduHub.Services.Courses
+@using EduHub.Web.ViewModels.Instructor
+@model EduHub.Web.ViewModels.Instructor.CurriculumBuilderViewModel
+@{
+    ViewData["Title"] = "Curriculum";
+    var editable = Model.IsEditable;
+    ViewData["Editable"] = editable;
+    ViewData["CourseId"] = Model.CourseId;
+}
+
+@section Styles {
+  <link rel="stylesheet" href="~/css/eduhub-curriculum.css" asp-append-version="true" />
+}
+
+<div class="eh-curriculum-page">
+<nav aria-label="Breadcrumb" class="small text-muted mb-2"><a asp-controller="Courses" asp-action="Index">My Courses</a> / @Model.CourseTitle / Curriculum</nav>
+<div class="eh-page-heading d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Course Curriculum</h1>
+    <p class="text-muted mb-0">
+      @Model.CourseTitle
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId" class="btn btn-outline-secondary">Course details</a>
+    <a asp-action="Preview" asp-route-courseId="@Model.CourseId" class="btn btn-primary">Preview Course</a>
+    <a asp-controller="Quizzes" asp-action="Edit" asp-route-courseId="@Model.CourseId" class="btn btn-outline-primary">Final course quiz</a>
+    <a asp-controller="Qa" asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Questions</a>
+    <a asp-controller="Announcements" asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Announcements</a>
+  </div>
+</div>
+<div class="eh-course-workflow-bar mb-3">
+  <nav class="small text-muted mb-2" aria-label="Course creation steps">1. Course information · <strong>2. Curriculum &amp; quizzes</strong> · 3. Admin review</nav>
+  @await Html.PartialAsync("~/Areas/Instructor/Views/Courses/_CourseWorkflowActions.cshtml", new CourseWorkflowActionsViewModel(Model.CourseId, Model.Status, "curriculum"))
+</div>
+@if (ViewData["ReviewReadiness"] is IReadOnlyList<string> missing) { @await Html.PartialAsync("~/Areas/Instructor/Views/Courses/_CourseReviewReadiness.cshtml", missing) }
+
+@if (!editable)
+{
+  <div class="alert alert-warning" role="status">
+    This course is <strong>@Model.Status</strong>.
+    @if (Model.HasLearnerHistory) { <span>Curriculum changes are protected because this course has enrollment or order history.</span> }
+    else { <span>Withdraw the submission or unpublish the course to edit.</span> }
+  </div>
+}
+
+@if (editable && Model.Hints.Count > 0)
+{
+  <ul class="small text-muted list-unstyled mb-3" aria-label="Curriculum readiness">
+    @foreach (var hint in Model.Hints)
+    {
+      <li><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>@hint</li>
+    }
+  </ul>
+}
+
+<div id="curriculum-status" class="small mb-2" role="status" aria-live="polite"></div>
+
+<div class="eh-curriculum-notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Organize sections and lessons using the reorder handles or move buttons. Changes require an editable non-public course without learner or order history.</div>
+<div class="eh-curriculum-summary"><strong>@Model.Sections.Count sections / @Model.LessonCount lessons</strong><span>@Model.TotalDurationLabel total</span></div>
+
+<div data-curriculum-root data-save-url="@Url.Action("SaveLayout", new { courseId = Model.CourseId })">
+  @Html.AntiForgeryToken()
+  <ol id="sections" class="list-unstyled eh-section-list">
+    @foreach (var section in Model.Sections)
+    {
+      @await Html.PartialAsync("_SectionCard", section)
+    }
+  </ol>
+
+  @if (Model.Sections.Count == 0)
+  {
+    <div class="eh-curriculum-empty"><i class="fa-solid fa-book-open" aria-hidden="true"></i><h2 class="h6">No sections yet</h2><p class="text-muted mb-0">@(editable ? "Add a new section to start building your curriculum." : "This course has no curriculum yet.")</p></div>
+  }
+</div>
+
+@if (editable)
+{
+  <details class="eh-disclosure eh-add-section"><summary class="btn btn-outline-secondary w-100">+ Add New Section</summary>
+  <form asp-action="AddSection" asp-route-courseId="@Model.CourseId" method="post" class="card card-body mt-3 mb-4 eh-i-section-form" data-eh-loading novalidate>
+    <div class="row g-3 align-items-end"><div class="col-md-8">
+      <label class="form-label" for="new-section-title">New section title</label>
+      <input id="new-section-title" name="title" type="text" class="form-control" maxlength="256" required />
+    </div>
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i> Add section</button>
+    </div></div>
+  </form>
+  </details>
+}
+
+<div class="eh-course-workflow-bar mt-4">
+  @await Html.PartialAsync("~/Areas/Instructor/Views/Courses/_CourseWorkflowActions.cshtml", new CourseWorkflowActionsViewModel(Model.CourseId, Model.Status, "curriculum"))
+</div>
+</div>
+
+@section Scripts {
+  <script src="~/js/modules/curriculum-builder.js" asp-append-version="true"></script>
+  <script src="~/js/modules/bulk-lesson-video.js" asp-append-version="true" defer></script>
+}

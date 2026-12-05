@@ -1,0 +1,34 @@
+@model EduHub.Web.ViewModels.Instructor.LessonFormViewModel
+@{
+    var p = ViewData["IdPrefix"]?.ToString() ?? "lesson";
+}
+
+<div class="row g-2">
+  <div class="col-md-8">
+    <label class="form-label" for="@(p)-title">Lesson title</label>
+    <input id="@(p)-title" name="Title" type="text" class="form-control" maxlength="256" required value="@Model.Title" />
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="@(p)-minutes">Minutes</label>
+    <input id="@(p)-minutes" name="DurationMinutes" type="number" class="form-control" min="0" max="720" required value="@Model.DurationMinutes" />
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="@(p)-seconds">Seconds</label>
+    <input id="@(p)-seconds" name="DurationSeconds" type="number" class="form-control" min="0" max="59" required value="@Model.DurationSeconds" />
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="@(p)-description">Description</label>
+    <textarea id="@(p)-description" name="Description" class="form-control" rows="3" maxlength="5000">@Model.Description</textarea>
+  </div>
+  <div class="col-md-8">
+    <label class="form-label" for="@(p)-video">Video URL (https)</label>
+    <input id="@(p)-video" name="VideoUrl" type="url" class="form-control" maxlength="2048" value="@Model.VideoUrl" placeholder="https://" />
+  </div>
+  <div class="col-md-4 d-flex align-items-end">
+    <div class="form-check mb-2">
+      <input id="@(p)-preview" name="IsFreePreview" type="checkbox" value="true" class="form-check-input" @(Model.IsFreePreview ? "checked" : null) />
+      <input name="IsFreePreview" type="hidden" value="false" />
+      <label class="form-check-label" for="@(p)-preview">Free preview</label>
+    </div>
+  </div>
+</div>

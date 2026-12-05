@@ -1,0 +1,4 @@
+@using EduHub.Data.Entities
+@model CourseStatus
+@{ var label = Model == CourseStatus.PendingApproval ? "Pending Approval" : Model.ToString(); }
+<span class="eh-ui2-status eh-ui2-status-@Model.ToString().ToLowerInvariant()"><span aria-hidden="true">●</span> @label</span>

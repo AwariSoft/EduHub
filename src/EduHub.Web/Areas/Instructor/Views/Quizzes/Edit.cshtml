@@ -1,0 +1,46 @@
+@model EduHub.Services.Quizzes.QuizEditor
+@{
+    ViewData["Title"] = Model.SectionId.HasValue ? "Section-end quiz" : "Final course quiz";
+    var quiz = Model.Quiz;
+}
+<nav><a asp-controller="Curriculum" asp-action="Index" asp-route-courseId="@Model.CourseId">Course curriculum</a> / @Model.CourseTitle</nav>
+<h1>@ViewData["Title"]</h1>
+@if (!Model.Editable) { <p>This quiz is read-only.</p> }
+<form class="card p-3 mb-3" asp-action="Save" asp-route-courseId="@Model.CourseId" asp-route-sectionId="@Model.SectionId" method="post">
+    <fieldset disabled="@(!Model.Editable)">
+        <label class="form-label" for="title">Quiz title</label><input class="form-control" id="title" name="title" maxlength="160" value="@quiz?.Title" required />
+        <label class="form-label mt-2" for="threshold">Passing score (%)</label><input class="form-control" type="number" id="threshold" name="threshold" min="1" max="100" value="@(quiz?.PassingScorePercent ?? 70)" required />
+        <label class="my-3"><input name="required" type="checkbox" value="true" checked="@(quiz?.IsRequired ?? true)" /> Required for course completion</label>
+        <div><button class="btn btn-primary">Save quiz</button></div>
+    </fieldset>
+</form>
+@if (quiz != null)
+{
+    <h2>Questions</h2>
+    @if (quiz.Questions.Count == 0) { <p>Add a question to make this quiz available to students.</p> }
+    @foreach (var question in quiz.Questions)
+    {
+        <section class="card p-3 mb-2"><strong>@question.Text</strong><small>@question.Type · @question.Points points</small>
+            <ul>@foreach (var option in question.Options) { <li>@option.Text @(option.IsCorrect ? "(correct)" : "")</li> }</ul>
+            <p>@question.Explanation</p>
+            @if (Model.Editable) {
+                <form asp-action="Question" asp-route-courseId="@Model.CourseId" asp-route-sectionId="@Model.SectionId" method="post">
+                    <button class="btn btn-outline-danger" name="removeId" value="@question.Id">Remove question</button>
+                </form>
+            }
+        </section>
+    }
+    @if (Model.Editable) {
+        <form class="card p-3 mt-3" asp-action="Question" asp-route-courseId="@Model.CourseId" asp-route-sectionId="@Model.SectionId" method="post">
+            <h3>Add question</h3>
+            <label>Type<select class="form-select" name="kind"><option value="MultipleChoice">Multiple choice</option><option value="TrueFalse">True or false</option><option value="FillInBlank">Fill in the blank</option></select></label>
+            <label>Question<textarea class="form-control" name="prompt" maxlength="2000" required></textarea></label>
+            <label>Choices or accepted written answers, one per line<textarea class="form-control" name="choices"></textarea></label>
+            <small>True or false uses two fixed choices, True (1) and False (2).</small>
+            <label>Correct choice number (choice questions)<input class="form-control" type="number" name="correctChoice" min="1" max="20" value="1" /></label>
+            <label>Points<input class="form-control" type="number" name="points" min="1" max="100" value="1" required /></label>
+            <label>Explanation shown after submission<textarea class="form-control" name="explanation" maxlength="2000" required></textarea></label>
+            <div><button class="btn btn-primary mt-3">Add question</button></div>
+        </form>
+    }
+}

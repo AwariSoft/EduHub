@@ -1,0 +1,21 @@
+@model EduHub.Web.ViewModels.Announcements.AnnouncementEditViewModel
+@{
+    ViewData["Title"] = "Edit announcement";
+}
+
+<h1 class="h3 mb-3">Edit announcement</h1>
+
+<form asp-action="Update" asp-route-courseId="@Model.CourseId" asp-route-announcementId="@Model.AnnouncementId" method="post" class="card card-body" data-eh-loading novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="edit-title">Title</label>
+    <input id="edit-title" name="title" type="text" class="form-control" maxlength="256" required value="@Model.Title" />
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="edit-body">Message</label>
+    <textarea id="edit-body" name="body" class="form-control" rows="6" maxlength="5000" required>@Model.Body</textarea>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Save changes</button>
+    <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>

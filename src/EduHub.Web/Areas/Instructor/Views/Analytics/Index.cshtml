@@ -1,0 +1,7 @@
+@using EduHub.Services.Courses
+@model InstructorAnalyticsDto
+@{ViewData["Title"]="Course Analytics";}
+@section Styles { <link rel="stylesheet" href="~/css/eduhub-analytics.css" asp-append-version="true" /> }
+<div class="eh-an"><header><h1>Course Analytics</h1><p>Understand your teaching performance, revenue, and student success.</p></header>
+<partial name="~/Areas/Instructor/Views/Analytics/_AnalyticsPanels.cshtml" model="Model" />
+<footer>Learn Today. Build Tomorrow. · <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="faq">Need help? Visit the Help Center ↗</a></footer></div>

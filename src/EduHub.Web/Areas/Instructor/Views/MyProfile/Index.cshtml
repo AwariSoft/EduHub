@@ -1,0 +1,61 @@
+@using EduHub.Web.ViewModels.Instructor
+@model InstructorPersonalProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    var p = Model.Saved!;
+    var parts = p.DisplayName.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length == 0 ? "U" : string.Concat(parts.Take(2).Select(x => char.ToUpperInvariant(x[0])));
+    var avatarUrl = Url.Action("Index", "Avatar", new { area = "" });
+}
+@section Styles { <link rel="stylesheet" href="~/css/eduhub-my-profile.css" asp-append-version="true" /> }
+<div class="eh-mp">
+    <header class="mb-4"><h1>My Profile</h1><p>Introduce yourself and help students get to know their instructor.</p></header>
+    <div class="eh-mp-grid">
+        <form method="post" asp-action="Index" enctype="multipart/form-data" id="instructor-profile-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <section class="eh-mp-card mb-4">
+                <h2>Personal Information</h2>
+                <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
+                    <div class="eh-mp-avatar" data-avatar><span>@initials</span>@if(p.HasAvatar){<img src="@avatarUrl" alt="" />}</div>
+                    <div class="flex-grow-1">
+                        <label for="Picture" class="btn btn-outline-secondary">@(p.HasAvatar ? "Replace Picture" : "Upload Picture")</label>
+                        <input asp-for="Picture" type="file" accept=".jpg,.jpeg,.png" class="visually-hidden" />
+                        <p class="small mt-2 mb-1">JPG or PNG · Max 2 MB. Initials are shown until you add a picture.</p>
+                        <span asp-validation-for="Picture" class="text-danger small"></span><span id="picture-error" class="text-danger small" role="alert"></span>
+                        @if (p.HasAvatar) { <div class="form-check"><input asp-for="RemovePicture" class="form-check-input" /><label asp-for="RemovePicture" class="form-check-label">Remove picture when saving</label></div> }
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6"><label asp-for="DisplayName" class="form-label">Full Name *</label><input asp-for="DisplayName" class="form-control" maxlength="200" required /><span asp-validation-for="DisplayName" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label for="profile-email" class="form-label">Email Address *</label><div class="eh-mp-email"><img src="~/images/instructor-profile/mail.svg" alt="" /><input id="profile-email" value="@p.Email" class="form-control" readonly /></div><small>Email is managed separately for account security.</small></div>
+                </div>
+                <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" maxlength="160" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+                <div class="mb-3"><label asp-for="Bio" class="form-label"></label><textarea asp-for="Bio" class="form-control" rows="5" maxlength="2000"></textarea><span asp-validation-for="Bio" class="text-danger small"></span></div>
+                <div><label asp-for="Expertise" class="form-label"></label><input asp-for="Expertise" class="form-control" maxlength="500" /><small>Separate skills with commas. These are shown in your profile preview.</small><span asp-validation-for="Expertise" class="text-danger small"></span></div>
+            </section>
+            <section class="eh-mp-card mb-4">
+                <h2>Social Media Links</h2><p>Optional · Help students discover more of your work.</p>
+                <div class="mb-3"><label asp-for="Website" class="form-label"></label><input asp-for="Website" type="url" class="form-control" maxlength="512" placeholder="https://" /><span asp-validation-for="Website" class="text-danger small"></span></div>
+                <div class="mb-3"><label asp-for="LinkedIn" class="form-label"></label><input asp-for="LinkedIn" type="url" class="form-control" maxlength="512" placeholder="https://" /><span asp-validation-for="LinkedIn" class="text-danger small"></span></div>
+                <div><label asp-for="GitHub" class="form-label"></label><input asp-for="GitHub" type="url" class="form-control" maxlength="512" placeholder="https://" /><span asp-validation-for="GitHub" class="text-danger small"></span></div>
+            </section>
+            <div class="eh-mp-actions"><button type="submit" class="btn btn-primary">Save Changes</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+        </form>
+        <aside class="eh-mp-card eh-mp-preview" aria-label="Instructor profile preview">
+            <h2>Public instructor preview</h2><p>Preview your profile information. Public catalog integration is pending.</p>
+            <div class="eh-mp-avatar mb-3" data-avatar><span>@initials</span>@if(p.HasAvatar){<img src="@avatarUrl" alt="" />}</div>
+            <h3 id="preview-name">@Model.DisplayName</h3><p id="preview-title">@Model.Title</p><div id="preview-bio" class="eh-mp-bio mb-3">@Model.Bio</div>
+            <div id="preview-skills" class="d-flex flex-wrap gap-2 mb-3">
+                @foreach(var skill in (Model.Expertise ?? "").Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)) { <span class="eh-mp-skill">@skill</span> }
+            </div>
+            <p>@p.Published published courses · @p.Enrollments course enrollments with access</p>
+            <div class="eh-mp-links" id="preview-links">
+                @if(EduHub.Services.Profiles.InstructorPersonalProfileService.ValidLink(Model.Website) && !string.IsNullOrWhiteSpace(Model.Website)){<a href="@Model.Website" rel="noopener noreferrer" target="_blank">Website</a>}
+                @if(EduHub.Services.Profiles.InstructorPersonalProfileService.ValidLink(Model.LinkedIn) && !string.IsNullOrWhiteSpace(Model.LinkedIn)){<a href="@Model.LinkedIn" rel="noopener noreferrer" target="_blank">LinkedIn</a>}
+                @if(EduHub.Services.Profiles.InstructorPersonalProfileService.ValidLink(Model.GitHub) && !string.IsNullOrWhiteSpace(Model.GitHub)){<a href="@Model.GitHub" rel="noopener noreferrer" target="_blank">GitHub</a>}
+            </div>
+        </aside>
+    </div>
+    <footer>Learn Today. Build Tomorrow. · <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="faq">Need help? Visit the Help Center ↗</a></footer>
+</div>
+@section Scripts { <script src="~/js/modules/instructor-profile.js" asp-append-version="true" defer></script> }
