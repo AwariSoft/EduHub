@@ -1,0 +1,14 @@
+@model EduHub.Web.Areas.Admin.Controllers.ManagedUser
+@{ ViewData["Title"] = "User Details"; var action = Model.Active ? "Deactivate" : "Reactivate"; }
+<a class="eh-admin-back" asp-action="Index">← Back to User Management</a><header class="eh-admin-heading"><h1>User Details</h1><p>Review account identity and control sign-in access.</p></header><div class="eh-admin-user-grid"><section class="card eh-admin-card"><h2>User identity</h2><span class="eh-admin-avatar eh-admin-avatar-lg">@(string.Concat(Model.Name.Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x=>char.ToUpperInvariant(x[0]))))</span><h3>@Model.Name</h3><p class="eh-admin-muted">@Model.Email</p><span class="eh-admin-status" data-status="@(Model.Active ? "Active" : "Inactive")">@(Model.Active ? "Active" : "Inactive")</span><small>USR-@Model.Id · Registered @Model.Created.ToString("MMM d, yyyy")</small></section><div>
+<div class="card eh-admin-card mb-3"><h2>Account information</h2>
+    <dl class="mb-0"><dt>Full name</dt><dd>@Model.Name</dd><dt>Registration date</dt><dd>@Model.Created.ToString("dd MMM yyyy HH:mm") UTC</dd><dt>Email</dt><dd>@Model.Email</dd><dt>Role</dt><dd>@(Model.Instructor ? "Instructor" : "Student")</dd><dt>Status</dt><dd>@(Model.Active ? "Active" : "Inactive")</dd><dt>Enrollments</dt><dd>@Model.Enrollments</dd><dt>Courses</dt><dd>@Model.Courses</dd></dl>
+</div>
+<details id="account-access" class="card eh-admin-card"><summary>@action account</summary><p class="eh-admin-muted mt-2">Account access changes do not delete historical records.</p>
+    <form asp-action="Access" asp-route-id="@Model.Id" method="post" class="mt-3">
+        <label for="reason">Reason</label><textarea name="reason" id="reason" class="form-control my-2" maxlength="1000" required></textarea>
+        <button class="btn btn-outline-primary" name="active" value="@((!Model.Active).ToString())">Confirm @action.ToLowerInvariant()</button>
+    </form>
+</details>
+
+</div></div><aside class="eh-admin-notice mt-4"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div><strong>User records are retained</strong><p class="mb-0">Activation and deactivation change account access only.</p></div></aside>

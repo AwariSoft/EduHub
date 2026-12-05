@@ -1,0 +1,18 @@
+@model EduHub.Web.Areas.Admin.Controllers.PaymentDetails
+@{ ViewData["Title"]="Payment Details"; var order=Model.Order; }
+<a class="eh-admin-back" asp-action="Index">← Back to Payments</a><header class="eh-admin-heading"><h1>Payment Details</h1><p>A complete record of the original transaction and confirmed refunds.</p></header><aside class="eh-admin-notice mb-4"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div>Refunds are reconciled from Stripe confirmations. Historical order amounts and course snapshots are retained.</div></aside><div class="eh-admin-duo mb-4">
+<section class="card eh-admin-card mb-3"><h2>Original payment record</h2><strong>@order.Receipt</strong>
+    <dl class="mb-0"><dt>Original order date</dt><dd>@order.Created.ToString("dd MMM yyyy HH:mm") UTC</dd><dt>Status</dt><dd><span class="eh-admin-status" data-status="@order.Status">@order.Status</span></dd><dt>Order total</dt><dd>@order.Currency @order.Total.ToString("0.00")</dd><dt>Refunded</dt><dd>@order.Currency @order.Refunded.ToString("0.00")</dd>
+    @if(order.Paid is DateTime paid) { <dt>Paid at</dt><dd>@paid.ToString("dd MMM yyyy HH:mm") UTC</dd> }
+    @if(Model.ProviderReference is string reference) { <dt>Stripe payment reference</dt><dd style="overflow-wrap:anywhere">@reference</dd> }
+    </dl>
+    @if(order.Paid != null && order.Total>order.Refunded && !string.IsNullOrEmpty(Model.ProviderReference))
+    { <p>Use the payment reference in Stripe Dashboard to issue a refund. This record updates when Stripe confirms the refund.</p><a href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer">Open Stripe Dashboard</a> }
+</section><section class="card eh-admin-card"><h2>Student information</h2><div class="eh-admin-identity"><span class="eh-admin-avatar">@(string.Concat(order.Student.Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x=>char.ToUpperInvariant(x[0]))))</span><div><strong>@order.Student</strong><small class="d-block">@order.StudentEmail</small></div></div><dl><dt>Student account</dt><dd>USR-@order.StudentId</dd></dl></section></div>
+<section class="card eh-admin-card mb-3"><h2>Course information</h2><p class="eh-admin-muted">Purchased items from the original order</p>
+@foreach(var item in Model.Items) { <p><strong>@item.Title</strong><br />@order.Currency @item.Amount.ToString("0.00") · Platform fee @item.Commission.ToString("0.00") · Instructor earnings @item.Earnings.ToString("0.00")</p> }
+</section>
+<section class="card eh-admin-card"><h2 class="h5">Refund history</h2>
+@if(Model.Refunds.Count==0) { <p>No confirmed refunds.</p> }
+@foreach(var refund in Model.Refunds) { <p style="overflow-wrap:anywhere">@refund.Reference · @order.Currency @refund.Amount.ToString("0.00") · @refund.Date.ToString("dd MMM yyyy")</p> }
+</section>

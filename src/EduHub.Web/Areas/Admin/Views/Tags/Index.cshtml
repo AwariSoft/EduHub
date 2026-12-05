@@ -1,0 +1,19 @@
+@model List<EduHub.Data.Entities.Tag>
+@{ ViewData["Title"]="Tags"; }
+<a asp-controller="Categories" asp-action="Index">Categories</a>
+<h1>Tags</h1>
+<form method="get" class="d-flex flex-wrap gap-2 my-3">
+    <input class="form-control w-auto" aria-label="Search tags" name="q" value="@ViewData["Search"]" /><button class="btn btn-outline-primary">Search</button>
+</form>
+<form asp-action="Save" method="post" class="card p-3 mb-3">
+    <label for="new-tag">New tag</label><input class="form-control my-2" required maxlength="64" id="new-tag" name="name" />
+    <div><button class="btn btn-primary">Create tag</button></div>
+</form>
+@if(Model.Count==0) { <p>No tags found.</p> }
+@foreach(var tag in Model)
+{
+    <form asp-action="Save" asp-route-id="@tag.TagId" method="post" class="card p-3 mb-2">
+        <label for="tag-@tag.TagId">Tag name</label><input class="form-control my-2" id="tag-@tag.TagId" name="name" value="@tag.Name" maxlength="64" required />
+        <div><button class="btn btn-outline-primary">Save tag</button></div>
+    </form>
+}
