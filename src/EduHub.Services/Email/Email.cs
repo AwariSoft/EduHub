@@ -7,7 +7,10 @@ using MimeKit;
 
 namespace EduHub.Services.Email;
 
-public sealed record EmailMessage(string To, string Subject, string HtmlBody);
+public sealed record EmailMessage(string To, string Subject, string HtmlBody)
+{
+    public string? TextBody { get; init; }
+}
 
 public interface IEmailSender
 {
@@ -27,6 +30,8 @@ public class EmailOptions
     public string? Password { get; set; }
     public string FromAddress { get; set; } = "no-reply@eduhub.local";
     public string FromName { get; set; } = "EduHub";
+    // Optional trusted HTTPS origin for account links. Empty retains the request origin.
+    public string? PublicBaseUrl { get; set; }
     public string FileDirectory { get; set; } = "App_Data/outbox";
 }
 
@@ -38,7 +43,7 @@ internal static class MimeFactory
         mime.From.Add(new MailboxAddress(o.FromName, o.FromAddress));
         mime.To.Add(MailboxAddress.Parse(m.To));
         mime.Subject = m.Subject;
-        mime.Body = new BodyBuilder { HtmlBody = m.HtmlBody }.ToMessageBody();
+        mime.Body = new BodyBuilder { HtmlBody = m.HtmlBody, TextBody = m.TextBody }.ToMessageBody();
         return mime;
     }
 }

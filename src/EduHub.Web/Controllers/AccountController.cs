@@ -1,5 +1,7 @@
 using EduHub.Services;
 using EduHub.Services.Accounts;
+using EduHub.Services.Email;
+using Microsoft.Extensions.Options;
 using EduHub.Web.Infrastructure;
 using EduHub.Web.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +15,13 @@ public class AccountController : Controller
     private const string GenericLoginError = "Invalid email or password.";
     private readonly IAccountService _accounts;
 
-    public AccountController(IAccountService accounts) => _accounts = accounts;
+    private readonly EmailOptions _emailOptions;
+
+    public AccountController(IAccountService accounts, IOptions<EmailOptions> emailOptions)
+    {
+        _accounts = accounts;
+        _emailOptions = emailOptions.Value;
+    }
 
     // ---- Register ----
     [HttpGet, AllowAnonymous]
@@ -157,8 +165,25 @@ public class AccountController : Controller
     public IActionResult AccessDenied() => View();
 
     private string ConfirmLink(int userId, string token) =>
-        Url.Action(nameof(ConfirmEmail), "Account", new { userId, token }, Request.Scheme)!;
+        AccountEmailLink(nameof(ConfirmEmail), userId, token);
 
     private string ResetLink(int userId, string token) =>
-        Url.Action(nameof(ResetPassword), "Account", new { userId, token }, Request.Scheme)!;
+        AccountEmailLink(nameof(ResetPassword), userId, token);
+
+    private string AccountEmailLink(string action, int userId, string token)
+    {
+        var configured = _emailOptions.PublicBaseUrl;
+        if (string.IsNullOrWhiteSpace(configured))
+            return Url.Action(action, "Account", new { userId, token }, Request.Scheme)!;
+
+        if (!Uri.TryCreate(configured, UriKind.Absolute, out var origin) ||
+            origin.Scheme != Uri.UriSchemeHttps || origin.IsLoopback ||
+            !string.IsNullOrEmpty(origin.UserInfo) || origin.AbsolutePath != "/" ||
+            !string.IsNullOrEmpty(origin.Query) || !string.IsNullOrEmpty(origin.Fragment))
+            throw new InvalidOperationException("Email:PublicBaseUrl must be a public HTTPS origin without a path, query or fragment.");
+
+        var path = Url.Action(action, "Account", new { userId, token })
+            ?? throw new InvalidOperationException("Could not generate account email route.");
+        return new Uri(origin, path).AbsoluteUri;
+    }
 }
