@@ -21,9 +21,9 @@ public sealed class CourseThumbnailsController(ApplicationDbContext db, ICurrent
             (admin || (c.InstructorProfile.User.IsActive && c.InstructorProfile.ApprovalStatus == InstructorApprovalStatus.Approved &&
               (c.Status == CourseStatus.Published || (instructor && c.InstructorProfileId == userId)))))
             .Select(c => c.ThumbnailPath).SingleOrDefaultAsync(ct);
-        var path = storage.Resolve(key);
-        if (path is null || !System.IO.File.Exists(path)) return NotFound();
+        var stream = await storage.OpenReadAsync(key, ct);
+        if (stream is null) return NotFound();
         Response.Headers["X-Content-Type-Options"] = "nosniff";
-        return PhysicalFile(path, "image/png");
+        return File(stream, "image/png");
     }
 }

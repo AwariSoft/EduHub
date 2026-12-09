@@ -153,13 +153,13 @@ public class CoursesController : InstructorAreaController
         }
         catch (ValidationException ex)
         {
-            _thumbnails.DiscardUncommitted(key);
+            await _thumbnails.DiscardUncommittedAsync(key);
             ModelState.AddModelError(string.Empty, ex.Message);
             return View("Edit", vm);
         }
         catch (ForbiddenException)
         {
-            _thumbnails.DiscardUncommitted(key);
+            await _thumbnails.DiscardUncommittedAsync(key);
             return Forbid();
         }
     }
@@ -224,24 +224,24 @@ public class CoursesController : InstructorAreaController
         }
         catch (NotFoundException)
         {
-            _thumbnails.DiscardUncommitted(key);
+            await _thumbnails.DiscardUncommittedAsync(key);
             return NotFound();
         }
         catch (ForbiddenException ex)
         {
-            _thumbnails.DiscardUncommitted(key);
+            await _thumbnails.DiscardUncommittedAsync(key);
             ModelState.AddModelError(string.Empty, ex.Message);
             return View(vm);
         }
         catch (ConflictException ex)
         {
-            _thumbnails.DiscardUncommitted(key);
+            await _thumbnails.DiscardUncommittedAsync(key);
             ModelState.AddModelError(string.Empty, ex.Message);
             return View(vm);
         }
         catch (ValidationException ex)
         {
-            _thumbnails.DiscardUncommitted(key);
+            await _thumbnails.DiscardUncommittedAsync(key);
             ModelState.AddModelError(string.Empty, ex.Message);
             return View(vm);
         }
