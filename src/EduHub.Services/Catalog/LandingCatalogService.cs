@@ -9,7 +9,7 @@ namespace EduHub.Services.Catalog;
 // R03: public landing-page discovery. Full catalog/course detail is a separate recovery task (R05).
 public sealed record LandingCategoryDto(int Id, string Name);
 public sealed record LandingCourseDto(int Id, string Title, string Category, string Instructor, CourseLevel Level,
-    decimal Price, decimal Rating, int ReviewCount, int Lessons, int DurationSeconds);
+    decimal Price, decimal Rating, int ReviewCount, int Lessons, int DurationSeconds, bool HasThumbnail = false);
 public sealed record LandingCatalogDto(IReadOnlyList<LandingCategoryDto> Categories,
     IReadOnlyList<LandingCourseDto> Courses, string Search, int? CategoryId, bool FreeOnly,
     int Page, int TotalPages, int Matches, int PublishedCourses, int ActiveStudents, string Currency)
@@ -58,7 +58,8 @@ public sealed class LandingCatalogService(ApplicationDbContext db, IOptions<Comm
             .Select(c => new LandingCourseDto(c.CourseId, c.Title, c.Category.Name,
                 c.InstructorProfile.User.DisplayName, c.Level, c.Price, c.AverageRating, c.ReviewCount,
                 c.Sections.SelectMany(s => s.Lessons).Count(),
-                c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationSeconds) ?? 0))
+                c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationSeconds) ?? 0,
+                c.ThumbnailPath != null && c.ThumbnailPath.StartsWith("thumb-")))
             .ToListAsync(ct);
         var activeStudents = await db.StudentProfiles.AsNoTracking().CountAsync(s => s.User.IsActive, ct);
         return new(categories, courses, term, categoryId, freeOnly, page, totalPages, matches,

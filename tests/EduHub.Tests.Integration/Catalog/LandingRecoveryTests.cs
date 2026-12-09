@@ -34,6 +34,7 @@ public sealed class LandingRecoveryTests(EduHubWebFactory factory) : IClassFixtu
                 InstructorProfileId = owner, CategoryId = category.CategoryId, Code = "R03-" + name,
                 Slug = "r03-" + name, Title = "R03 " + name, Description = "R03 search fixture", Price = 25m,
                 Status = status, IsDeleted = deleted, CreatedAtUtc = now, UpdatedAtUtc = now,
+                ThumbnailPath = name == "visible" ? "thumb-0123456789abcdef0123456789abcdef.png" : null,
                 PublishedAtUtc = status == CourseStatus.Published ? now : null
             };
             db.Courses.AddRange(Make(approved, "visible", CourseStatus.Published),
@@ -46,6 +47,14 @@ public sealed class LandingRecoveryTests(EduHubWebFactory factory) : IClassFixtu
         var course = Assert.Single(result.Courses);
         Assert.Equal("R03 visible", course.Title);
         Assert.Equal(25m, course.Price);
+        Assert.True(course.HasThumbnail);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false
+        });
+        var html = await client.GetStringAsync("/?q=R03%20search%20fixture");
+        Assert.Contains($"/course-thumbnails/{course.Id}", html);
+        Assert.Contains("eh-live-course-photo", html);
         Assert.Equal(1, result.Matches);
         var free = await factory.QueryAsync(sp => sp.GetRequiredService<ILandingCatalogService>()
             .GetAsync("R03 search fixture", null, true, 1));

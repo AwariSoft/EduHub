@@ -109,7 +109,14 @@
           @foreach (var course in catalog.Courses)
           {
             <article class="eh-landing-course">
-              <div class="eh-landing-artwork eh-live-course-cover"><span>@course.Category</span><img src="~/images/eduhub-brand.svg" alt="" /><small>EduHub course</small></div>
+              @if (course.HasThumbnail)
+              {
+                <div class="eh-live-course-photo"><img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = course.Id })" alt="" loading="lazy" /></div>
+              }
+              else
+              {
+                <div class="eh-landing-artwork eh-live-course-cover"><span>@course.Category</span><img src="~/images/eduhub-brand.svg" alt="" /><small>EduHub course</small></div>
+              }
               <div class="eh-landing-course-info">
                 <div class="d-flex align-items-center justify-content-between gap-2"><span class="eh-eyebrow">@course.Category</span><small>@course.Level</small></div>
                 <h3>@course.Title</h3><div class="eh-course-instructor">@course.Instructor</div>
