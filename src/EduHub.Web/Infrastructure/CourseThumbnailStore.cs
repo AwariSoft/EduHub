@@ -1,14 +1,33 @@
 using System.ComponentModel.DataAnnotations;
+using Azure;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using EduHub.Services.Courses;
 using SkiaSharp;
 
 namespace EduHub.Web.Infrastructure;
 
-/// <summary>Local, private course thumbnail files. Never store a user filename or raw upload.</summary>
-public sealed class CourseThumbnailStore(IWebHostEnvironment environment, IConfiguration configuration)
+/// <summary>Private course thumbnails (local filesystem or Azure Blob). Never store a user filename or raw upload.</summary>
+public sealed class CourseThumbnailStore(IWebHostEnvironment environment, IConfiguration configuration, IServiceProvider? services = null)
 {
     public const int MaxBytes = 5 * 1024 * 1024;
     public const int MaxRequestBytes = MaxBytes + 256 * 1024;
+    private bool UseAzure => (configuration["CourseThumbnails:Provider"] ?? "Local").Trim().ToUpperInvariant() switch
+    {
+        "LOCAL" => false,
+        "AZUREBLOB" => true,
+        _ => throw new InvalidOperationException("CourseThumbnails:Provider must be Local or AzureBlob.")
+    };
+
+    private readonly Lazy<BlobContainerClient> _container = new(() =>
+    {
+        var name = configuration["CourseThumbnails:Container"] ?? "thumbnails";
+        if (name.Length < 3 || name.Length > 63 || !System.Text.RegularExpressions.Regex.IsMatch(name, "^[a-z0-9]+(?:-[a-z0-9]+)*$"))
+            throw new InvalidOperationException("Invalid CourseThumbnails:Container name.");
+        return (services ?? throw new InvalidOperationException("Azure thumbnail storage requires DI."))
+            .GetRequiredService<BlobServiceClient>().GetBlobContainerClient(name);
+    });
+
     private string Root
     {
         get
@@ -32,10 +51,40 @@ public sealed class CourseThumbnailStore(IWebHostEnvironment environment, IConfi
         return Path.Combine(Root, key!);
     }
 
-    public void DiscardUncommitted(string? key)
+    public async Task<Stream?> OpenReadAsync(string? key, CancellationToken ct)
+    {
+        if (!CourseThumbnailKey.IsValid(key)) return null;
+        if (UseAzure)
+        {
+            try
+            {
+                var response = await _container.Value.GetBlobClient(key!).DownloadStreamingAsync(new BlobDownloadOptions(), ct);
+                return response.Value.Content;
+            }
+            catch (RequestFailedException ex) when (ex.Status == 404 && ex.ErrorCode == "BlobNotFound") { return null; }
+        }
+        try { return new FileStream(Resolve(key)!, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 81920, true); }
+        catch (FileNotFoundException) { return null; }
+        catch (DirectoryNotFoundException) { return null; }
+    }
+
+    // Only call for a freshly generated key whose database write is known to have failed.
+    public async Task DiscardUncommittedAsync(string? key)
     {
         if (!CourseThumbnailKey.IsValid(key)) return;
-        try { File.Delete(Resolve(key)!); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        try
+        {
+            if (UseAzure)
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                await _container.Value.GetBlobClient(key!).DeleteIfExistsAsync(cancellationToken: timeout.Token);
+            }
+            else File.Delete(Resolve(key)!);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or RequestFailedException or OperationCanceledException)
+        {
+            services?.GetService<ILogger<CourseThumbnailStore>>()?.LogWarning("Could not clean up an uncommitted thumbnail; retained for maintenance.");
+        }
     }
 
     public async Task<string> SaveAsync(IFormFile file, CancellationToken ct)
@@ -73,6 +122,24 @@ public sealed class CourseThumbnailStore(IWebHostEnvironment environment, IConfi
         if (encoded is null || encoded.Size <= 0 || encoded.Size > 24 * 1024 * 1024)
             throw new ValidationException("The decoded image is too large. Try a smaller image.");
         var key = CourseThumbnailKey.New();
+        if (UseAzure)
+        {
+            using var output = new MemoryStream(encoded.ToArray(), writable: false);
+            try
+            {
+                await _container.Value.GetBlobClient(key).UploadAsync(output, new BlobUploadOptions
+                {
+                    HttpHeaders = new BlobHttpHeaders { ContentType = "image/png" },
+                    Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All }
+                }, ct);
+            }
+            catch (RequestFailedException ex)
+            {
+                // No cleanup on an ambiguous upload outcome or collision. Never delete another blob.
+                throw new IOException("Thumbnail storage upload failed.", ex);
+            }
+            return key;
+        }
         var path = Resolve(key)!;
         Directory.CreateDirectory(Root);
         var created = false;
@@ -86,7 +153,7 @@ public sealed class CourseThumbnailStore(IWebHostEnvironment environment, IConfi
         catch
         {
             // Unique path; never delete a currently referenced image on replacement.
-            if (created) DiscardUncommitted(key);
+            if (created) await DiscardUncommittedAsync(key);
             throw;
         }
         return key;
