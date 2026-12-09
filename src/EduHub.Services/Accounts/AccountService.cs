@@ -174,10 +174,7 @@ public class AccountService : IAccountService
         var token = Encode(await _users.GeneratePasswordResetTokenAsync(user));
         try
         {
-            await _email.SendAsync(new EmailMessage(
-                user.Email!,
-                "Reset your EduHub password",
-                Templates.Reset(user.DisplayName, resetLink(user.Id, token))), ct);
+            await _email.SendAsync(Templates.Reset(user.Email!, user.DisplayName, resetLink(user.Id, token)), ct);
         }
         catch (Exception ex)
         {
@@ -290,10 +287,7 @@ public class AccountService : IAccountService
         try
         {
             var token = Encode(await _users.GenerateEmailConfirmationTokenAsync(user));
-            await _email.SendAsync(new EmailMessage(
-                user.Email!,
-                "Confirm your EduHub account",
-                Templates.Confirm(user.DisplayName, link(user.Id, token))), ct);
+            await _email.SendAsync(Templates.Confirm(user.Email!, user.DisplayName, link(user.Id, token)), ct);
         }
         catch (Exception ex)
         {
@@ -331,13 +325,44 @@ public class AccountService : IAccountService
 
 internal static class Templates
 {
-    public static string Confirm(string name, string link) =>
-        $"<p>Hello {System.Net.WebUtility.HtmlEncode(name)},</p>" +
-        $"<p>Confirm your email to activate your EduHub account:</p><p><a href=\"{System.Net.WebUtility.HtmlEncode(link)}\">Confirm email</a></p>" +
-        "<p>This link expires in 3 days. If you did not sign up, ignore this email.</p>";
+    public static EmailMessage Confirm(string to, string name, string link) => Build(
+        to, name, link, "Confirm your EduHub account", "Verify your email address",
+        "Welcome to EduHub. Confirm your email address to activate your account.",
+        "Confirm email", "This link expires in 3 days. If you did not sign up, ignore this email.");
 
-    public static string Reset(string name, string link) =>
-        $"<p>Hello {System.Net.WebUtility.HtmlEncode(name)},</p>" +
-        $"<p>Use the link below to choose a new password:</p><p><a href=\"{System.Net.WebUtility.HtmlEncode(link)}\">Reset password</a></p>" +
-        "<p>This link expires in 1 hour. If you did not request this, ignore this email.</p>";
+    public static EmailMessage Reset(string to, string name, string link) => Build(
+        to, name, link, "Reset your EduHub password", "Reset your password",
+        "We received a request to reset your EduHub password. Use the link below to choose a new password.",
+        "Reset password", "This link expires in 1 hour. If you did not request this, ignore this email.");
+
+    private static EmailMessage Build(string to, string name, string link, string subject,
+        string heading, string introduction, string action, string notice)
+    {
+        if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && !(uri.IsLoopback && uri.Scheme == Uri.UriSchemeHttp)) ||
+            !string.IsNullOrEmpty(uri.UserInfo))
+            throw new InvalidOperationException("Invalid account email action URL.");
+
+        string H(string value) => System.Net.WebUtility.HtmlEncode(value);
+        var html = $"""
+            <!doctype html>
+            <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+            <body style="margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#0f172a;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;"><tr><td align="center" style="padding:24px 12px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
+            <tr><td style="padding:28px;font-size:24px;font-weight:bold;border-bottom:1px solid #e2e8f0;">Edu<span style="color:#2563eb;">Hub</span></td></tr>
+            <tr><td style="padding:28px;font-size:16px;line-height:1.6;">
+            <h1 style="font-size:24px;line-height:1.3;margin:0 0 20px;">{H(heading)}</h1>
+            <p>Hello {H(name)},</p><p>{H(introduction)}</p>
+            <p style="margin:24px 0;"><a href="{H(link)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:6px;">{H(action)}</a></p>
+            <p style="font-size:14px;color:#475569;">{H(notice)}</p>
+            <p>Best regards,<br>The EduHub Team</p>
+            </td></tr><tr><td style="padding:20px 28px;border-top:1px solid #e2e8f0;font-size:13px;color:#475569;">EduHub &middot; Learn Today. Build Tomorrow.</td></tr>
+            </table></td></tr></table></body></html>
+            """;
+        return new EmailMessage(to, subject, html)
+        {
+            TextBody = $"Hello {name},\n\n{introduction}\n\n{action}: {link}\n\n{notice}\n\nBest regards,\nThe EduHub Team\nLearn Today. Build Tomorrow."
+        };
+    }
 }
