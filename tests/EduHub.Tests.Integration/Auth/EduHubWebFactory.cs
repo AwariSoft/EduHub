@@ -46,6 +46,7 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("Email:Provider", "File");
         builder.UseSetting("Email:FileDirectory", _mailDirectory);
+        builder.UseSetting("CourseThumbnails:Provider", "Local");
         builder.UseSetting("CourseThumbnails:Root", Path.Combine(_mailDirectory, "thumbnails"));
         // Tests issue many requests from one IP; the rate limiter is covered by its own configuration.
         builder.UseSetting("RateLimiting:PermitLimit", "10000");

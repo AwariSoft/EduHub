@@ -302,6 +302,28 @@
 .eh-landing[data-design-preview=true] .eh-invitation{min-height:443px}
 .eh-landing[data-design-preview=true] .eh-landing-footer{min-height:393px}
 
+.eh-landing .eh-live-course-photo {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.eh-landing .eh-live-course-photo > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    object-position: center;
+}
+
 @media(max-width:1199.98px){
   .eh-landing-container { width: calc(100% - 80px); }
   .eh-landing .eh-landing-links { gap: 20px; }
