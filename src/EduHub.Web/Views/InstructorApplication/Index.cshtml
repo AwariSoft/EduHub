@@ -1,0 +1,163 @@
+@model EduHub.Web.ViewModels.Instructor.InstructorApplicationPage
+@using EduHub.Data.Entities
+@using EduHub.Services.InstructorVerification
+@{
+    ViewData["Title"] = "Instructor application";
+    var app = Model.Workspace.Application;
+    var draft = app?.Status == InstructorApplicationStatus.Draft;
+    var editable = draft && User.IsInRole("Student") && !Model.Workspace.LegacyApproved;
+    var steps = new[] { "Professional profile", "Qualifications", "Supporting evidence", "Review and submit" };
+    string StatusName(InstructorApplicationStatus status) => status switch {
+        InstructorApplicationStatus.UnderReview => "Under review",
+        InstructorApplicationStatus.ChangesRequired => "Changes required",
+        _ => status.ToString()
+    };
+    string ScanName(InstructorDocumentScanStatus status) => status switch {
+        InstructorDocumentScanStatus.Clean => "Security scan passed",
+        InstructorDocumentScanStatus.Rejected => "Rejected — remove and replace",
+        _ => "Awaiting security scan"
+    };
+}
+<div class="mx-auto" style="max-width: 900px">
+  <header class="mb-4">
+    @if (User.IsInRole("Student")) { <a asp-area="Student" asp-controller="Dashboard" asp-action="Index" class="small">← Student workspace</a> }
+    <p class="text-primary fw-semibold small mt-3 mb-1">TEACH ON EDUHUB</p>
+    <h1 class="h2">Instructor application</h1>
+    <p class="text-secondary">Demonstrate your expertise and teaching skills. Instructor privileges are granted only after administrative approval.</p>
+  </header>
+  @if (TempData["ApplicationError"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+  @if (Model.Workspace.LegacyApproved && app is null)
+  {
+    <section class="card p-4"><h2 class="h5">Already approved</h2><p class="mb-0">Your existing instructor approval remains valid. No new application is required.</p></section>
+  }
+  else if (app is null)
+  {
+    <section class="card p-4">
+      <h2 class="h5">Start your professional application</h2>
+      @if (Model.Workspace.LegacyPending) { <div class="alert alert-info">Your previous application requires the new qualifications and supporting evidence before it can be reviewed.</div> }
+      <p>Prepare a professional biography, qualifications, CV (PDF), portfolio link and a 5–10 minute teaching demonstration. Certificates are optional.</p>
+      <p>Documents are private and are subject to security scanning. Do not include national IDs, financial information or unrelated personal data.</p>
+      @if (User.IsInRole("Student")) { <form asp-action="Start" method="post"><input type="hidden" name="applicationId" value="0" /><button type="submit" class="btn btn-primary">Start application</button></form> }
+    </section>
+  }
+  else
+  {
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <span class="fw-semibold">Application revision @app.Revision</span><span class="badge rounded-pill bg-light text-dark border">@StatusName(app.Status)</span>
+    </div>
+    @if (editable)
+    {
+      <nav aria-label="Application steps" class="mb-4">
+        <ol class="row g-2 list-unstyled">
+          @for (var i = 1; i <= 4; i++)
+          {
+            <li class="col-6 col-md-3"><a asp-action="Index" asp-route-step="@i" aria-current="@(i == Model.Step ? "step" : null)" class="d-block rounded border p-3 text-decoration-none @(i == Model.Step ? "border-primary bg-primary text-white" : "bg-white text-dark")"><strong>@i.</strong> @steps[i - 1]</a></li>
+          }
+        </ol>
+      </nav>
+      <p class="small text-secondary">Save each step before navigating away. You can return to your draft at any time.</p>
+      @if (Model.Step <= 3)
+      {
+        <section class="card p-3 p-md-4 mb-3">
+          <h2 class="h5 mb-3">@steps[Model.Step - 1]</h2>
+          <form asp-action="Save" method="post">
+            <input type="hidden" name="applicationId" value="@Model.ApplicationId" />
+            <input type="hidden" name="version" value="@Model.Version" />
+            <input type="hidden" name="step" value="@Model.Step" />
+            @if (Model.Step == 1)
+            {
+              <div class="mb-3"><label asp-for="Input.ProfessionalTitle" class="form-label">Professional title *</label><input asp-for="Input.ProfessionalTitle" class="form-control" maxlength="160" /></div>
+              <div class="mb-3"><label asp-for="Input.Expertise" class="form-label">Areas of expertise *</label><textarea asp-for="Input.Expertise" class="form-control" rows="2" maxlength="500"></textarea></div>
+              <div class="mb-3"><label asp-for="Input.YearsOfExperience" class="form-label">Years of professional experience (0–80)</label><input asp-for="Input.YearsOfExperience" class="form-control" min="0" max="80" /></div>
+              <div class="mb-3"><label asp-for="Input.Bio" class="form-label">Professional biography *</label><textarea asp-for="Input.Bio" class="form-control" rows="6" maxlength="2000" aria-describedby="bio-help"></textarea><div id="bio-help" class="form-text">200–2,000 characters required for submission.</div></div>
+            }
+            else if (Model.Step == 2)
+            {
+              <div class="mb-3"><label asp-for="Input.Education" class="form-label">Educational background *</label><textarea asp-for="Input.Education" class="form-control" rows="3" maxlength="2000"></textarea><div class="form-text">Formal degrees are not mandatory. Describe relevant training or self-directed learning.</div></div>
+              <div class="mb-3"><label asp-for="Input.ProfessionalExperience" class="form-label">Professional experience *</label><textarea asp-for="Input.ProfessionalExperience" class="form-control" rows="4" maxlength="2000"></textarea></div>
+              <div class="mb-3"><label asp-for="Input.TeachingExperience" class="form-label">Teaching experience *</label><textarea asp-for="Input.TeachingExperience" class="form-control" rows="3" maxlength="2000"></textarea><div class="form-text">If you have no prior teaching experience, say so.</div></div>
+              <div class="mb-3"><label asp-for="Input.TeachingLanguages" class="form-label">Teaching languages *</label><input asp-for="Input.TeachingLanguages" class="form-control" maxlength="256" /></div>
+            }
+            else
+            {
+              <div class="mb-3"><label asp-for="Input.EvidenceUrl" class="form-label">Portfolio / professional evidence URL *</label><input asp-for="Input.EvidenceUrl" type="url" class="form-control" maxlength="512" placeholder="https://..." /></div>
+              <div class="mb-3"><label asp-for="Input.TeachingDemoUrl" class="form-label">Teaching demonstration URL *</label><input asp-for="Input.TeachingDemoUrl" type="url" class="form-control" maxlength="512" placeholder="https://..." /><div class="form-text">Share a 5–10 minute video accessible to the reviewer, for example an unlisted video. Do not include sensitive information.</div></div>
+              <p class="small text-secondary">Save these links before using the document forms below.</p>
+            }
+            <p class="small text-secondary">* Required for final submission; incomplete drafts may be saved.</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-between">
+              @if (Model.Step > 1) { <a class="btn btn-outline-secondary" asp-action="Index" asp-route-step="@(Model.Step - 1)">Previous</a> }
+              <button type="submit" class="btn btn-primary ms-auto">Save and continue</button>
+            </div>
+          </form>
+        </section>
+      }
+      @if (Model.Step == 3)
+      {
+        <section class="card p-3 p-md-4 mb-3">
+          <h2 class="h5">Private supporting documents</h2>
+          <p>One CV (PDF) is required. Up to five certificates (PDF, PNG, JPEG) are optional. Maximum 5 MiB per file.</p>
+          @if (!Model.Workspace.DocumentsEnabled) { <div class="alert alert-warning">Document uploads are currently disabled.</div> }
+          else if (!Model.Workspace.ScannerConfigured) { <div class="alert alert-warning">Security scanning is not configured. Uploads remain pending and submission is blocked.</div> }
+          @foreach (var doc in Model.Workspace.Documents)
+          {
+            <div class="border rounded p-3 mb-2">
+              <div class="text-break fw-semibold">@doc.OriginalFileName</div><div class="small text-secondary">@doc.DocumentType · @((doc.SizeBytes / 1024.0).ToString("N1")) KiB · @ScanName(doc.ScanStatus)</div>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                @if (Model.Workspace.DocumentsEnabled)
+                {
+                  @if (doc.ScanStatus == InstructorDocumentScanStatus.PendingScan) { <form asp-action="Refresh" method="post"><input type="hidden" name="documentId" value="@doc.Id" /><button class="btn btn-sm btn-outline-primary">Refresh scan</button></form> }
+                  @if (doc.ScanStatus == InstructorDocumentScanStatus.Clean && Model.Workspace.ScannerConfigured) { <a asp-action="Download" asp-route-documentId="@doc.Id" class="btn btn-sm btn-outline-primary">Download</a> }
+                  <form asp-action="Remove" method="post"><input type="hidden" name="documentId" value="@doc.Id" /><button class="btn btn-sm btn-outline-danger">Remove</button></form>
+                }
+              </div>
+            </div>
+          }
+          @if (Model.Workspace.DocumentsEnabled)
+          {
+            @if (!Model.Workspace.Documents.Any(d => d.DocumentType == InstructorDocumentType.Resume))
+            {
+              <form asp-action="Upload" method="post" enctype="multipart/form-data" class="border rounded p-3 mb-3"><input type="hidden" name="applicationId" value="@app.Id" /><input type="hidden" name="type" value="Resume" /><label for="resume" class="form-label fw-semibold">CV / Résumé *</label><input id="resume" name="file" type="file" accept=".pdf" required class="form-control mb-2" /><button class="btn btn-outline-primary">Upload CV</button></form>
+            }
+            @if (Model.Workspace.Documents.Count(d => d.DocumentType == InstructorDocumentType.Certificate) < 5)
+            {
+              <form asp-action="Upload" method="post" enctype="multipart/form-data" class="border rounded p-3"><input type="hidden" name="applicationId" value="@app.Id" /><input type="hidden" name="type" value="Certificate" /><label for="certificate" class="form-label fw-semibold">Professional certificate (optional)</label><input id="certificate" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" required class="form-control mb-2" /><button class="btn btn-outline-primary">Upload certificate</button></form>
+            }
+          }
+        </section>
+      }
+    }
+    @if (!editable || Model.Step == 4)
+    {
+      <section class="card p-3 p-md-4 mb-3">
+        <h2 class="h5">@(editable ? "Review your application" : "Application details")</h2>
+        @if (app.Status is InstructorApplicationStatus.Submitted or InstructorApplicationStatus.UnderReview) { <div class="alert alert-info">Your submitted application is read-only while awaiting review. You retain your Student privileges.</div> }
+        @if (Model.Workspace.DecisionReason is string reason) { <div class="alert alert-info text-break"><strong>Decision feedback:</strong> @reason</div> }
+        <dl class="row mb-0 text-break">
+          @foreach (var field in new (string Label, string Value)[] { ("Professional title", app.ProfessionalTitle), ("Biography", app.Bio), ("Expertise", app.Expertise), ("Experience (years)", app.YearsOfExperience.ToString()), ("Education", app.Education), ("Professional experience", app.ProfessionalExperience), ("Teaching experience", app.TeachingExperience), ("Teaching languages", app.TeachingLanguages), ("Professional evidence URL", app.EvidenceUrl), ("Teaching demonstration URL", app.TeachingDemoUrl) })
+          { <dt class="col-md-4">@field.Label</dt><dd class="col-md-8" style="white-space:pre-wrap">@(string.IsNullOrWhiteSpace(field.Value) ? "Not provided" : field.Value)</dd> }
+        </dl>
+        <h3 class="h6 mt-3">Supporting evidence</h3>
+        @if (Model.Workspace.Documents.Count == 0) { <p>No documents uploaded.</p> }
+        @foreach (var doc in Model.Workspace.Documents)
+        { <div class="d-flex flex-wrap justify-content-between gap-2 border-bottom py-2"><span class="text-break">@doc.OriginalFileName — @ScanName(doc.ScanStatus)</span>@if (doc.ScanStatus == InstructorDocumentScanStatus.Clean && Model.Workspace.ScannerConfigured) { <a asp-action="Download" asp-route-documentId="@doc.Id">Download</a> }</div> }
+        @if (editable)
+        {
+          <form asp-action="Submit" method="post" class="mt-4">
+            <input type="hidden" name="applicationId" value="@app.Id" /><input type="hidden" name="version" value="@Model.Version" />
+            <h3 class="h6">Instructor declaration</h3>
+            <p>I declare that the qualifications and evidence provided are accurate and authentic, that I have permission to share them, and that EduHub may review them for the purpose of assessing this application. I will teach only using content I own or am authorized to use.</p>
+            <div class="form-check mb-3"><input id="acceptTerms" name="acceptTerms" value="true" type="checkbox" required class="form-check-input" /><label for="acceptTerms" class="form-check-label">I accept the instructor declaration (@(InstructorApplicationService.TermsVersion)).</label></div>
+            @if (!Model.Workspace.ScannerConfigured) { <p class="text-warning-emphasis">Submission requires enabled document scanning.</p> }
+            <button class="btn btn-primary" type="submit" disabled="@(!Model.Workspace.ScannerConfigured)">Submit application</button>
+          </form>
+        }
+        else if (User.IsInRole("Student") && !Model.Workspace.LegacyApproved && app.Status is (InstructorApplicationStatus.ChangesRequired or InstructorApplicationStatus.Rejected))
+        {
+          <form asp-action="Start" method="post" class="mt-3"><input type="hidden" name="applicationId" value="@app.Id" /><input type="hidden" name="version" value="@Model.Version" /><p>Start a new revision. Qualifications are copied, but documents and declaration must be submitted again.</p><button class="btn btn-primary">Create new revision</button></form>
+        }
+      </section>
+    }
+    <section class="card p-3 p-md-4 mb-4"><h2 class="h5">Application history</h2><ul class="list-group list-group-flush">@foreach (var revision in Model.Workspace.History) { <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-2"><span>Revision @revision.Revision · @StatusName(revision.Status)</span><small class="text-secondary">@revision.UpdatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</small></li> }</ul></section>
+  }
+</div>

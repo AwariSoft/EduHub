@@ -8,6 +8,8 @@ using EduHub.Services.Exceptions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using EduHub.Services.InstructorVerification;
 
 namespace EduHub.Services.Profiles;
 
@@ -49,9 +51,10 @@ public class ProfileService : IProfileService
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
     private readonly ILogger<ProfileService> _logger;
+    private readonly IOptions<InstructorApplicationOptions> _verification;
 
     public ProfileService(ApplicationDbContext db, UserManager<ApplicationUser> users, IUnitOfWork uow,
-        ICurrentUser currentUser, IClock clock, ILogger<ProfileService> logger)
+        ICurrentUser currentUser, IClock clock, ILogger<ProfileService> logger, IOptions<InstructorApplicationOptions> verification)
     {
         _db = db;
         _users = users;
@@ -59,6 +62,7 @@ public class ProfileService : IProfileService
         _currentUser = currentUser;
         _clock = clock;
         _logger = logger;
+        _verification = verification;
     }
 
     public async Task<ProfileDto> GetAsync(int userId, CancellationToken ct = default)
@@ -123,6 +127,7 @@ public class ProfileService : IProfileService
 
     public async Task<AccountResult> ApplyToTeachAsync(string? bio, CancellationToken ct = default)
     {
+        if (_verification.Value.Enabled) return AccountResult.Fail("Use the instructor verification application.");
         if (!_currentUser.IsAuthenticated || _currentUser.UserId is not int userId)
         {
             throw new ForbiddenException();
@@ -174,6 +179,7 @@ public class ProfileService : IProfileService
 
     public async Task ApproveInstructorAsync(int userId, CancellationToken ct = default)
     {
+        if (_verification.Value.Enabled) throw new ConflictException("Legacy instructor decisions are disabled.");
         RequireAdmin();
         await _uow.BeginTransactionAsync(ct);
         try
@@ -207,6 +213,7 @@ public class ProfileService : IProfileService
 
     public async Task RejectInstructorAsync(int userId, CancellationToken ct = default)
     {
+        if (_verification.Value.Enabled) throw new ConflictException("Legacy instructor decisions are disabled.");
         RequireAdmin();
         var now = _clock.UtcNow;
         var changed = await _db.InstructorProfiles

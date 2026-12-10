@@ -1,4 +1,5 @@
 using EduHub.Services.Abstractions;
+using EduHub.Services.InstructorVerification;
 using EduHub.Services.Exceptions;
 using EduHub.Services.Profiles;
 using EduHub.Web.ViewModels.Account;
@@ -96,11 +97,13 @@ public class ProfileController : Controller
     }
 
     [HttpGet]
-    public IActionResult ApplyToTeach() => View(new ApplyToTeachViewModel());
+    public IActionResult ApplyToTeach([FromServices] InstructorApplicationService applications) =>
+        applications.Enabled ? RedirectToAction("Index", "InstructorApplication") : View(new ApplyToTeachViewModel());
 
     [HttpPost]
-    public async Task<IActionResult> ApplyToTeach(ApplyToTeachViewModel vm, CancellationToken ct)
+    public async Task<IActionResult> ApplyToTeach(ApplyToTeachViewModel vm, [FromServices] InstructorApplicationService applications, CancellationToken ct)
     {
+        if (applications.Enabled) return RedirectToAction("Index", "InstructorApplication");
         if (!ModelState.IsValid) return View(vm);
         var result = await _profiles.ApplyToTeachAsync(vm.Bio, ct);
         if (!result.Succeeded)

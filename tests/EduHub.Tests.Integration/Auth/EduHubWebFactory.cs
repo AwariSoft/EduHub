@@ -25,6 +25,8 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
 
     public string ConnectionString { get; }
     public RecordingMediaStorage Media { get; } = new();
+    public bool InstructorVerificationEnabled { get; init; }
+    public IInstructorDocumentStorage? InstructorEvidenceStorage { get; init; }
     public FakePaymentGateway PaymentGateway { get; } = new();
     private readonly string _mailDirectory;
 
@@ -47,6 +49,9 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
         builder.UseSetting("Email:Provider", "File");
         builder.UseSetting("Email:FileDirectory", _mailDirectory);
         builder.UseSetting("Email:PublicBaseUrl", "");
+        builder.UseSetting("InstructorVerification:Enabled", InstructorVerificationEnabled ? "true" : "false");
+        builder.UseSetting("InstructorDocuments:Enabled", InstructorEvidenceStorage is null ? "false" : "true");
+        builder.UseSetting("InstructorDocuments:TrustDefenderIndexTags", InstructorEvidenceStorage is null ? "false" : "true");
         builder.UseSetting("CourseThumbnails:Provider", "Local");
         builder.UseSetting("CourseThumbnails:Root", Path.Combine(_mailDirectory, "thumbnails"));
         // Tests issue many requests from one IP; the rate limiter is covered by its own configuration.
@@ -64,6 +69,7 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IMediaStorage>(Media);
+            if (InstructorEvidenceStorage is { } evidence) services.AddSingleton<IInstructorDocumentStorage>(evidence);
             // Registered after the production IPaymentGateway, so this instance is the one resolved.
             services.AddSingleton<IPaymentGateway>(PaymentGateway);
         });

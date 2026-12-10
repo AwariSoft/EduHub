@@ -1,5 +1,6 @@
 @model EduHub.Services.Profiles.ProfileDto
 @using EduHub.Services.Catalog
+@inject Microsoft.Extensions.Options.IOptions<EduHub.Services.InstructorVerification.InstructorApplicationOptions> Verification
 @using EduHub.Services.Certificates
 @using EduHub.Services.Learning
 @{
@@ -38,6 +39,22 @@
       else { <div class="eh-student-library-head"><span>Course</span><span>Progress</span><span>Status</span></div>@foreach (var course in library) { <a class="eh-student-library-row" data-eh-item="@(course.CourseCompleted ? "completed" : course.Started ? "progress" : "new")" asp-controller="Learning" asp-action="Course" asp-route-courseId="@course.Id"><span class="eh-student-course-row"><span class="eh-student-thumb">@if (course.HasThumbnail) { <img src="@Url.Action("Show", "CourseThumbnails", new { area = "", id = course.Id })" alt="" loading="lazy" /> } else { <i class="fa-solid fa-book-open" aria-hidden="true"></i> }</span><span><strong>@course.Title</strong>@if (!string.IsNullOrEmpty(course.Instructor)) { <small class="d-block">@course.Instructor</small> }</span></span><span><small>@course.Percent%</small><progress value="@course.Percent" max="100" aria-label="Course progress">@course.Percent%</progress></span><span class="eh-student-status">@State(course)</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a> }<p class="p-3 mb-0" data-eh-no-results hidden>No courses in this category.</p> }
     </div></section>
   </div>
-  <section class="eh-student-card eh-student-teach"><h2>Teach on EduHub</h2>@switch (Model.InstructorApplication) { case EduHub.Services.Profiles.ApplicationStatus.Pending: <p>Your instructor application is pending review.</p> break; case EduHub.Services.Profiles.ApplicationStatus.Rejected: <p>Your instructor application was not approved.</p> break; default: <a asp-area="" asp-controller="Profile" asp-action="ApplyToTeach">Apply to become an instructor</a> break; }</section>
+  <section class="eh-student-card eh-student-teach">
+    <h2>Teach on EduHub</h2>
+    @if (Verification.Value.Enabled)
+    {
+      <p>Submit your qualifications and track your instructor application.</p>
+      <a asp-area="" asp-controller="InstructorApplication" asp-action="Index">Instructor application</a>
+    }
+    else
+    {
+      switch (Model.InstructorApplication)
+      {
+        case EduHub.Services.Profiles.ApplicationStatus.Pending: <p>Your instructor application is pending review.</p> break;
+        case EduHub.Services.Profiles.ApplicationStatus.Rejected: <p>Your instructor application was not approved.</p> break;
+        default: <a asp-area="" asp-controller="Profile" asp-action="ApplyToTeach">Apply to become an instructor</a> break;
+      }
+    }
+  </section>
 </div>
 @section Scripts { <script src="~/js/modules/student-ui-recovery.js" asp-append-version="true" defer></script> }
