@@ -674,6 +674,198 @@ namespace EduHub.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EduHub.Data.Entities.InstructorApplication", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicantUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DecidedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Education")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("EvidenceUrl")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("Expertise")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ProfessionalExperience")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ProfessionalTitle")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<DateTime?>("ReviewStartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SubmittedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TeachingDemoUrl")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("TeachingExperience")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("TeachingLanguages")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("TermsAcceptedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TermsVersion")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("YearsOfExperience")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicantUserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_InstructorApplication_ActiveApplicant")
+                        .HasFilter("[Status] IN (0, 1, 2, 3)");
+
+                    b.HasIndex("ApplicantUserId", "Revision")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "SubmittedAtUtc");
+
+                    b.ToTable("InstructorApplication", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_InstructorApplication_Experience", "[YearsOfExperience] BETWEEN 0 AND 80");
+
+                            t.HasCheckConstraint("CK_InstructorApplication_Lifecycle", "([Status] = 0 AND [SubmittedAtUtc] IS NULL AND [ReviewStartedAtUtc] IS NULL AND [DecidedAtUtc] IS NULL) OR ([Status] = 1 AND [SubmittedAtUtc] IS NOT NULL AND [ReviewStartedAtUtc] IS NULL AND [DecidedAtUtc] IS NULL) OR ([Status] = 2 AND [SubmittedAtUtc] IS NOT NULL AND [ReviewStartedAtUtc] IS NOT NULL AND [DecidedAtUtc] IS NULL) OR ([Status] IN (3,4,5,6) AND [SubmittedAtUtc] IS NOT NULL AND [ReviewStartedAtUtc] IS NOT NULL AND [DecidedAtUtc] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_InstructorApplication_Revision", "[Revision] > 0");
+
+                            t.HasCheckConstraint("CK_InstructorApplication_Status", "[Status] BETWEEN 0 AND 6");
+
+                            t.HasCheckConstraint("CK_InstructorApplication_Terms", "([TermsVersion] IS NULL AND [TermsAcceptedAtUtc] IS NULL) OR ([TermsVersion] IS NOT NULL AND [TermsAcceptedAtUtc] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_InstructorApplication_Timestamps", "[UpdatedAtUtc] >= [CreatedAtUtc] AND ([TermsAcceptedAtUtc] IS NULL OR ([TermsAcceptedAtUtc] >= [CreatedAtUtc] AND [TermsAcceptedAtUtc] <= [UpdatedAtUtc])) AND ([SubmittedAtUtc] IS NULL OR ([SubmittedAtUtc] >= [CreatedAtUtc] AND [SubmittedAtUtc] <= [UpdatedAtUtc])) AND ([ReviewStartedAtUtc] IS NULL OR ([ReviewStartedAtUtc] >= [SubmittedAtUtc] AND [ReviewStartedAtUtc] <= [UpdatedAtUtc])) AND ([DecidedAtUtc] IS NULL OR ([DecidedAtUtc] >= [ReviewStartedAtUtc] AND [DecidedAtUtc] <= [UpdatedAtUtc]))");
+                        });
+                });
+
+            modelBuilder.Entity("EduHub.Data.Entities.InstructorDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BlobName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("DocumentType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("ScanStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ScannedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UploadedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_InstructorDocument_Resume")
+                        .HasFilter("[DocumentType] = 0");
+
+                    b.HasIndex("BlobName")
+                        .IsUnique();
+
+                    b.HasIndex("ApplicationId", "DocumentType");
+
+                    b.ToTable("InstructorDocument", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_InstructorDocument_ContentType", "([DocumentType] = 0 AND [ContentType] = 'application/pdf') OR ([DocumentType] = 1 AND [ContentType] IN ('application/pdf','image/jpeg','image/png'))");
+
+                            t.HasCheckConstraint("CK_InstructorDocument_Scan", "([ScanStatus] = 0 AND [ScannedAtUtc] IS NULL) OR ([ScanStatus] IN (1,2) AND [ScannedAtUtc] IS NOT NULL AND [ScannedAtUtc] >= [UploadedAtUtc])");
+
+                            t.HasCheckConstraint("CK_InstructorDocument_Size", "[SizeBytes] BETWEEN 1 AND 5242880");
+
+                            t.HasCheckConstraint("CK_InstructorDocument_Type", "[DocumentType] IN (0,1)");
+                        });
+                });
+
             modelBuilder.Entity("EduHub.Data.Entities.InstructorProfile", b =>
                 {
                     b.Property<int>("InstructorProfileId")
@@ -724,6 +916,68 @@ namespace EduHub.Data.Migrations
                     b.HasKey("InstructorProfileId");
 
                     b.ToTable("InstructorProfiles");
+                });
+
+            modelBuilder.Entity("EduHub.Data.Entities.InstructorReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompletenessScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Decision")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("EvidenceVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ExperienceScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PortfolioScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QualificationsScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("ReviewedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReviewerUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeachingScore")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId")
+                        .IsUnique();
+
+                    b.HasIndex("ReviewerUserId");
+
+                    b.ToTable("InstructorReview", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_InstructorReview_Approval", "[Decision] <> 0 OR ([EvidenceVerified] = 1 AND [TeachingScore] >= 20 AND ([ExperienceScore]+[QualificationsScore]+[PortfolioScore]+[TeachingScore]+[CompletenessScore]) >= 75)");
+
+                            t.HasCheckConstraint("CK_InstructorReview_Decision", "[Decision] BETWEEN 0 AND 2");
+
+                            t.HasCheckConstraint("CK_InstructorReview_Reason", "LEN(LTRIM(RTRIM([Reason]))) > 0");
+
+                            t.HasCheckConstraint("CK_InstructorReview_Scores", "[ExperienceScore] BETWEEN 0 AND 20 AND [QualificationsScore] BETWEEN 0 AND 15 AND [PortfolioScore] BETWEEN 0 AND 25 AND [TeachingScore] BETWEEN 0 AND 30 AND [CompletenessScore] BETWEEN 0 AND 10");
+                        });
                 });
 
             modelBuilder.Entity("EduHub.Data.Entities.LearningPath", b =>
@@ -2226,6 +2480,24 @@ namespace EduHub.Data.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("EduHub.Data.Entities.InstructorApplication", b =>
+                {
+                    b.HasOne("EduHub.Data.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicantUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EduHub.Data.Entities.InstructorDocument", b =>
+                {
+                    b.HasOne("EduHub.Data.Entities.InstructorApplication", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EduHub.Data.Entities.InstructorProfile", b =>
                 {
                     b.HasOne("EduHub.Data.Entities.ApplicationUser", "User")
@@ -2235,6 +2507,21 @@ namespace EduHub.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("EduHub.Data.Entities.InstructorReview", b =>
+                {
+                    b.HasOne("EduHub.Data.Entities.InstructorApplication", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("EduHub.Data.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EduHub.Data.Entities.LearningPathCourse", b =>

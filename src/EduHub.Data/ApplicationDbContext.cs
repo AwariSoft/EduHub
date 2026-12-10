@@ -18,6 +18,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
         modelBuilder.ApplyConfiguration(new ApplicationUserConfiguration());
         modelBuilder.ApplyConfiguration(new StudentProfileConfiguration());
         modelBuilder.ApplyConfiguration(new InstructorProfileConfiguration());
+        modelBuilder.ApplyConfiguration(new InstructorApplicationConfiguration());
+        modelBuilder.ApplyConfiguration(new InstructorDocumentConfiguration());
+        modelBuilder.ApplyConfiguration(new InstructorReviewConfiguration());
         modelBuilder.ApplyConfiguration(new CategoryConfiguration());
         modelBuilder.ApplyConfiguration(new TagConfiguration());
         modelBuilder.ApplyConfiguration(new CourseTagConfiguration());
@@ -126,6 +129,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<ApplicationUser> ApplicationUsers => Set<ApplicationUser>();
     public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
     public DbSet<InstructorProfile> InstructorProfiles => Set<InstructorProfile>();
+    public DbSet<InstructorApplication> InstructorApplications => Set<InstructorApplication>();
+    public DbSet<InstructorDocument> InstructorDocuments => Set<InstructorDocument>();
+    public DbSet<InstructorReview> InstructorReviews => Set<InstructorReview>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<CourseTag> CourseTags => Set<CourseTag>();
