@@ -48,6 +48,7 @@ public static class DependencyInjection
                 "Media storage is not configured. Set Media:ConnectionString (development) or Media:AccountUri (production).");
         });
         services.AddSingleton<IMediaStorage, AzureBlobMediaStorage>();
+        services.AddSingleton<IInstructorDocumentStorage, AzureInstructorDocumentStorage>();
 
         return services;
     }

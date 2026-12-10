@@ -134,6 +134,14 @@ public sealed class InstructorApplication
 
     public void EnsureDraft() => RequireStatus(InstructorApplicationStatus.Draft);
 
+    // Evidence writes must participate in the same application concurrency boundary as submission.
+    public void TouchDraft(DateTime now)
+    {
+        EnsureDraft();
+        RequireTime(now);
+        UpdatedAtUtc = now;
+    }
+
     private void EnsureComplete(IReadOnlyCollection<InstructorDocument> documents)
     {
         if (Id <= 0 || ProfessionalTitle.Length == 0 || Bio.Length < 200 || Expertise.Length == 0 ||

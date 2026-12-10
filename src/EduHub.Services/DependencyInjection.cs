@@ -40,6 +40,9 @@ public static class DependencyInjection
 
         services.AddSingleton<IClock, Abstractions.SystemClock>();
         services.AddScoped<IAccountService, AccountService>();
+        services.AddOptions<InstructorVerification.InstructorDocumentOptions>()
+            .Configure(o => configuration.GetSection(InstructorVerification.InstructorDocumentOptions.Section).Bind(o));
+        services.AddScoped<InstructorVerification.InstructorDocumentService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<CourseOverviewService>();
