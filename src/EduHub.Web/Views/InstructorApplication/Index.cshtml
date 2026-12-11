@@ -106,7 +106,7 @@
               <div class="d-flex flex-wrap gap-2 mt-2">
                 @if (Model.Workspace.DocumentsEnabled)
                 {
-                  @if (doc.ScanStatus == InstructorDocumentScanStatus.PendingScan) { <form asp-action="Refresh" method="post"><input type="hidden" name="documentId" value="@doc.Id" /><button class="btn btn-sm btn-outline-primary">Refresh scan</button></form> }
+                  @if (doc.ScanStatus != InstructorDocumentScanStatus.Rejected && Model.Workspace.ScannerConfigured) { <form asp-action="Refresh" method="post"><input type="hidden" name="documentId" value="@doc.Id" /><button class="btn btn-sm btn-outline-primary">Refresh scan</button></form> }
                   @if (doc.ScanStatus == InstructorDocumentScanStatus.Clean && Model.Workspace.ScannerConfigured) { <a asp-action="Download" asp-route-documentId="@doc.Id" class="btn btn-sm btn-outline-primary">Download</a> }
                   <form asp-action="Remove" method="post"><input type="hidden" name="documentId" value="@doc.Id" /><button class="btn btn-sm btn-outline-danger">Remove</button></form>
                 }

@@ -55,7 +55,7 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
         builder.UseSetting("Email:PublicBaseUrl", EmailPublicBaseUrl);
         builder.UseSetting("InstructorVerification:Enabled", InstructorVerificationEnabled ? "true" : "false");
         builder.UseSetting("InstructorDocuments:Enabled", InstructorEvidenceStorage is null ? "false" : "true");
-        builder.UseSetting("InstructorDocuments:TrustDefenderIndexTags", InstructorEvidenceStorage is null ? "false" : "true");
+        builder.UseSetting("InstructorDocuments:UseSignedScanReceipts", InstructorEvidenceStorage is null ? "false" : "true");
         builder.UseSetting("CourseThumbnails:Provider", "Local");
         builder.UseSetting("CourseThumbnails:Root", Path.Combine(_mailDirectory, "thumbnails"));
         // Tests issue many requests from one IP; the rate limiter is covered by its own configuration.

@@ -43,15 +43,4 @@ public sealed class InstructorDocumentValidationTests
         Assert.Equal(InstructorDocument.MaxBytes, (await InstructorDocumentValidation.ReadBoundedAsync(exact)).LongLength);
     }
 
-    [Theory]
-    [InlineData("No threats found", DocumentScanVerdict.Clean)]
-    [InlineData("Malicious", DocumentScanVerdict.Rejected)]
-    [InlineData("Not scanned", DocumentScanVerdict.Pending)]
-    [InlineData("Error", DocumentScanVerdict.Pending)]
-    [InlineData(null, DocumentScanVerdict.Pending)]
-    [InlineData("unknown", DocumentScanVerdict.Pending)]
-    public void Defender_scan_tag_mapping_fails_closed(string? value, DocumentScanVerdict expected)
-    {
-        Assert.Equal(expected, AzureInstructorDocumentStorage.InterpretScanTag(value));
-    }
 }

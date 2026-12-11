@@ -49,7 +49,7 @@ public sealed class InstructorApplicationService(ApplicationDbContext db, ICurre
         }
         return new(app, history, evidence, reason, profile?.ApprovalStatus == InstructorApprovalStatus.Pending,
             profile?.ApprovalStatus == InstructorApprovalStatus.Approved, documentOptions.Value.Enabled,
-            documentOptions.Value.Enabled && documentOptions.Value.TrustDefenderIndexTags);
+            documents.ScannerConfigured);
     }
 
     public async Task StartAsync(int applicationId, string? version, CancellationToken ct = default)

@@ -6,10 +6,10 @@
 
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
-    <PackageReference Include="Azure.Identity" Version="1.14.2" Aliases="AzureIdentitySdk" />
+    <PackageReference Include="Azure.Identity" Version="1.17.1" Aliases="AzureIdentitySdk" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0">
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
@@ -19,8 +19,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Suppress transitive dependency vulnerabilities from EF Core 10 (required for .NET 10) -->
-    <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
     <UserSecretsId>12fe3a09-52ad-4b53-b2cd-60eb8e429c5f</UserSecretsId>
   </PropertyGroup>
 

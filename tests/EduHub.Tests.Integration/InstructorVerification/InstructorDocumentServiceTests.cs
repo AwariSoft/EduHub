@@ -78,6 +78,27 @@ public sealed class InstructorDocumentServiceTests
     }
 
     [Fact]
+    public async Task Previously_clean_draft_is_downgraded_when_receipt_disappears()
+    {
+        using var scratch = new ScratchDatabase(); scratch.MigrateTo();
+        await using var db = scratch.CreateContext();
+        var (app, owner, _, _) = await SetupAsync(db);
+        var store = new FakeStorage { Verdict = DocumentScanVerdict.Clean };
+        var service = Service(db, store, owner);
+        var doc = await Upload(service, app.Id);
+        Assert.Equal(InstructorDocumentScanStatus.Clean, (await service.RefreshScanAsync(doc.Id)).ScanStatus);
+        store.Verdict = DocumentScanVerdict.Pending;
+        Assert.Equal(InstructorDocumentScanStatus.PendingScan, (await service.RefreshScanAsync(doc.Id)).ScanStatus);
+        Assert.Null((await db.InstructorDocuments.SingleAsync(d => d.Id == doc.Id)).ScannedAtUtc);
+        await Assert.ThrowsAsync<ConflictException>(() => service.GetVerifiedDocumentsForSubmissionAsync(app.Id));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.DownloadAsync(doc.Id));
+        store.Verdict = DocumentScanVerdict.Clean;
+        Assert.Equal(InstructorDocumentScanStatus.Clean, (await service.RefreshScanAsync(doc.Id)).ScanStatus);
+        store.Verdict = DocumentScanVerdict.Rejected;
+        Assert.Equal(InstructorDocumentScanStatus.Rejected, (await service.RefreshScanAsync(doc.Id)).ScanStatus);
+    }
+
+    [Fact]
     public async Task Limits_and_invalid_payloads_are_enforced_before_storage()
     {
         using var scratch = new ScratchDatabase(); scratch.MigrateTo();
@@ -162,7 +183,7 @@ public sealed class InstructorDocumentServiceTests
     private static InstructorDocumentService Service(ApplicationDbContext db, FakeStorage storage, int userId,
         string role = RoleNames.Student, bool enabled = true, bool trust = true) =>
         new(db, storage, new Caller(userId, role), new Clock(), Options.Create(new InstructorDocumentOptions
-        { Enabled = enabled, TrustDefenderIndexTags = trust }), NullLogger<InstructorDocumentService>.Instance);
+        { Enabled = enabled, UseSignedScanReceipts = trust }), NullLogger<InstructorDocumentService>.Instance);
 
     private static async Task<InstructorDocumentInfo> Upload(InstructorDocumentService service, int appId, InstructorDocumentType type = InstructorDocumentType.Resume)
     {
@@ -178,6 +199,7 @@ public sealed class InstructorDocumentServiceTests
     private sealed class Clock : IClock { public DateTime UtcNow => Now; }
     private sealed class FakeStorage : IInstructorDocumentStorage
     {
+        public bool ScanConfigured => true;
         public Dictionary<string, byte[]> Objects { get; } = new();
         public DocumentScanVerdict Verdict { get; set; }
         public bool FailUpload { get; init; }

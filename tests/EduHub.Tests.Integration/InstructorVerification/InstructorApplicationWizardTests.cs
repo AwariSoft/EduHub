@@ -355,6 +355,37 @@ public sealed class InstructorApplicationWizardTests
         await AssertNoLifecycleMessage(factory, id);
     }
 
+    [Fact]
+    public async Task Concurrent_admin_decisions_commit_only_one_review_and_notification()
+    {
+        var storage = new FakeEvidence { Verdict = DocumentScanVerdict.Clean };
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage };
+        using var student = Client(factory); using var admin = Client(factory); using var second = Client(factory);
+        var id = await Student(factory, student); var app = await Submitted(factory, storage, id);
+        await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
+        var secondEmail = $"reviewer-{Guid.NewGuid():N}@eduhub.test";
+        await factory.CreateUserAsync(secondEmail, RoleNames.Admin, confirmed: true);
+        await Login(second, secondEmail, EduHubWebFactory.TestPassword);
+        app = await BeginReview(factory, admin, app);
+        var approve = ReviewFields(app); var reject = ReviewFields(app, "Reject");
+        approve["__RequestVerificationToken"] = Token(await admin.GetStringAsync(ReviewUrl(app.Id)));
+        reject["__RequestVerificationToken"] = Token(await second.GetStringAsync(ReviewUrl(app.Id)));
+        var responses = await Task.WhenAll(admin.PostAsync($"{AdminPage}/Decide/{app.Id}", new FormUrlEncodedContent(approve)),
+            second.PostAsync($"{AdminPage}/Decide/{app.Id}", new FormUrlEncodedContent(reject)));
+        foreach (var response in responses) { using (response) Assert.Equal(HttpStatusCode.Redirect, response.StatusCode); }
+        var current = await Latest(factory, id);
+        Assert.Contains(current.Status, new[] { InstructorApplicationStatus.Approved, InstructorApplicationStatus.Rejected });
+        Assert.Equal(new[] { current.Status == InstructorApplicationStatus.Approved ? RoleNames.Instructor : RoleNames.Student }, await RolesFor(factory, id));
+        await factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            Assert.Equal(1, await db.InstructorReviews.CountAsync(r => r.ApplicationId == app.Id));
+            Assert.Equal(2, await db.Set<AdminAuditEntry>().CountAsync(a => a.Subject == $"InstructorApplication:{app.Id}"));
+            Assert.Equal(1, await db.Notifications.CountAsync(n => n.UserId == id && n.LinkUrl == Page));
+        });
+        await AssertLifecycleMessage(factory, id, current.Status == InstructorApplicationStatus.Approved ? "Instructor application approved" : "Instructor application decision");
+    }
+
     private static async Task AssertLifecycleMessage(EduHubWebFactory factory, int id, string subject,
         ThrowingEmailSender? failingSender = null)
     {
@@ -421,6 +452,7 @@ public sealed class InstructorApplicationWizardTests
 
     private sealed class FakeEvidence : IInstructorDocumentStorage
     {
+        public bool ScanConfigured => true;
         private readonly ConcurrentDictionary<string, byte[]> _files = new();
         public DocumentScanVerdict Verdict { get; set; }
         public Task UploadAsync(InstructorDocument document, byte[] content, CancellationToken ct = default) { _files[document.BlobName] = content; return Task.CompletedTask; }

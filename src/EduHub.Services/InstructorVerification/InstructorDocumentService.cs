@@ -13,9 +13,9 @@ namespace EduHub.Services.InstructorVerification;
 public sealed class InstructorDocumentOptions
 {
     public const string Section = "InstructorDocuments";
-    // Explicit opt-in: Defender is a paid Azure service; tags must be protected from untrusted writes.
+    // Explicit opt-in: only a signed receipt for the current blob ETag authorizes evidence.
     public bool Enabled { get; set; }
-    public bool TrustDefenderIndexTags { get; set; }
+    public bool UseSignedScanReceipts { get; set; }
 }
 
 public sealed record InstructorDocumentInfo(int Id, InstructorDocumentType DocumentType, string OriginalFileName,
@@ -26,6 +26,8 @@ public sealed record InstructorDocumentDownload(byte[] Content, string ContentTy
 public sealed class InstructorDocumentService(ApplicationDbContext db, IInstructorDocumentStorage storage,
     ICurrentUser caller, IClock clock, IOptions<InstructorDocumentOptions> options, ILogger<InstructorDocumentService> log)
 {
+    public bool ScannerConfigured => options.Value.Enabled && options.Value.UseSignedScanReceipts && storage.ScanConfigured;
+
     public async Task<InstructorDocumentInfo> UploadAsync(int applicationId, InstructorDocumentType type,
         string fileName, Stream content, CancellationToken ct = default)
     {
@@ -87,11 +89,15 @@ public sealed class InstructorDocumentService(ApplicationDbContext db, IInstruct
         EnsureEnabled();
         var doc = await db.InstructorDocuments.SingleOrDefaultAsync(d => d.Id == documentId, ct) ?? throw new NotFoundException();
         var app = await OwnerDraftAsync(doc.ApplicationId, ct);
-        if (doc.ScanStatus != InstructorDocumentScanStatus.PendingScan) return Info(doc);
-        if (!options.Value.TrustDefenderIndexTags) return Info(doc);
+        if (doc.ScanStatus == InstructorDocumentScanStatus.Rejected || !ScannerConfigured) return Info(doc);
         var verdict = await storage.GetScanVerdictAsync(doc, ct);
-        if (verdict is not (DocumentScanVerdict.Clean or DocumentScanVerdict.Rejected)) return Info(doc);
-        doc.RecordScanResult(verdict == DocumentScanVerdict.Clean, clock.UtcNow);
+        // A previously clean draft can lose its receipt (replacement, key rotation, revocation).
+        // Downgrade it rather than leave the UI showing an outdated clean status.
+        if (doc.ScanStatus == InstructorDocumentScanStatus.Clean && verdict != DocumentScanVerdict.Clean)
+            doc.InvalidateCleanScan(clock.UtcNow, verdict == DocumentScanVerdict.Rejected);
+        else if (doc.ScanStatus == InstructorDocumentScanStatus.PendingScan && (verdict is DocumentScanVerdict.Clean or DocumentScanVerdict.Rejected))
+            doc.RecordScanResult(verdict == DocumentScanVerdict.Clean, clock.UtcNow);
+        else return Info(doc);
         Touch(app);
         await SaveWithConcurrencyAsync(ct);
         log.LogInformation("Evidence {DocumentId} scan state changed to {ScanStatus}.", doc.Id, doc.ScanStatus);
@@ -105,7 +111,7 @@ public sealed class InstructorDocumentService(ApplicationDbContext db, IInstruct
         var doc = await db.InstructorDocuments.AsNoTracking().SingleOrDefaultAsync(d => d.Id == documentId, ct) ?? throw new NotFoundException();
         var app = await db.InstructorApplications.AsNoTracking().SingleOrDefaultAsync(a => a.Id == doc.ApplicationId, ct) ?? throw new NotFoundException();
         EnsureVisible(app, actor);
-        if (!options.Value.TrustDefenderIndexTags || doc.ScanStatus != InstructorDocumentScanStatus.Clean ||
+        if (!ScannerConfigured || doc.ScanStatus != InstructorDocumentScanStatus.Clean ||
             await storage.GetScanVerdictAsync(doc, ct) != DocumentScanVerdict.Clean)
             throw new NotFoundException();
         var bytes = await storage.DownloadCleanAsync(doc, ct);
@@ -137,7 +143,7 @@ public sealed class InstructorDocumentService(ApplicationDbContext db, IInstruct
         EnsureEnabled();
         var app = await OwnerDraftAsync(applicationId, ct);
         var docs = await db.InstructorDocuments.Where(d => d.ApplicationId == app.Id).ToListAsync(ct);
-        if (!options.Value.TrustDefenderIndexTags) throw new ConflictException("Document scanning is not configured.");
+        if (!ScannerConfigured) throw new ConflictException("Document scanning is not configured.");
         foreach (var doc in docs)
             if (doc.ScanStatus != InstructorDocumentScanStatus.Clean || await storage.GetScanVerdictAsync(doc, ct) != DocumentScanVerdict.Clean)
                 throw new ConflictException("All evidence must have a current clean scan result.");

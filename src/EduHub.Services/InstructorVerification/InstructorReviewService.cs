@@ -56,7 +56,7 @@ public sealed class InstructorReviewService(ApplicationDbContext db, UserManager
         var history = await db.InstructorApplications.AsNoTracking().Where(a => a.ApplicantUserId == app.ApplicantUserId && a.Status != InstructorApplicationStatus.Draft)
             .OrderByDescending(a => a.Revision).Select(a => new ApplicantRevision(a.Id, a.Revision, a.Status, a.UpdatedAtUtc)).ToListAsync(ct);
         return new(app, applicant.DisplayName, applicant.Email ?? "", applicant.IsActive && applicant.EmailConfirmed,
-            docs, decision, history, documentOptions.Value.Enabled && documentOptions.Value.TrustDefenderIndexTags);
+            docs, decision, history, documentOptions.Value.Enabled && documentOptions.Value.UseSignedScanReceipts && storage.ScanConfigured);
     }
 
     public async Task EnsureDownloadAsync(int applicationId, int documentId, CancellationToken ct = default)
@@ -100,7 +100,7 @@ public sealed class InstructorReviewService(ApplicationDbContext db, UserManager
         if (decision == InstructorReviewDecision.Approve)
         {
             if (!applicant.IsActive || !applicant.EmailConfirmed) throw new ConflictException("The applicant account must be active and verified.");
-            if (!documentOptions.Value.Enabled || !documentOptions.Value.TrustDefenderIndexTags)
+            if (!documentOptions.Value.Enabled || !documentOptions.Value.UseSignedScanReceipts || !storage.ScanConfigured)
                 throw new ConflictException("Document scanning is unavailable.");
             foreach (var doc in docs)
                 if (doc.ScanStatus != InstructorDocumentScanStatus.Clean || await storage.GetScanVerdictAsync(doc, ct) != DocumentScanVerdict.Clean)

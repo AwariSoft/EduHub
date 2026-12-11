@@ -52,4 +52,12 @@ public sealed class InstructorDocument
         ScanStatus = clean ? InstructorDocumentScanStatus.Clean : InstructorDocumentScanStatus.Rejected;
         ScannedAtUtc = now;
     }
+    public void InvalidateCleanScan(DateTime now, bool rejected)
+    {
+        InstructorApplication.RequireUtc(now);
+        if (ScanStatus != InstructorDocumentScanStatus.Clean || now < UploadedAtUtc)
+            throw new InvalidOperationException("Invalid scan transition.");
+        ScanStatus = rejected ? InstructorDocumentScanStatus.Rejected : InstructorDocumentScanStatus.PendingScan;
+        ScannedAtUtc = rejected ? now : null;
+    }
 }
