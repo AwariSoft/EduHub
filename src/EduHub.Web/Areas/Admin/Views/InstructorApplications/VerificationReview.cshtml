@@ -1,0 +1,105 @@
+@using EduHub.Data.Entities
+@model EduHub.Services.InstructorVerification.VerificationReviewPage
+@{
+    ViewData["Title"] = "Instructor verification review";
+    var app = Model.Application;
+    var version = Convert.ToBase64String(app.RowVersion);
+    var criteria = new[] { ("Experience", "Professional experience", 20), ("Qualifications", "Qualifications", 15), ("Portfolio", "Portfolio and practical expertise", 25), ("Teaching", "Teaching demonstration", 30), ("Completeness", "Application completeness", 10) };
+}
+<a asp-action="Index" class="btn btn-link px-0 mb-3">← Back to applications</a>
+<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+    <div><h1 class="h3">Instructor verification review</h1><p class="text-muted">Application #@app.Id · Revision @app.Revision</p></div>
+    <span class="badge text-bg-light border">@app.Status</span>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <section class="card shadow-sm mb-3"><div class="card-body">
+            <h2 class="h5 text-break">@Model.Name</h2><p class="text-muted text-break">@Model.Email</p>
+            @if (!Model.ApplicantActive) { <div class="alert alert-warning">Account inactive or email unconfirmed. Approval is blocked.</div> }
+            <dl class="row">
+                <dt class="col-sm-4">Professional title</dt><dd class="col-sm-8 text-break">@app.ProfessionalTitle</dd>
+                <dt class="col-sm-4">Expertise</dt><dd class="col-sm-8 text-break">@app.Expertise</dd>
+                <dt class="col-sm-4">Years of experience</dt><dd class="col-sm-8">@app.YearsOfExperience</dd>
+                <dt class="col-sm-4">Teaching languages</dt><dd class="col-sm-8 text-break">@app.TeachingLanguages</dd>
+                <dt class="col-sm-4">Submitted (UTC)</dt><dd class="col-sm-8">@(app.SubmittedAtUtc?.ToString("dd MMM yyyy HH:mm"))</dd>
+                <dt class="col-sm-4">Declaration</dt><dd class="col-sm-8 text-break">@app.TermsVersion · @(app.TermsAcceptedAtUtc?.ToString("dd MMM yyyy HH:mm")) UTC</dd>
+            </dl>
+            @foreach (var qualification in new[]
+			{
+				("Biography", app.Bio),
+				("Educational background", app.Education),
+				("Professional experience", app.ProfessionalExperience),
+				("Teaching experience", app.TeachingExperience)
+			})
+			{
+				<h3 class="h6">@qualification.Item1</h3>
+				<p class="text-break" style="white-space:pre-wrap">
+					@qualification.Item2
+				</p>
+			}
+        </div></section>
+        <section class="card shadow-sm mb-3"><div class="card-body">
+            <h2 class="h5">Supporting evidence</h2>
+            <p class="small text-muted">External links are applicant-provided. Open carefully and verify authenticity independently. Clean scans do not prove qualifications.</p>
+            @foreach (var link in new[] { ("Professional evidence", app.EvidenceUrl), ("Teaching demonstration", app.TeachingDemoUrl) })
+            {
+                <div class="mb-3"><strong>@link.Item1</strong><div class="small text-break">@link.Item2</div>
+                @if (Uri.TryCreate(link.Item2, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && string.IsNullOrEmpty(uri.UserInfo))
+                { <a href="@uri.AbsoluteUri" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open external evidence</a> }
+                </div>
+            }
+            @if (!Model.DownloadsEnabled) { <div class="alert alert-warning">Secure document downloads are disabled until scanning is configured.</div> }
+            @if (Model.Documents.Count == 0) { <p>No supporting documents.</p> }
+            @foreach (var doc in Model.Documents)
+            {
+                <div class="border rounded p-3 mb-2 d-flex flex-wrap align-items-center gap-2">
+                    <div class="flex-grow-1 text-break"><strong>@doc.OriginalFileName</strong><div class="small text-muted">@doc.DocumentType · @((doc.SizeBytes / 1024d).ToString("0.0")) KiB · @doc.ScanStatus</div></div>
+                    @if (Model.DownloadsEnabled && doc.ScanStatus == InstructorDocumentScanStatus.Clean)
+                    { <a class="btn btn-sm btn-outline-primary" asp-action="DownloadEvidence" asp-route-id="@app.Id" asp-route-documentId="@doc.Id">Download</a> }
+                </div>
+            }
+        </div></section>
+        <section class="card shadow-sm"><div class="card-body"><h2 class="h5">Revision history</h2>
+            @foreach (var revision in Model.History)
+            {
+                <div class="d-flex flex-wrap justify-content-between gap-2 border-bottom py-2"><a asp-action="Review" asp-route-id="@revision.Id">Revision @revision.Revision</a><span>@revision.Status</span><span class="small text-muted">@revision.UpdatedAtUtc.ToString("dd MMM yyyy HH:mm") UTC</span></div>
+            }
+        </div></section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card shadow-sm"><div class="card-body">
+            <h2 class="h5">Administrative assessment</h2>
+            @if (Model.Decision is InstructorReview review)
+            {
+                var total = review.ExperienceScore + review.QualificationsScore + review.PortfolioScore + review.TeachingScore + review.CompletenessScore;
+                <p><strong>@review.Decision · @(total)/100</strong></p>
+                <dl><dt>Experience</dt><dd>@review.ExperienceScore/20</dd><dt>Qualifications</dt><dd>@review.QualificationsScore/15</dd><dt>Portfolio</dt><dd>@review.PortfolioScore/25</dd><dt>Teaching</dt><dd>@review.TeachingScore/30</dd><dt>Completeness</dt><dd>@review.CompletenessScore/10</dd><dt>Evidence verified</dt><dd>@(review.EvidenceVerified ? "Yes" : "No")</dd><dt>Reviewer ID</dt><dd>@review.ReviewerUserId</dd><dt>Decision time (UTC)</dt><dd>@review.ReviewedAtUtc.ToString("dd MMM yyyy HH:mm")</dd><dt>Applicant-facing reason</dt><dd class="text-break" style="white-space:pre-wrap">@review.Reason</dd></dl>
+            }
+            else if (app.Status == InstructorApplicationStatus.Submitted)
+            {
+                <p class="text-muted">Begin review before recording an evaluation.</p>
+                <form asp-action="Begin" asp-route-id="@app.Id" method="post"><input type="hidden" name="version" value="@version" /><button class="btn btn-primary w-100">Begin review</button></form>
+            }
+            else if (app.Status == InstructorApplicationStatus.UnderReview)
+            {
+                <p class="small text-muted">Approval requires verified evidence, 75/100 overall and 20/30 for teaching. Approval replaces the Student role with Instructor.</p>
+                <form asp-action="Decide" asp-route-id="@app.Id" method="post">
+                    <input type="hidden" name="version" value="@version" />
+                    @foreach (var criterion in criteria)
+                    {
+                        <div class="mb-3"><label for="@criterion.Item1" class="form-label">@criterion.Item2 (0–@criterion.Item3)</label><input class="form-control" id="@criterion.Item1" name="@criterion.Item1" type="number" min="0" max="@criterion.Item3" required /></div>
+                    }
+                    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="EvidenceVerified" name="EvidenceVerified" value="true" /><label class="form-check-label" for="EvidenceVerified">I reviewed the documents and verified professional evidence and teaching demonstration.</label></div>
+                    <label for="Reason" class="form-label">Applicant-facing decision reason</label><textarea id="Reason" name="Reason" class="form-control mb-3" rows="4" maxlength="1000" required></textarea>
+                    <p class="small text-muted">This reason is visible to the applicant. Do not include private reviewer notes or personal data.</p>
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="Decision" value="Approve" class="btn btn-primary">Approve application</button>
+                        <button type="submit" name="Decision" value="RequestChanges" class="btn btn-outline-secondary">Request changes</button>
+                        <button type="submit" name="Decision" value="Reject" class="btn btn-outline-danger">Reject application</button>
+                    </div>
+                </form>
+            }
+            else { <p class="text-muted">This revision is read-only.</p> }
+        </div></section>
+    </div>
+</div>

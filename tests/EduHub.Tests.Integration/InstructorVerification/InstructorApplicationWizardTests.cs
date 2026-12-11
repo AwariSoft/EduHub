@@ -122,7 +122,7 @@ public sealed class InstructorApplicationWizardTests
         await factory.RunAsync(async sp => { var db = sp.GetRequiredService<ApplicationDbContext>(); db.InstructorProfiles.Add(new InstructorProfile { InstructorProfileId = id, ApprovalStatus = InstructorApprovalStatus.Pending, AppliedAtUtc = DateTime.UtcNow }); await db.SaveChangesAsync(); });
         Assert.Equal(HttpStatusCode.Redirect, (await Post(student, Page, Legacy, new() { ["Bio"] = "Legacy bypass" })).StatusCode);
         await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
-        Assert.Equal(HttpStatusCode.Conflict, (await admin.GetAsync("/Admin/InstructorApplications")).StatusCode);
+        Assert.Contains("legacy pending application(s)", await admin.GetStringAsync("/Admin/InstructorApplications"));
         Assert.Equal(HttpStatusCode.Conflict, (await Post(admin, "/Admin/Dashboard", $"/Admin/InstructorApplications/Approve/{id}", new())).StatusCode);
         Assert.Equal(InstructorApprovalStatus.Pending, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorProfiles.Where(p => p.InstructorProfileId == id).Select(p => p.ApprovalStatus).SingleAsync()));
         Assert.Contains("previous application", await student.GetStringAsync(Page));
@@ -157,6 +157,168 @@ public sealed class InstructorApplicationWizardTests
         Assert.Equal("Developer", draft.ProfessionalTitle); Assert.Null(draft.TermsAcceptedAtUtc);
         Assert.Equal(InstructorApplicationStatus.Superseded, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorApplications.Where(a => a.Id == previous.Id).Select(a => a.Status).SingleAsync()));
         Assert.Equal(previous.Id, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorDocuments.Select(d => d.ApplicationId).SingleAsync()));
+    }
+
+    private const string AdminPage = "/Admin/InstructorApplications";
+
+    private static async Task<InstructorApplication> Submitted(EduHubWebFactory factory, FakeEvidence storage, int id)
+    {
+        return await factory.QueryAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            var now = DateTime.UtcNow;
+            var app = InstructorApplication.CreateDraft(id, 1, now);
+            app.UpdateQualifications(new InstructorQualifications("Developer", new string('b', 220), "C#", 3,
+                "Self-taught", "Projects", "Mentoring", "English", "https://example.test/portfolio", "https://example.test/demo"), now);
+            db.InstructorApplications.Add(app); await db.SaveChangesAsync();
+            var bytes = "%PDF-1.7\nTest fixture\n%%EOF"u8.ToArray();
+            var doc = InstructorDocument.Create(app, InstructorDocumentType.Resume, "cv.pdf", "application/pdf", bytes.Length, now);
+            await storage.UploadAsync(doc, bytes); doc.RecordScanResult(true, now);
+            db.InstructorDocuments.Add(doc); await db.SaveChangesAsync();
+            app.AcceptTerms("v1", now); app.Submit(new[] { doc }, now); await db.SaveChangesAsync();
+            return app;
+        });
+    }
+
+    private static string ReviewUrl(int id) => $"{AdminPage}/Review/{id}";
+    private static Dictionary<string, string> ReviewFields(InstructorApplication app, string decision = "Approve") => new()
+    {
+        ["version"] = Convert.ToBase64String(app.RowVersion), ["Decision"] = decision,
+        ["Experience"] = "17", ["Qualifications"] = "12", ["Portfolio"] = "20", ["Teaching"] = "25", ["Completeness"] = "9",
+        ["EvidenceVerified"] = "true", ["Reason"] = "Evidence assessed."
+    };
+    private static async Task<InstructorApplication> BeginReview(EduHubWebFactory factory, HttpClient admin, InstructorApplication app)
+    {
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Begin/{app.Id}",
+            new() { ["version"] = Convert.ToBase64String(app.RowVersion) })).StatusCode);
+        var current = await Latest(factory, app.ApplicantUserId);
+        Assert.Equal(InstructorApplicationStatus.UnderReview, current.Status);
+        return current;
+    }
+    private static Task<string[]> RolesFor(EduHubWebFactory factory, int id) => factory.QueryAsync(async sp =>
+    {
+        var db = sp.GetRequiredService<ApplicationDbContext>();
+        return await (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id where ur.UserId == id select r.Name!).ToArrayAsync();
+    });
+
+    [Fact]
+    public async Task Admin_verification_approval_records_decision_and_swaps_role_atomically()
+    {
+        var storage = new FakeEvidence { Verdict = DocumentScanVerdict.Clean };
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage };
+        using var student = Client(factory); using var admin = Client(factory);
+        var id = await Student(factory, student); var app = await Submitted(factory, storage, id);
+        await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
+        Assert.Contains("Developer", await admin.GetStringAsync(AdminPage));
+        Assert.Contains("Professional experience", await admin.GetStringAsync(ReviewUrl(app.Id)));
+        var doc = await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorDocuments.SingleAsync(d => d.ApplicationId == app.Id));
+        using var file = await admin.GetAsync($"{AdminPage}/DownloadEvidence/{app.Id}?documentId={doc.Id}");
+        Assert.Equal(HttpStatusCode.OK, file.StatusCode); Assert.Equal("attachment", file.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Equal(HttpStatusCode.Redirect, (await student.GetAsync(ReviewUrl(app.Id))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{AdminPage}/DownloadEvidence/{app.Id + 1000}?documentId={doc.Id}")).StatusCode);
+        var stamp = await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().ApplicationUsers.Where(u => u.Id == id).Select(u => u.SecurityStamp).SingleAsync());
+        app = await BeginReview(factory, admin, app);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Decide/{app.Id}", ReviewFields(app))).StatusCode);
+        Assert.Equal(InstructorApplicationStatus.Approved, (await Latest(factory, id)).Status);
+        Assert.Equal(new[] { RoleNames.Instructor }, await RolesFor(factory, id));
+        await factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            var profile = await db.InstructorProfiles.SingleAsync(p => p.InstructorProfileId == id);
+            Assert.Equal(InstructorApprovalStatus.Approved, profile.ApprovalStatus);
+            Assert.Equal("Developer", profile.ProfessionalTitle); Assert.Null(profile.WebsiteUrl);
+            Assert.True(await db.StudentProfiles.AnyAsync(p => p.StudentId == id));
+            var decision = await db.InstructorReviews.SingleAsync(r => r.ApplicationId == app.Id);
+            Assert.Equal(InstructorReviewDecision.Approve, decision.Decision);
+            Assert.Equal(2, await db.Set<AdminAuditEntry>().CountAsync(a => a.Subject == $"InstructorApplication:{app.Id}"));
+            Assert.NotEqual(stamp, await db.ApplicationUsers.Where(u => u.Id == id).Select(u => u.SecurityStamp).SingleAsync());
+        });
+        Assert.Contains("Evidence assessed.", await admin.GetStringAsync(ReviewUrl(app.Id)));
+    }
+
+    [Theory]
+    [InlineData("Reject", InstructorApplicationStatus.Rejected)]
+    [InlineData("RequestChanges", InstructorApplicationStatus.ChangesRequired)]
+    public async Task Admin_verification_nonapproval_preserves_student_and_reason(string decision, InstructorApplicationStatus expected)
+    {
+        var storage = new FakeEvidence { Verdict = DocumentScanVerdict.Clean };
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage };
+        using var student = Client(factory); using var admin = Client(factory);
+        var id = await Student(factory, student); var app = await Submitted(factory, storage, id);
+        await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
+        app = await BeginReview(factory, admin, app);
+        var fields = ReviewFields(app, decision); fields["EvidenceVerified"] = "false"; fields["Teaching"] = "5";
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Decide/{app.Id}", fields)).StatusCode);
+        Assert.Equal(expected, (await Latest(factory, id)).Status);
+        Assert.Equal(new[] { RoleNames.Student }, await RolesFor(factory, id));
+        Assert.Contains("Evidence assessed.", await student.GetStringAsync(Page));
+        Assert.Equal(0, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorProfiles.CountAsync(p => p.InstructorProfileId == id)));
+        // Replaying a decision with a stale version must never create a second record.
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, "/Admin/Dashboard", $"{AdminPage}/Decide/{app.Id}", ReviewFields(app))).StatusCode);
+        Assert.Equal(1, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorReviews.CountAsync(r => r.ApplicationId == app.Id)));
+    }
+
+    [Fact]
+    public async Task Admin_verification_blocks_low_scores_stale_versions_and_unclean_evidence()
+    {
+        var storage = new FakeEvidence { Verdict = DocumentScanVerdict.Clean };
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage };
+        using var student = Client(factory); using var admin = Client(factory);
+        var id = await Student(factory, student); var submitted = await Submitted(factory, storage, id);
+        await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
+        var app = await BeginReview(factory, admin, submitted);
+        var fields = ReviewFields(app); fields["Teaching"] = "5";
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Decide/{app.Id}", fields)).StatusCode);
+        fields = ReviewFields(app); fields["EvidenceVerified"] = "false";
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Decide/{app.Id}", fields)).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Decide/{app.Id}", ReviewFields(submitted))).StatusCode);
+        storage.Verdict = DocumentScanVerdict.Rejected;
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Decide/{app.Id}", ReviewFields(app))).StatusCode);
+        Assert.Equal(InstructorApplicationStatus.UnderReview, (await Latest(factory, id)).Status);
+        Assert.Equal(new[] { RoleNames.Student }, await RolesFor(factory, id));
+        Assert.Equal(0, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorReviews.CountAsync(r => r.ApplicationId == app.Id)));
+    }
+
+    [Fact]
+    public async Task Admin_verification_hides_drafts_and_requires_antiforgery()
+    {
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true };
+        using var student = Client(factory); using var admin = Client(factory);
+        var id = await Student(factory, student);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(student, Page, $"{Page}/Start", new() { ["applicationId"] = "0" })).StatusCode);
+        var draft = await Latest(factory, id);
+        await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(ReviewUrl(draft.Id))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(admin, "/Admin/Dashboard", $"{AdminPage}/Begin/{draft.Id}", new() { ["version"] = Convert.ToBase64String(draft.RowVersion) })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"{AdminPage}/Begin/{draft.Id}", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode);
+        Assert.Equal(InstructorApplicationStatus.Draft, (await Latest(factory, id)).Status);
+    }
+
+    [Fact]
+    public async Task Admin_verification_rolls_back_if_instructor_role_assignment_fails()
+    {
+        var storage = new FakeEvidence { Verdict = DocumentScanVerdict.Clean };
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage };
+        using var student = Client(factory); using var admin = Client(factory);
+        var id = await Student(factory, student); var app = await Submitted(factory, storage, id);
+        await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
+        app = await BeginReview(factory, admin, app);
+        await factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            db.Roles.Remove(await db.Roles.SingleAsync(r => r.Name == RoleNames.Instructor));
+            await db.SaveChangesAsync();
+        });
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, ReviewUrl(app.Id), $"{AdminPage}/Decide/{app.Id}", ReviewFields(app))).StatusCode);
+        Assert.Equal(InstructorApplicationStatus.UnderReview, (await Latest(factory, id)).Status);
+        Assert.Equal(new[] { RoleNames.Student }, await RolesFor(factory, id));
+        await factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            Assert.False(await db.InstructorProfiles.AnyAsync(p => p.InstructorProfileId == id));
+            Assert.False(await db.InstructorReviews.AnyAsync(r => r.ApplicationId == app.Id));
+            Assert.Equal(1, await db.Set<AdminAuditEntry>().CountAsync(a => a.Subject == $"InstructorApplication:{app.Id}"));
+        });
     }
 
     private sealed class FakeEvidence : IInstructorDocumentStorage

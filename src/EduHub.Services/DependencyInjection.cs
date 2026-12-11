@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddOptions<InstructorVerification.InstructorApplicationOptions>()
             .Configure(o => configuration.GetSection(InstructorVerification.InstructorApplicationOptions.Section).Bind(o));
         services.AddScoped<InstructorVerification.InstructorApplicationService>();
+        services.AddScoped<InstructorVerification.InstructorReviewService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<CourseOverviewService>();
