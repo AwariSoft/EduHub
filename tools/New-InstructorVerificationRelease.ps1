@@ -93,7 +93,20 @@ SELECT N'$stage migration check passed' AS Result;
     Compress-Archive -Path (Join-Path $web '*') -DestinationPath (Join-Path $out 'EduHub-Web.zip')
     Compress-Archive -Path (Join-Path $scanner '*') -DestinationPath (Join-Path $out 'EduHub-Scanner.zip')
     Write-Ascii (Join-Path $out 'RELEASE.txt') "Commit: $sha`r`nMigration: $target`r`nTests passed: $passed/$total`r`nReview required. No production change executed.`r`n"
-    Get-ChildItem $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,@{n='File';e={Split-Path $_.Path -Leaf}} | Export-Csv (Join-Path $out 'SHA256.csv') -NoTypeInformation
+    $hashes = Get-ChildItem -LiteralPath $out -File |
+    Where-Object { $_.Name -ne "SHA256.csv" } |
+    ForEach-Object {
+        Get-FileHash -LiteralPath $_.FullName `
+            -Algorithm SHA256 -ErrorAction Stop
+    }
+
+$hashes |
+    Select-Object Algorithm, Hash, Path |
+    Export-Csv `
+        -LiteralPath (Join-Path $out "SHA256.csv") `
+        -NoTypeInformation `
+        -Encoding UTF8 `
+        -ErrorAction Stop
     Write-Host "Release candidate prepared: $out. Inspect archives, configuration, SQL and audit evidence before deployment."
 } finally {
     foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k,$saved[$k],'Process') }
