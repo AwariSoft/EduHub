@@ -5,6 +5,8 @@ using EduHub.Data;
 using EduHub.Data.Entities;
 using EduHub.Data.Seed;
 using EduHub.Data.Storage;
+using EduHub.Services.Email;
+using MimeKit;
 using EduHub.Tests.Integration.Auth;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -50,11 +52,15 @@ public sealed class InstructorApplicationWizardTests
         Assert.Equal(HttpStatusCode.Redirect, (await Post(client, $"{Page}?step={step}", $"{Page}/Save", fields)).StatusCode);
     }
 
-    [Fact]
-    public async Task Wizard_saves_drafts_and_submits_only_after_clean_evidence_and_declaration()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Wizard_saves_drafts_and_submits_only_after_clean_evidence_and_declaration(bool smtpFails)
     {
         var storage = new FakeEvidence();
-        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage };
+        var failingSender = smtpFails ? new ThrowingEmailSender() : null;
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage,
+            EmailSenderOverride = failingSender };
         using var client = Client(factory); var id = await Student(factory, client);
         Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync(Legacy)).StatusCode);
         Assert.Contains("Start application", await client.GetStringAsync(Page));
@@ -89,6 +95,12 @@ public sealed class InstructorApplicationWizardTests
         Assert.Equal(HttpStatusCode.Redirect, (await Post(client, $"{Page}?step=4", $"{Page}/Submit", fields)).StatusCode);
         app = await Latest(factory, id); Assert.Equal(InstructorApplicationStatus.Submitted, app.Status);
         Assert.NotNull(app.TermsAcceptedAtUtc); Assert.Contains("read-only", await client.GetStringAsync(Page));
+        await AssertLifecycleMessage(factory, id, "Instructor application received", failingSender);
+        Assert.Contains("View Instructor Application", await client.GetStringAsync("/Notifications"));
+        // A repeated submission must not produce duplicate notifications or emails.
+        fields = Fields(app); fields["acceptTerms"] = "true";
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(client, $"{Page}?step=4", $"{Page}/Submit", fields)).StatusCode);
+        await AssertLifecycleMessage(factory, id, "Instructor application received", failingSender);
         Assert.Equal(0, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorProfiles.CountAsync(p => p.InstructorProfileId == id)));
         Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/Instructor/Dashboard")).StatusCode);
         Assert.Contains("Instructor application", await client.GetStringAsync("/Student/Dashboard"));
@@ -206,11 +218,15 @@ public sealed class InstructorApplicationWizardTests
         return await (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id where ur.UserId == id select r.Name!).ToArrayAsync();
     });
 
-    [Fact]
-    public async Task Admin_verification_approval_records_decision_and_swaps_role_atomically()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Admin_verification_approval_records_decision_and_swaps_role_atomically(bool smtpFails)
     {
         var storage = new FakeEvidence { Verdict = DocumentScanVerdict.Clean };
-        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage };
+        var failingSender = smtpFails ? new ThrowingEmailSender() : null;
+        using var factory = new EduHubWebFactory { InstructorVerificationEnabled = true, InstructorEvidenceStorage = storage,
+            EmailSenderOverride = failingSender, EmailPublicBaseUrl = "https://eduhub.test" };
         using var student = Client(factory); using var admin = Client(factory);
         var id = await Student(factory, student); var app = await Submitted(factory, storage, id);
         await Login(admin, EduHubWebFactory.AdminEmail, EduHubWebFactory.AdminPassword);
@@ -247,6 +263,8 @@ public sealed class InstructorApplicationWizardTests
         Assert.Equal(HttpStatusCode.OK, (await approved.GetAsync("/Instructor/Dashboard")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await approved.GetAsync("/Instructor/Courses/Create")).StatusCode);
         Assert.Contains("Approved", await approved.GetStringAsync(Page));
+        await AssertLifecycleMessage(factory, id, "Instructor application approved", failingSender);
+        Assert.Contains("View Instructor Application", await approved.GetStringAsync("/Notifications"));
     }
 
     [Theory]
@@ -269,6 +287,7 @@ public sealed class InstructorApplicationWizardTests
         // Replaying a decision with a stale version must never create a second record.
         Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, "/Admin/Dashboard", $"{AdminPage}/Decide/{app.Id}", ReviewFields(app))).StatusCode);
         Assert.Equal(1, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorReviews.CountAsync(r => r.ApplicationId == app.Id)));
+        await AssertLifecycleMessage(factory, id, decision == "Reject" ? "Instructor application decision" : "Instructor application needs changes");
     }
 
     [Fact]
@@ -290,6 +309,7 @@ public sealed class InstructorApplicationWizardTests
         Assert.Equal(InstructorApplicationStatus.UnderReview, (await Latest(factory, id)).Status);
         Assert.Equal(new[] { RoleNames.Student }, await RolesFor(factory, id));
         Assert.Equal(0, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorReviews.CountAsync(r => r.ApplicationId == app.Id)));
+        await AssertNoLifecycleMessage(factory, id);
     }
 
     [Fact]
@@ -332,6 +352,71 @@ public sealed class InstructorApplicationWizardTests
             Assert.False(await db.InstructorReviews.AnyAsync(r => r.ApplicationId == app.Id));
             Assert.Equal(1, await db.Set<AdminAuditEntry>().CountAsync(a => a.Subject == $"InstructorApplication:{app.Id}"));
         });
+        await AssertNoLifecycleMessage(factory, id);
+    }
+
+    private static async Task AssertLifecycleMessage(EduHubWebFactory factory, int id, string subject,
+        ThrowingEmailSender? failingSender = null)
+    {
+        var notifications = await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().Notifications
+            .AsNoTracking().Where(n => n.UserId == id && n.LinkUrl == Page).ToListAsync());
+        var notification = Assert.Single(notifications);
+        Assert.Equal(subject, notification.Title);
+        Assert.Equal(NotificationType.Approval, notification.Type);
+        Assert.Null(notification.ReadAtUtc);
+        Assert.DoesNotContain("Evidence assessed.", notification.Body);
+        // Fixtures create confirmed users directly; no registration mail is expected.
+        var files = MailFiles(factory);
+        if (failingSender is not null)
+        {
+            Assert.Equal(1, failingSender.Attempts);
+            Assert.Empty(files);
+            return;
+        }
+        var path = Assert.Single(files);
+        using var stream = File.OpenRead(path);
+        var mime = MimeMessage.Load(stream);
+        Assert.Equal(subject, mime.Subject);
+        Assert.IsType<MultipartAlternative>(mime.Body);
+        var html = Assert.IsType<string>(mime.HtmlBody);
+        var text = Assert.IsType<string>(mime.TextBody);
+        var email = await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().ApplicationUsers
+            .Where(u => u.Id == id).Select(u => u.Email).SingleAsync());
+        Assert.Equal(email, Assert.Single(mime.To.Mailboxes).Address);
+        Assert.DoesNotContain("Evidence assessed.", html);
+        Assert.DoesNotContain("Evidence assessed.", text);
+        Assert.DoesNotContain("example.test/", html);
+        Assert.DoesNotContain("example.test/", text);
+        if (factory.EmailPublicBaseUrl.Length > 0)
+        {
+            Assert.Contains("https://eduhub.test/InstructorApplication", html);
+            Assert.Contains("https://eduhub.test/InstructorApplication", text);
+        }
+        else
+        {
+            Assert.DoesNotContain("href=", html);
+            Assert.Contains("Sign in to EduHub", text);
+        }
+    }
+
+    private static string[] MailFiles(EduHubWebFactory factory) => Directory.Exists(factory.MailDirectory)
+        ? Directory.GetFiles(factory.MailDirectory, "*.eml") : [];
+
+    private static async Task AssertNoLifecycleMessage(EduHubWebFactory factory, int id)
+    {
+        Assert.Equal(0, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().Notifications
+            .CountAsync(n => n.UserId == id && n.LinkUrl == Page)));
+        Assert.Empty(MailFiles(factory));
+    }
+
+    private sealed class ThrowingEmailSender : IEmailSender
+    {
+        public int Attempts { get; private set; }
+        public Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+        {
+            Attempts++;
+            throw new IOException("Simulated mail provider outage.");
+        }
     }
 
     private sealed class FakeEvidence : IInstructorDocumentStorage

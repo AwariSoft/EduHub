@@ -3,6 +3,7 @@ using EduHub.Data.Entities;
 using EduHub.Data.Seed;
 using EduHub.Data.Storage;
 using EduHub.Services.Payments;
+using EduHub.Services.Email;
 using EduHub.Tests.Integration.Fakes;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -26,6 +27,9 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
     public string ConnectionString { get; }
     public RecordingMediaStorage Media { get; } = new();
     public bool InstructorVerificationEnabled { get; init; }
+    public IEmailSender? EmailSenderOverride { get; init; }
+    public string EmailPublicBaseUrl { get; init; } = "";
+    public string MailDirectory => _mailDirectory;
     public IInstructorDocumentStorage? InstructorEvidenceStorage { get; init; }
     public FakePaymentGateway PaymentGateway { get; } = new();
     private readonly string _mailDirectory;
@@ -48,7 +52,7 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("Email:Provider", "File");
         builder.UseSetting("Email:FileDirectory", _mailDirectory);
-        builder.UseSetting("Email:PublicBaseUrl", "");
+        builder.UseSetting("Email:PublicBaseUrl", EmailPublicBaseUrl);
         builder.UseSetting("InstructorVerification:Enabled", InstructorVerificationEnabled ? "true" : "false");
         builder.UseSetting("InstructorDocuments:Enabled", InstructorEvidenceStorage is null ? "false" : "true");
         builder.UseSetting("InstructorDocuments:TrustDefenderIndexTags", InstructorEvidenceStorage is null ? "false" : "true");
@@ -71,6 +75,7 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IMediaStorage>(Media);
+            if (EmailSenderOverride is { } sender) services.AddSingleton<IEmailSender>(sender);
             if (InstructorEvidenceStorage is { } evidence) services.AddSingleton<IInstructorDocumentStorage>(evidence);
             // Registered after the production IPaymentGateway, so this instance is the one resolved.
             services.AddSingleton<IPaymentGateway>(PaymentGateway);

@@ -335,15 +335,19 @@ internal static class Templates
         "We received a request to reset your EduHub password. Use the link below to choose a new password.",
         "Reset password", "This link expires in 1 hour. If you did not request this, ignore this email.");
 
-    private static EmailMessage Build(string to, string name, string link, string subject,
-        string heading, string introduction, string action, string notice)
+    internal static EmailMessage Build(string to, string name, string? link, string subject,
+        string heading, string introduction, string action, string notice, bool allowMissingLink = false)
     {
-        if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) ||
+        if (link is null && !allowMissingLink) throw new InvalidOperationException("Missing account email action URL.");
+        if (link is not null && (!Uri.TryCreate(link, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttps && !(uri.IsLoopback && uri.Scheme == Uri.UriSchemeHttp)) ||
-            !string.IsNullOrEmpty(uri.UserInfo))
+            !string.IsNullOrEmpty(uri.UserInfo)))
             throw new InvalidOperationException("Invalid account email action URL.");
 
         string H(string value) => System.Net.WebUtility.HtmlEncode(value);
+        var actionHtml = link is null ? $"<p>{H(action)}</p>" :
+            $"<p style=\"margin:24px 0;\"><a href=\"{H(link)}\" style=\"display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:6px;\">{H(action)}</a></p>";
+        var actionText = link is null ? action : $"{action}: {link}";
         var html = $"""
             <!doctype html>
             <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
@@ -354,7 +358,7 @@ internal static class Templates
             <tr><td style="padding:28px;font-size:16px;line-height:1.6;">
             <h1 style="font-size:24px;line-height:1.3;margin:0 0 20px;">{H(heading)}</h1>
             <p>Hello {H(name)},</p><p>{H(introduction)}</p>
-            <p style="margin:24px 0;"><a href="{H(link)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:6px;">{H(action)}</a></p>
+            {actionHtml}
             <p style="font-size:14px;color:#475569;">{H(notice)}</p>
             <p>Best regards,<br>The EduHub Team</p>
             </td></tr><tr><td style="padding:20px 28px;border-top:1px solid #e2e8f0;font-size:13px;color:#475569;">EduHub &middot; Learn Today. Build Tomorrow.</td></tr>
@@ -362,7 +366,7 @@ internal static class Templates
             """;
         return new EmailMessage(to, subject, html)
         {
-            TextBody = $"Hello {name},\n\n{introduction}\n\n{action}: {link}\n\n{notice}\n\nBest regards,\nThe EduHub Team\nLearn Today. Build Tomorrow."
+            TextBody = $"Hello {name},\n\n{introduction}\n\n{actionText}\n\n{notice}\n\nBest regards,\nThe EduHub Team\nLearn Today. Build Tomorrow."
         };
     }
 }

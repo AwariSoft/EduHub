@@ -23,7 +23,7 @@ public sealed record ApplicantWorkspace(InstructorApplication? Application, IRea
 /// <summary>Applicant-only workflow. All mutations require a current active, confirmed Student account.</summary>
 public sealed class InstructorApplicationService(ApplicationDbContext db, ICurrentUser caller, IClock clock,
     InstructorDocumentService documents, IOptions<InstructorApplicationOptions> options,
-    IOptions<InstructorDocumentOptions> documentOptions)
+    IOptions<InstructorDocumentOptions> documentOptions, InstructorApplicationNotifications notifications)
 {
     public const string TermsVersion = "instructor-declaration-v1";
     public bool Enabled => options.Value.Enabled;
@@ -112,7 +112,9 @@ public sealed class InstructorApplicationService(ApplicationDbContext db, ICurre
         var evidence = await documents.GetVerifiedDocumentsForSubmissionAsync(app.Id, ct);
         app.AcceptTerms(TermsVersion, clock.UtcNow);
         app.Submit(evidence, clock.UtcNow);
+        notifications.Add(app);
         await SaveAsync(ct);
+        await notifications.SendAfterCommitAsync(app, ct);
         // No profile or role changes here. Approval belongs to 04E.
     }
 

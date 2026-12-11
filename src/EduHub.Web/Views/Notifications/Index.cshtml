@@ -58,7 +58,9 @@
             };
             var link = item.Type switch {
                 NotificationType.Enrollment or NotificationType.LessonCompleted or NotificationType.CourseCompleted => "Go to My Learning",
-                NotificationType.CertificateIssued => "View My Certificate", NotificationType.Approval => "View Course Review Status",
+                NotificationType.CertificateIssued => "View My Certificate",
+                NotificationType.Approval when item.LinkUrl == "/InstructorApplication" => "View Instructor Application",
+                NotificationType.Approval => "View Course Review Status",
                 NotificationType.QaAnswer => "View answer", NotificationType.Announcement => "View announcement", _ => "View details"
             };
             <article class="eh-notification-row @(isUnread ? "is-unread" : "is-read")">

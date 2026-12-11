@@ -1,6 +1,6 @@
 namespace EduHub.Data.Entities;
 
-/// <summary>Values follow logical-model NotificationType (0..6). Only the notification observer writes rows.</summary>
+/// <summary>Values follow logical-model NotificationType (0..6). Written by notification observers and transactional approval workflows.</summary>
 public enum NotificationType : byte
 {
     Enrollment = 0,

@@ -23,7 +23,8 @@ public sealed record VerificationReviewPage(InstructorApplication Application, s
 /// <summary>Administrative access to submitted revisions only. The application is the immutable review subject.</summary>
 public sealed class InstructorReviewService(ApplicationDbContext db, UserManager<ApplicationUser> users,
     ICurrentUser caller, IClock clock, IInstructorDocumentStorage storage,
-    IOptions<InstructorApplicationOptions> options, IOptions<InstructorDocumentOptions> documentOptions)
+    IOptions<InstructorApplicationOptions> options, IOptions<InstructorDocumentOptions> documentOptions,
+    InstructorApplicationNotifications notifications)
 {
     public async Task<VerificationQueue> ListAsync(InstructorApplicationStatus? status, int page, CancellationToken ct = default)
     {
@@ -137,8 +138,10 @@ public sealed class InstructorReviewService(ApplicationDbContext db, UserManager
         }
         Audit(actor, id, decision switch { InstructorReviewDecision.Approve => "instructor-approved",
             InstructorReviewDecision.Reject => "instructor-rejected", _ => "instructor-changes-requested" }, reason.Trim(), now);
+        notifications.Add(app);
         await PersistAsync(ct);
         await tx.CommitAsync(ct);
+        await notifications.SendAfterCommitAsync(app, ct);
     }
 
     private async Task<int> RequireAdminAsync(CancellationToken ct)
