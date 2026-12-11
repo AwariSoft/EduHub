@@ -1,4 +1,7 @@
 using System.Net;
+using System.Security.Claims;
+using EduHub.Services.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using System.Text.RegularExpressions;
 using EduHub.Data;
 using EduHub.Data.Entities;
@@ -257,6 +260,101 @@ public class AuthFlowTests : IClassFixture<EduHubWebFactory>
         await LoginAsync(client, email, EduHubWebFactory.TestPassword);
 
         Assert.True(IsAccessDenied(await client.GetAsync("/Instructor/Dashboard")));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(InstructorApprovalStatus.Pending)]
+    [InlineData(InstructorApprovalStatus.Rejected)]
+    public async Task Instructor_role_alone_cannot_access_any_teaching_controller(InstructorApprovalStatus? status)
+    {
+        var email = UniqueEmail();
+        var id = await _factory.CreateUserAsync(email, RoleNames.Instructor, confirmed: true);
+        if (status.HasValue)
+            await _factory.RunAsync(async sp =>
+            {
+                var db = sp.GetRequiredService<ApplicationDbContext>();
+                db.InstructorProfiles.Add(new InstructorProfile { InstructorProfileId = id,
+                    ApprovalStatus = status.Value, AppliedAtUtc = DateTime.UtcNow });
+                await db.SaveChangesAsync();
+            });
+        using var client = NewClient();
+        Assert.Equal(HttpStatusCode.Redirect, (await LoginAsync(client, email, EduHubWebFactory.TestPassword)).StatusCode);
+        string[] paths = ["/Instructor/Dashboard", "/Instructor/Courses/Create", "/Instructor/Curriculum?courseId=1",
+            "/Instructor/LessonMedia/Play?courseId=1&lessonId=1", "/Instructor/LessonResources/Download?courseId=1&lessonId=1&id=1",
+            "/Instructor/Quizzes/Edit?courseId=1", "/Instructor/Students", "/Instructor/Analytics",
+            "/Instructor/Announcements?courseId=1", "/Instructor/Qa?courseId=1", "/Instructor/MyProfile", "/Instructor/Settings"];
+        foreach (var path in paths)
+        {
+            using var response = await client.GetAsync(path);
+            Assert.True(IsAccessDenied(response), $"{path}: {(int)response.StatusCode} {Location(response)}");
+        }
+        // Send a valid antiforgery token; denial must come from authorization, not a missing token.
+        var token = await AntiforgeryTokenAsync(client, "/Account/ChangePassword");
+        foreach (var path in new[] { "/Instructor/Courses/Create", "/Instructor/LessonMedia/Upload", "/Instructor/Quizzes/Save" })
+        {
+            using var response = await client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
+            { ["__RequestVerificationToken"] = token }));
+            Assert.True(IsAccessDenied(response), $"{path}: {(int)response.StatusCode} {Location(response)}");
+        }
+        Assert.True(IsAccessDenied(await client.GetAsync("/Profile")));
+        var html = await client.GetStringAsync("/Notifications");
+        Assert.DoesNotContain("Instructor workspace", html);
+        Assert.DoesNotContain("href=\"/Instructor/Settings\"", html);
+        Assert.DoesNotContain("href=\"/Instructor/MyProfile\"", html);
+    }
+
+    [Theory]
+    [InlineData("approval")]
+    [InlineData("active")]
+    [InlineData("email")]
+    [InlineData("role")]
+    public async Task Instructor_policy_rechecks_database_even_with_unchanged_authenticated_claims(string changed)
+    {
+        var email = UniqueEmail();
+        var id = await _factory.CreateUserAsync(email, RoleNames.Instructor, confirmed: true);
+        await _factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            db.InstructorProfiles.Add(new InstructorProfile { InstructorProfileId = id,
+                ApprovalStatus = InstructorApprovalStatus.Approved, AppliedAtUtc = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        });
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, id.ToString()),
+            new Claim(ClaimTypes.Role, RoleNames.Instructor)
+        }, "VerificationTest"));
+        Task<bool> Allowed() => _factory.QueryAsync(async sp =>
+            (await sp.GetRequiredService<IAuthorizationService>().AuthorizeAsync(principal, null, Policies.InstructorOnly)).Succeeded);
+        Assert.True(await Allowed()); // Legacy approved account, no new application required.
+        using var client = NewClient();
+        Assert.Equal(HttpStatusCode.Redirect, (await LoginAsync(client, email, EduHubWebFactory.TestPassword)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Instructor/Courses/Create")).StatusCode);
+        var token = await AntiforgeryTokenAsync(client, "/Account/ChangePassword");
+        await _factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            // Direct updates deliberately do not rotate the security stamp or modify the principal.
+            switch (changed)
+            {
+                case "approval": await db.InstructorProfiles.Where(p => p.InstructorProfileId == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.ApprovalStatus, InstructorApprovalStatus.Rejected)); break;
+                case "active": await db.ApplicationUsers.Where(u => u.Id == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, false)); break;
+                case "email": await db.ApplicationUsers.Where(u => u.Id == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(u => u.EmailConfirmed, false)); break;
+                case "role": await db.UserRoles.Where(r => r.UserId == id).ExecuteDeleteAsync(); break;
+                default: throw new InvalidOperationException(changed);
+            }
+        });
+        Assert.True(principal.IsInRole(RoleNames.Instructor));
+        Assert.False(await Allowed());
+        using var get = await client.GetAsync("/Instructor/Courses/Create");
+        Assert.True(IsAccessDenied(get) || IsRedirectToLogin(get));
+        using var post = await client.PostAsync("/Instructor/Courses/Create", new FormUrlEncodedContent(new Dictionary<string, string>
+        { ["__RequestVerificationToken"] = token }));
+        Assert.True(IsAccessDenied(post) || IsRedirectToLogin(post));
     }
 
     [Fact]

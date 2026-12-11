@@ -18,6 +18,7 @@ using EduHub.Services.Payments;
 using EduHub.Services.Profiles;
 using EduHub.Services.Qa;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -187,9 +188,11 @@ public static class DependencyInjection
 
     private static void AddEduHubAuthorization(this IServiceCollection services)
     {
+        services.AddScoped<IAuthorizationHandler, ApprovedInstructorHandler>();
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.StudentOnly, p => p.RequireRole(Roles.Student))
-            .AddPolicy(Policies.InstructorOnly, p => p.RequireRole(Roles.Instructor))
+            .AddPolicy(Policies.InstructorOnly, p => p.RequireAuthenticatedUser()
+                .RequireRole(Roles.Instructor).AddRequirements(new ApprovedInstructorRequirement()))
             .AddPolicy(Policies.AdminOnly, p => p.RequireRole(Roles.Admin));
     }
 

@@ -41,7 +41,7 @@ Roles are Identity roles: `Student`, `Instructor`, `Admin`. A user holds one rol
 
 ## 3. Authorization (two levels)
 
-**Level 1, coarse (Web).** Declarative `[Authorize(Roles = "...")]` on controllers and areas: `Areas/Instructor` requires Instructor, `Areas/Admin` requires Admin, learning and cart actions require Student. Anonymous: catalog, course details, certificate verification, login, register, Stripe webhook.
+**Level 1, coarse (Web).** Declarative authorization policies on controllers and areas. `Areas/Instructor` inherits `InstructorOnly`: an authenticated Instructor role claim plus a current database Instructor role, active account, confirmed email and Approved instructor profile are required. This policy is enforced irrespective of the instructor verification feature switch and does not require a new application from legacy approved instructors. `Areas/Admin` requires Admin, learning and cart actions require Student. Anonymous: catalog, course details, certificate verification, login, register, Stripe webhook. Private instructor-owned course thumbnails also require the InstructorOnly policy; public published-thumbnail rules remain unchanged.
 
 **Level 2, resource ownership (Services).** Role checks are not enough, because an instructor must edit only their own courses and a student must read only their own data (NFR-SEC-04). Each service method that touches an owned resource receives the current user from `ICurrentUser` (id, role, interface in Services, implemented in Web over `HttpContext`) and verifies:
 

@@ -12,8 +12,8 @@ public static class Roles
 }
 
 /// <remarks>
-/// The Instructor role is granted only when an admin approves an application, so
-/// <see cref="InstructorOnly"/> already means "approved instructor".
+/// InstructorOnly requires both the Instructor role and current database-backed approval.
+/// Resource ownership remains an independent service-level requirement.
 /// </remarks>
 public static class Policies
 {

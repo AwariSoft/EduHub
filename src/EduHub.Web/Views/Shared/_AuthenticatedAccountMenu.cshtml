@@ -1,7 +1,11 @@
 @inject EduHub.Services.Profiles.InstructorPersonalProfileService WorkspaceProfiles
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService WorkspaceAuthorization
+@inject Microsoft.Extensions.Options.IOptions<EduHub.Services.InstructorVerification.InstructorApplicationOptions> Verification
 @inject Microsoft.AspNetCore.Identity.UserManager<EduHub.Data.Entities.ApplicationUser> WorkspaceUsers
 @{
-    var area = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Instructor") ? "Instructor" : User.IsInRole("Student") ? "Student" : string.Empty;
+    var approvedInstructor = User.IsInRole("Instructor") && (await WorkspaceAuthorization.AuthorizeAsync(User, Context, "InstructorOnly")).Succeeded;
+    var restrictedInstructor = User.IsInRole("Instructor") && !approvedInstructor;
+    var area = User.IsInRole("Admin") ? "Admin" : approvedInstructor ? "Instructor" : User.IsInRole("Student") ? "Student" : string.Empty;
     var publicPage = ViewData["WorkspaceArea"] is null && string.IsNullOrEmpty(ViewContext.RouteData.Values["area"]?.ToString());
     var instructor = area == "Instructor";
     var role = string.IsNullOrEmpty(area) ? "Account" : area;
@@ -20,7 +24,10 @@
           <span class="eh-ws-avatar" aria-hidden="true">@if (hasAvatar) { <img src="@Url.Action("Index", "Avatar", new { area = "" })" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" /> } else { @initials }</span><span class="eh-ws-account-name"><strong>@account</strong><small>@role</small></span>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item" asp-area="@(instructor ? "Instructor" : "")" asp-controller="@(instructor ? "MyProfile" : "Profile")" asp-action="Index"><i class="fa-solid fa-user fa-fw" aria-hidden="true"></i> My Profile</a></li>
+          @if (!restrictedInstructor)
+          { <li><a class="dropdown-item" asp-area="@(instructor ? "Instructor" : "")" asp-controller="@(instructor ? "MyProfile" : "Profile")" asp-action="Index"><i class="fa-solid fa-user fa-fw" aria-hidden="true"></i> My Profile</a></li> }
+          @if (Verification.Value.Enabled && (area == "Student" || instructor))
+          { <li><a class="dropdown-item" asp-area="" asp-controller="InstructorApplication" asp-action="Index"><i class="fa-solid fa-user-check fa-fw" aria-hidden="true"></i> Instructor application</a></li> }
           <li><a class="dropdown-item" asp-area="@(instructor ? "Instructor" : "")" asp-controller="@(instructor ? "Settings" : "Account")" asp-action="@(instructor ? "Index" : "ChangePassword")"><i class="fa-solid fa-gear fa-fw" aria-hidden="true"></i> @(instructor ? "Settings" : "Settings (password)")</a></li>
           @if (publicPage && !string.IsNullOrEmpty(area))
           { <li><a class="dropdown-item" asp-area="@area" asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge-high fa-fw" aria-hidden="true"></i> My Workspace</a></li> }

@@ -1,7 +1,9 @@
 @using EduHub.Data.Entities
 @model List<Notification>
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService WorkspaceAuthorization
 @{
-    var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Instructor") ? "Instructor" : User.IsInRole("Student") ? "Student" : "";
+    var approvedInstructor = User.IsInRole("Instructor") && (await WorkspaceAuthorization.AuthorizeAsync(User, Context, "InstructorOnly")).Succeeded;
+    var role = User.IsInRole("Admin") ? "Admin" : approvedInstructor ? "Instructor" : User.IsInRole("Student") ? "Student" : "";
     Layout = string.IsNullOrEmpty(role) ? "_PublicLayout" : "_WorkspaceLayout";
     ViewData["Title"] = "Notifications";
     ViewData["WorkspaceArea"] = role;

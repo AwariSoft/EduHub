@@ -678,6 +678,20 @@ public class CurriculumBuilderTests : IClassFixture<EduHubWebFactory>
             .Courses.AsNoTracking().SingleAsync(c => c.CourseId == saved.CourseId));
         Assert.NotEqual(saved.ThumbnailPath, replaced.ThumbnailPath);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(url)).StatusCode);
+        // An approved profile alone is insufficient for private thumbnail access when email confirmation is revoked.
+        using var unconfirmedClient = await SignInAsync(account);
+        await _factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            await db.ApplicationUsers.Where(u => u.Id == account.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.EmailConfirmed, false));
+        });
+        Assert.Equal(HttpStatusCode.NotFound, (await unconfirmedClient.GetAsync(url)).StatusCode);
+        await _factory.RunAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ApplicationDbContext>();
+            await db.ApplicationUsers.Where(u => u.Id == account.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.EmailConfirmed, true));
+        });
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(url)).StatusCode);
         // Fixture-only status transition to verify public visibility. Does not implement a publication route.
         await _factory.RunAsync(async sp =>
         {

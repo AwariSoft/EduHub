@@ -91,6 +91,11 @@ public sealed class InstructorApplicationWizardTests
         Assert.NotNull(app.TermsAcceptedAtUtc); Assert.Contains("read-only", await client.GetStringAsync(Page));
         Assert.Equal(0, await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().InstructorProfiles.CountAsync(p => p.InstructorProfileId == id)));
         Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/Instructor/Dashboard")).StatusCode);
+        Assert.Contains("Instructor application", await client.GetStringAsync("/Student/Dashboard"));
+        Assert.DoesNotContain("Instructor workspace", await client.GetStringAsync("/Notifications"));
+        using var denied = await Post(client, Page, "/Instructor/Courses/Create", new());
+        Assert.Equal(HttpStatusCode.Redirect, denied.StatusCode);
+        Assert.Contains("AccessDenied", denied.Headers.Location?.ToString() ?? "");
         await Save(client, app, 1, new() { ["ProfessionalTitle"] = "Changed after submission" });
         Assert.Equal("Developer", (await Latest(factory, id)).ProfessionalTitle);
     }
@@ -234,6 +239,14 @@ public sealed class InstructorApplicationWizardTests
             Assert.NotEqual(stamp, await db.ApplicationUsers.Where(u => u.Id == id).Select(u => u.SecurityStamp).SingleAsync());
         });
         Assert.Contains("Evidence assessed.", await admin.GetStringAsync(ReviewUrl(app.Id)));
+        // Approval rotates the old session. A new login must satisfy the same strict policy as a legacy instructor.
+        var email = await factory.QueryAsync(sp => sp.GetRequiredService<ApplicationDbContext>().ApplicationUsers
+            .Where(u => u.Id == id).Select(u => u.Email!).SingleAsync());
+        using var approved = Client(factory);
+        await Login(approved, email, EduHubWebFactory.TestPassword);
+        Assert.Equal(HttpStatusCode.OK, (await approved.GetAsync("/Instructor/Dashboard")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await approved.GetAsync("/Instructor/Courses/Create")).StatusCode);
+        Assert.Contains("Approved", await approved.GetStringAsync(Page));
     }
 
     [Theory]

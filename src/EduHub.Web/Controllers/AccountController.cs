@@ -1,5 +1,6 @@
 using EduHub.Services;
 using EduHub.Services.Accounts;
+using EduHub.Services.Authorization;
 using EduHub.Services.Email;
 using Microsoft.Extensions.Options;
 using EduHub.Web.Infrastructure;
@@ -140,12 +141,15 @@ public class AccountController : Controller
 
     // ---- Change password (authenticated) ----
     [HttpGet, Authorize]
-    public IActionResult ChangePassword(bool fromInstructorSettings = false) => View(new ChangePasswordViewModel
-    { FromInstructorSettings = fromInstructorSettings && User.IsInRole("Instructor") });
+    public async Task<IActionResult> ChangePassword([FromServices] IAuthorizationService authorization, bool fromInstructorSettings = false) => View(new ChangePasswordViewModel
+    { FromInstructorSettings = fromInstructorSettings && (await authorization.AuthorizeAsync(User, HttpContext, Policies.InstructorOnly)).Succeeded });
 
     [HttpPost, Authorize]
-    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel vm, [FromServices] EduHub.Services.Abstractions.ICurrentUser me)
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel vm, [FromServices] EduHub.Services.Abstractions.ICurrentUser me, [FromServices] IAuthorizationService authorization)
     {
+        var approvedInstructor = User.IsInRole(Roles.Instructor) &&
+            (await authorization.AuthorizeAsync(User, HttpContext, Policies.InstructorOnly)).Succeeded;
+        vm.FromInstructorSettings = vm.FromInstructorSettings && approvedInstructor;
         if (!ModelState.IsValid) return View(vm);
 
         var result = await _accounts.ChangePasswordAsync(me.UserId!.Value, vm.CurrentPassword, vm.NewPassword);
@@ -156,8 +160,10 @@ public class AccountController : Controller
         }
 
         TempData["Success"] = "Your password has been changed.";
-        if (vm.FromInstructorSettings && User.IsInRole("Instructor"))
+        if (vm.FromInstructorSettings)
             return RedirectToAction("Index", "Settings", new { area = "Instructor" });
+        if (User.IsInRole(Roles.Instructor) && !approvedInstructor)
+            return RedirectToAction("Index", "Home");
         return RedirectToAction("Index", "Profile");
     }
 

@@ -59,6 +59,8 @@ public sealed class EduHubWebFactory : WebApplicationFactory<Program>
         // Constructing the client does not connect. Tests that touch blobs must replace IMediaStorage with a fake.
         builder.UseSetting("Media:ConnectionString", "UseDevelopmentStorage=true");
         builder.UseSetting("Media:WorkerEnabled", "false");
+	// Keep media authoring tests independent of developer configuration.
+	builder.UseSetting("Media:AuthoringEnabled", "true");
         // Tests drive reconciliation explicitly; the background pass must not race them.
         builder.UseSetting("Commerce:ReconciliationEnabled", "false");
         // Stripe test-mode placeholders only. The fake gateway below replaces the real provider, so no key is ever used.

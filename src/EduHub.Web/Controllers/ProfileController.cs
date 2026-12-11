@@ -29,10 +29,13 @@ public class ProfileController : Controller
 
     [HttpGet]
     public async Task<IActionResult> Index([FromServices] StudentLearningService learning, [FromServices] CertificateService certificates,
-        [FromServices] InstructorPersonalProfileService avatars, CancellationToken ct)
+        [FromServices] InstructorPersonalProfileService avatars, [FromServices] IAuthorizationService authorization, CancellationToken ct)
     {
-        if (User.IsInRole("Instructor"))
+        if (User.IsInRole(Roles.Instructor))
+        {
+            if (!(await authorization.AuthorizeAsync(User, HttpContext, Policies.InstructorOnly)).Succeeded) return Forbid();
             return RedirectToAction("Index", "MyProfile", new { area = "Instructor" });
+        }
         var p = await _profiles.GetAsync(_me.UserId!.Value, ct);
         if (User.IsInRole(Roles.Student) && !User.IsInRole(Roles.Admin))
         {
@@ -45,8 +48,9 @@ public class ProfileController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Index(ProfileViewModel vm, CancellationToken ct)
+    public async Task<IActionResult> Index(ProfileViewModel vm, [FromServices] IAuthorizationService authorization, CancellationToken ct)
     {
+        if (User.IsInRole(Roles.Instructor) && !(await authorization.AuthorizeAsync(User, HttpContext, Policies.InstructorOnly)).Succeeded) return Forbid();
         if (!ModelState.IsValid) return View(vm);
         try
         {
